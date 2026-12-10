@@ -2,7 +2,12 @@
 
 [Home](../README.md) · [Mathematical guide](READING_GUIDE.md) · [Verification](VERIFY.md) · [Module map](PROJECT_MAP.md)
 
-The primary contribution is **formal correctness of the ATL-to-ACG compilation**. Executable finite-model checking and operation-count bounds are additional results. No claim of first-ever ATL formalization, an optimal model checker, or a new complexity class follows from these proofs.
+The development follows an ATL formula through ACG compilation, acceptance-game
+construction and a general Büchi solver to a finite-model-checking answer.
+**Formal correctness of the ATL-to-ACG compilation** is the semantic foundation;
+the decision and cost theorems complete the finite route. No claim of first-ever
+ATL formalization, an optimal model checker, or a new complexity class follows
+from these proofs.
 
 ## 1. Primary result: compilation preserves and reflects truth
 
@@ -52,14 +57,35 @@ The finite decision function uses `compileInputProgramTimed`, which keeps the `P
 
 | Declaration | Guarantee |
 |---|---|
-| `ACGFiniteExplicitDecisionBound.input_polynomial_certificate` | Correct answer and counter ≤ F(N,T,2^g,s;π). |
+| `ACGFiniteExplicitDecisionBound.input_polynomial_certificate` | Correct answer and counter ≤ F(N,T,2^a,s;π). |
 | `ACGFiniteExplicitDecisionBound.atl_polynomial_certificate` | Logical ATL specialization of that certificate. |
 | `ACGFiniteDecisionPolynomialGrowth.inputPolynomial_coefficients` | Exact nonnegative coefficients in N, with degree at most three. |
 | `ACGFiniteDecisionPolynomialGrowth.fixed_cgs_cubic_certificate` | For a fixed CGS, listing and prices, counter ≤ F(1,T,2^g,s;π)N³. |
 
-Here T is the sum of all complete joint-move profiles over model states, g the agent count, s the state count, and π the explicit operation prices. Several profiles leading to one successor still count separately in T. The full formula for F and its evidence are in [the definition](../Lean/ACGFiniteExplicitDecisionBound.lean).
+Here T is the sum of all complete joint-move profiles over model states, a the agent count, s the state count, and π the explicit operation prices. Several profiles leading to one successor still count separately in T. The full formula for F and its evidence are in [the definition](../Lean/ACGFiniteExplicitDecisionBound.lean).
 
-**The cubic corollary is an upper bound, not a lower bound or optimality result.** It fixes the whole CGS and prices, not just g. It does not replace the linear symbolic-compilation theorem. If g varies, 2^g is retained. The written reduced/indexed arena has a different O(N²T²) composition argument under its own access assumptions; that is not the complexity theorem of this expanded Lean implementation.
+**The cubic corollary is an upper bound, not a lower bound or optimality result.** It fixes the whole CGS and prices, not just a. It does not replace the linear symbolic-compilation theorem. If a varies, 2^a is retained. The written reduced/indexed arena has a different O(N²T²) composition argument under its own access assumptions; that is not the complexity theorem of this expanded Lean implementation.
+
+### Size and cost evidence
+
+The [README summary](../README.md#complexity-at-a-glance) uses a for the agent
+count, V for generated game vertices and M for stored edge occurrences. These summaries concern the existing counters and size bounds:
+
+| Summary | Existing evidence | Interpretation |
+| --- | --- | --- |
+| Program compilation costs at most 4N + 1 | `compileInputProgramTimed_bound` in [ACGFiniteInputDecision](../Lean/ACGFiniteInputDecision.lean) | The actual compiler called by the complete decision entry. |
+| At most 4N signed program states | `compileInput_linear_states` in [ATLExecutable](../Lean/ATLExecutable.lean) | Counts signed identifiers, not a fully enumerated alphabet. |
+| V ≤ 32N·2ᵃ·T + 2 and M ≤ 76N·2ᵃ·T + 2 | `compiled_arena_bounds` and the complete coalition-list cardinality used by `input_polynomial_certificate` in [ACGFiniteExplicitDecisionBound](../Lean/ACGFiniteExplicitDecisionBound.lean) | Substitute H = 4N·2ᵃ·T into V ≤ 8H + 2 and M ≤ 19H + 2. |
+| Solver counter ≤ 600VM | `solveMaskTimed_nm` in [BuchiSolverIndexedCost](../Lean/BuchiSolverIndexedCost.lean); `solveMaskTimed_arena_bound` in [ACGFiniteSolverPipelineCost](../Lean/ACGFiniteSolverPipelineCost.lean) | The generated arena is nonempty and total. This stage starts from materialized adjacency and a Büchi mask. |
+| Complete counter ≤ F(N,T,2ᵃ,s;π) | `input_polynomial_certificate` in [ACGFiniteExplicitDecisionBound](../Lean/ACGFiniteExplicitDecisionBound.lean) | The answer and bound concern the same execution. |
+| Fixed-CGS complete counter is O(N³) | `fixed_cgs_cubic_certificate` in [ACGFiniteDecisionPolynomialGrowth](../Lean/ACGFiniteDecisionPolynomialGrowth.lean) | The whole CGS, listing and prices are fixed; the coefficient is independent of N. |
+
+With a fixed agent count the generated game's size is O(NT), and the prepared
+game's solver has an O(N²T²) upper bound. These observations do not make
+construction free: the complete expanded implementation has the separate F
+bound above. In particular, a size bound, a solver-only bound and the complete
+decision bound must not be interchanged. The O-notation summarizes the displayed
+inequalities under their assumptions; it is not an empirical timing result.
 
 ## 5. What a successful check establishes
 
