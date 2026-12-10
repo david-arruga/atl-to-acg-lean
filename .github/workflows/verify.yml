@@ -1,0 +1,58 @@
+name: Verify source distribution
+on:
+  push:
+    branches: [main, release/clean-source]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Export a package without Git history or build products
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/clean-source.zip" HEAD
+          python3 -m zipfile -e "$RUNNER_TEMP/clean-source.zip" "$RUNNER_TEMP/clean-source"
+          test ! -e "$RUNNER_TEMP/clean-source/.git"
+          test ! -e "$RUNNER_TEMP/clean-source/.lake"
+          git rev-parse HEAD > "$RUNNER_TEMP/checked-revision.txt"
+          git rev-parse 'HEAD^{tree}' >> "$RUNNER_TEMP/checked-revision.txt"
+          sha256sum "$RUNNER_TEMP/clean-source.zip" >> "$RUNNER_TEMP/checked-revision.txt"
+      - name: Check packaged sources, dependencies and reader links
+        working-directory: ${{ runner.temp }}/clean-source
+        run: |
+          python3 -B scripts/check_package.py
+          python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+      - uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596
+        with:
+          lake-package-directory: ${{ runner.temp }}/clean-source
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: Build and inspect all advertised formal results
+        working-directory: ${{ runner.temp }}/clean-source
+        run: python3 -B scripts/verify_claims.py --scope all --output-dir "$RUNNER_TEMP/verification"
+      - name: Preserve the checked source archive and verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checked-source-and-evidence
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/clean-source.zip
+            ${{ runner.temp }}/checked-revision.txt
+            ${{ runner.temp }}/verification

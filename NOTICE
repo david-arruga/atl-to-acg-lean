@@ -1,0 +1,8 @@
+ATL-to-ACG Compilation: A Lean Formalization
+Copyright 2026 David Arruga
+
+The Apache-2.0 grant covers the Lean sources, verification scripts and
+build/CI configuration supplied in this distribution. Third-party dependencies
+retain their own copyright notices and licenses.
+
+Accompanying thesis manuscripts are outside this licensing grant.

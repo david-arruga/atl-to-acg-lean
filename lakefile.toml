@@ -1,0 +1,257 @@
+name = "ATL_LEAN"
+version = "0.1.0"
+keywords = ["math"]
+srcDir = "Lean"
+defaultTargets = [
+  "CGS", "ATL", "Automata",
+  "Games", "ACG", "ATLCompilation",
+  "ATLExecutable", "BuchiSolver", "BuchiSolverCorrectness",
+  "BuchiAttractorQueue", "BuchiAttractorQueueCorrectness", "BuchiAttractorAdjacency",
+  "BuchiAttractorAdjacencyCost", "BuchiAttractorIndexed", "BuchiAttractorQueueCost",
+  "BuchiAttractorCost", "BuchiSolverIndexed", "BuchiSolverIndexedCost",
+  "ACGMinimalSupports", "ACGExecutableTransition", "ACGFiniteMoves",
+  "ACGFiniteArena", "ACGFiniteEnumeration", "ACGFiniteEnumerationSize",
+  "ACGFiniteUsedAtoms", "ACGFiniteMoveVolume", "ACGFiniteVertexSize",
+  "ACGFiniteEdgeLocal", "ACGFiniteEdgeSize", "ACGFiniteEdgeFamilies",
+  "ACGFiniteSolverPipelineCost", "ACGFiniteInputSolverCost", "ACGFiniteATLSolverCost",
+  "ACGFiniteATLDecisionCertificate", "ACGFiniteAdjacency", "ACGFiniteArenaRoundtrip",
+  "ACGFiniteStatePruning", "ACGFiniteStrategyTransport", "ACGFiniteAcceptTransport",
+  "HistoricalGameDisjoint", "ACGFiniteRejectTransport", "ACGFiniteRejectWinning",
+  "ACGFiniteSolverCorrectness", "ACGFinitePipeline", "ACGFiniteInitialIndex",
+  "ACGFiniteDirectSuccessors", "ACGFiniteDirectAdjacency", "ACGFiniteDirectSolver",
+  "ACGFiniteDirectIndexCost", "ACGFiniteListCost", "ACGFiniteDirectRowCost",
+  "ACGFinitePreparedRowsCost", "ACGFinitePreparationPrimitives", "ACGFiniteSupportPreparationCost",
+  "ACGFiniteProgramSupportCost", "ACGFiniteAtomPreparationCost", "ACGFiniteLocalRowPreparationCost",
+  "ACGFiniteGlobalCostPrimitives", "ACGFiniteGlobalEnumeration", "ACGFiniteGlobalEnumerationCost",
+  "ACGFiniteGlobalRowsCost", "ACGFiniteGlobalRowsRegression", "ACGFiniteVectorPackingCost",
+  "ACGFiniteMetadataPacking", "ACGFinitePackedArena", "ACGFinitePackedArenaRegression",
+  "ACGFiniteProgramDecision", "ACGFiniteInputDecision", "ACGFiniteInputDecisionRegression",
+  "ACGFiniteRowBudgetEnvelope", "ACGFiniteExplicitDecisionBound", "ACGFiniteDecisionPolynomialGrowth"
+]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "CGS"
+
+[[lean_lib]]
+name = "ATL"
+
+[[lean_lib]]
+name = "Automata"
+
+[[lean_lib]]
+name = "Games"
+
+[[lean_lib]]
+name = "ACG"
+
+[[lean_lib]]
+name = "ATLCompilation"
+
+[[lean_lib]]
+name = "ATLExecutable"
+
+[[lean_lib]]
+name = "BuchiSolver"
+
+[[lean_lib]]
+name = "BuchiSolverCorrectness"
+
+[[lean_lib]]
+name = "BuchiAttractorQueue"
+
+[[lean_lib]]
+name = "BuchiAttractorQueueCorrectness"
+
+[[lean_lib]]
+name = "BuchiAttractorAdjacency"
+
+[[lean_lib]]
+name = "BuchiAttractorAdjacencyCost"
+
+[[lean_lib]]
+name = "BuchiAttractorIndexed"
+
+[[lean_lib]]
+name = "BuchiAttractorQueueCost"
+
+[[lean_lib]]
+name = "BuchiAttractorCost"
+
+[[lean_lib]]
+name = "BuchiSolverIndexed"
+
+[[lean_lib]]
+name = "BuchiSolverIndexedCost"
+
+[[lean_lib]]
+name = "ACGMinimalSupports"
+
+[[lean_lib]]
+name = "ACGExecutableTransition"
+
+[[lean_lib]]
+name = "ACGFiniteMoves"
+
+[[lean_lib]]
+name = "ACGFiniteArena"
+
+[[lean_lib]]
+name = "ACGFiniteEnumeration"
+
+[[lean_lib]]
+name = "ACGFiniteEnumerationSize"
+
+[[lean_lib]]
+name = "ACGFiniteUsedAtoms"
+
+[[lean_lib]]
+name = "ACGFiniteMoveVolume"
+
+[[lean_lib]]
+name = "ACGFiniteVertexSize"
+
+[[lean_lib]]
+name = "ACGFiniteEdgeLocal"
+
+[[lean_lib]]
+name = "ACGFiniteEdgeSize"
+
+[[lean_lib]]
+name = "ACGFiniteEdgeFamilies"
+
+[[lean_lib]]
+name = "ACGFiniteSolverPipelineCost"
+
+[[lean_lib]]
+name = "ACGFiniteInputSolverCost"
+
+[[lean_lib]]
+name = "ACGFiniteATLSolverCost"
+
+[[lean_lib]]
+name = "ACGFiniteATLDecisionCertificate"
+
+[[lean_lib]]
+name = "ACGFiniteAdjacency"
+
+[[lean_lib]]
+name = "ACGFiniteArenaRoundtrip"
+
+[[lean_lib]]
+name = "ACGFiniteStatePruning"
+
+[[lean_lib]]
+name = "ACGFiniteStrategyTransport"
+
+[[lean_lib]]
+name = "ACGFiniteAcceptTransport"
+
+[[lean_lib]]
+name = "HistoricalGameDisjoint"
+
+[[lean_lib]]
+name = "ACGFiniteRejectTransport"
+
+[[lean_lib]]
+name = "ACGFiniteRejectWinning"
+
+[[lean_lib]]
+name = "ACGFiniteSolverCorrectness"
+
+[[lean_lib]]
+name = "ACGFinitePipeline"
+
+[[lean_lib]]
+name = "ACGFiniteInitialIndex"
+
+[[lean_lib]]
+name = "ACGFiniteDirectSuccessors"
+
+[[lean_lib]]
+name = "ACGFiniteDirectAdjacency"
+
+[[lean_lib]]
+name = "ACGFiniteDirectSolver"
+
+[[lean_lib]]
+name = "ACGFiniteDirectIndexCost"
+
+[[lean_lib]]
+name = "ACGFiniteListCost"
+
+[[lean_lib]]
+name = "ACGFiniteDirectRowCost"
+
+[[lean_lib]]
+name = "ACGFinitePreparedRowsCost"
+
+[[lean_lib]]
+name = "ACGFinitePreparationPrimitives"
+
+[[lean_lib]]
+name = "ACGFiniteSupportPreparationCost"
+
+[[lean_lib]]
+name = "ACGFiniteProgramSupportCost"
+
+[[lean_lib]]
+name = "ACGFiniteAtomPreparationCost"
+
+[[lean_lib]]
+name = "ACGFiniteLocalRowPreparationCost"
+
+[[lean_lib]]
+name = "ACGFiniteGlobalCostPrimitives"
+
+[[lean_lib]]
+name = "ACGFiniteGlobalEnumeration"
+
+[[lean_lib]]
+name = "ACGFiniteGlobalEnumerationCost"
+
+[[lean_lib]]
+name = "ACGFiniteGlobalRowsCost"
+
+[[lean_lib]]
+name = "ACGFiniteGlobalRowsRegression"
+
+[[lean_lib]]
+name = "ACGFiniteVectorPackingCost"
+
+[[lean_lib]]
+name = "ACGFiniteMetadataPacking"
+
+[[lean_lib]]
+name = "ACGFinitePackedArena"
+
+[[lean_lib]]
+name = "ACGFinitePackedArenaRegression"
+
+[[lean_lib]]
+name = "ACGFiniteProgramDecision"
+
+[[lean_lib]]
+name = "ACGFiniteInputDecision"
+
+[[lean_lib]]
+name = "ACGFiniteInputDecisionRegression"
+
+[[lean_lib]]
+name = "ACGFiniteRowBudgetEnvelope"
+
+[[lean_lib]]
+name = "ACGFiniteExplicitDecisionBound"
+
+[[lean_lib]]
+name = "ACGFiniteDecisionPolynomialGrowth"

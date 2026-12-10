@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "component": "compiler",
+  "source_roots": [
+    "Lean"
+  ],
+  "public_dependencies": {
+    "mathlib": {
+      "url": "https://github.com/leanprover-community/mathlib4",
+      "rev": "0df444a360eaa60ab8c11dca51a86af692955474"
+    },
+    "plausible": {
+      "url": "https://github.com/leanprover-community/plausible",
+      "rev": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb"
+    },
+    "LeanSearchClient": {
+      "url": "https://github.com/leanprover-community/LeanSearchClient",
+      "rev": "5f4d51b81cbd3f6b32b156bfad9056621a040404"
+    },
+    "importGraph": {
+      "url": "https://github.com/leanprover-community/import-graph",
+      "rev": "16f02aa7642864af59f1ff0e384a015994db9118"
+    },
+    "proofwidgets": {
+      "url": "https://github.com/leanprover-community/ProofWidgets4",
+      "rev": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+    },
+    "aesop": {
+      "url": "https://github.com/leanprover-community/aesop",
+      "rev": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e"
+    },
+    "Qq": {
+      "url": "https://github.com/leanprover-community/quote4",
+      "rev": "92c15be17b7caf78c2ad767ec40f89052d908d81"
+    },
+    "batteries": {
+      "url": "https://github.com/leanprover-community/batteries",
+      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d"
+    },
+    "Cli": {
+      "url": "https://github.com/leanprover/lean4-cli",
+      "rev": "6130a47896ce867c6a4a55373441e59e565bad0f"
+    }
+  },
+  "files": {
+    "Lean/ACG.lean": "2ad2f17013185b74145fe119652448c83972d2741fee670b9bc0e2f69f05d49b",
+    "Lean/ACGExecutableTransition.lean": "d066eb4989a9047d8735ecd03100d4e43e23c05291293aa24c26d43ddce2c7a9",
+    "Lean/ACGFiniteATLDecisionCertificate.lean": "eb0d678d8620f065ffd08e87ad4c2d6b18d5a6f063f2878f6d6f5c46cae762b1",
+    "Lean/ACGFiniteATLSolverCost.lean": "3ae7a59d84bb2627f18d8da6160249a4f1911d6e6bf6c366a66e8ae127bf14d4",
+    "Lean/ACGFiniteAcceptTransport.lean": "23455914f8bb37850dc150b9a82a2ce13cd528549123690b34a94d0d0fde0030",
+    "Lean/ACGFiniteAdjacency.lean": "2c0b3c49c24ad5c2f98fb8625e1f1096997bb047c8ea2e40f5f23dc09987406c",
+    "Lean/ACGFiniteArena.lean": "561c6ec8ce7beba7c05656942b522e5cc6f73882377f799b3d09749dbf2296bf",
+    "Lean/ACGFiniteArenaRoundtrip.lean": "e3159a530a14b15cf382c1c11e5c818f4dc3cfdba6fbc0a6d4544ab3ba6ec19d",
+    "Lean/ACGFiniteAtomPreparationCost.lean": "6804c07f914405466c8254de9d187536c079e26989044f56ab5f64531ebc5839",
+    "Lean/ACGFiniteDecisionPolynomialGrowth.lean": "ad09ddaed10e755c2036d8fb10c383619b0062922333165f72ada84e9fa69692",
+    "Lean/ACGFiniteDirectAdjacency.lean": "88206c3be5e010e80bfdf4724b86a6a627556d6b5c3599c7fd2bbf2407a3f91b",
+    "Lean/ACGFiniteDirectIndexCost.lean": "cb43f6d8d374bf55dd432e0e189b8323de8ab0b577e03718d723185af3387e23",
+    "Lean/ACGFiniteDirectRowCost.lean": "96d41838e32807c0ec2abdd9f71480108bb38811ea0ba9bfa497b9029d8a15c9",
+    "Lean/ACGFiniteDirectSolver.lean": "919b38d986dcc4f13c1e6d778febbf086422b9c146040a7f2d44a11c8f5d13f1",
+    "Lean/ACGFiniteDirectSuccessors.lean": "975a23abb76cf9844f046dc62d75d0a76d57242150df4515d2b034c6dab7c143",
+    "Lean/ACGFiniteEdgeFamilies.lean": "cb7771b7c1b314a51ac0fea11bb2021a59c63efd743524857dc620ce8cfb569e",
+    "Lean/ACGFiniteEdgeLocal.lean": "8878b97be31a2637e96bb3889a7d85dee160f7875404b236b304faa4868488e4",
+    "Lean/ACGFiniteEdgeSize.lean": "7f0a046a2d546440e45144202a20dcf1f8c6a8f08a960ec676589012baf2da29",
+    "Lean/ACGFiniteEnumeration.lean": "846d5900da7d1263a671e9dc8df5be8f9313ac4eed9ce6ebe1e0a8203d15da37",
+    "Lean/ACGFiniteEnumerationSize.lean": "814794073624426fceb5e8c34bb0676845b8cfb86eadb31d60343eb355ed9954",
+    "Lean/ACGFiniteExplicitDecisionBound.lean": "02c7fa32842b03e9860887a4997a950e2908901239e8d8693d3aa44f4b1e2f85",
+    "Lean/ACGFiniteGlobalCostPrimitives.lean": "bcaafbe2809ec74d59dff922f3cc18fcc4a9ff2b7091cb74b21aaf62f66c10b7",
+    "Lean/ACGFiniteGlobalEnumeration.lean": "0536f3bd7ddd3544416ee8d2695c56a5b461dae60497c60f31261e488be32d52",
+    "Lean/ACGFiniteGlobalEnumerationCost.lean": "4315628737f541a0cf1c2afcb64eef3bf0becc27c4ef9bf6f1c8ddb19887f0d1",
+    "Lean/ACGFiniteGlobalRowsCost.lean": "f28cb75ca3322b3c434806abdc3bfaf02edbf525f9aff2e1e70669f0d2e0869c",
+    "Lean/ACGFiniteGlobalRowsRegression.lean": "737e1f6fdb876e6de67155ce2dd72d40e56fd7f306a270a830f33659f096150e",
+    "Lean/ACGFiniteInitialIndex.lean": "b2bbdfaf59435f01ad00b2a8a7b93479367ba94889b025535d045adb89443d0b",
+    "Lean/ACGFiniteInputDecision.lean": "c8a2d9ed7117a0966bd503c5c3473aa7dec56b0bd5b847bb988225fccfb3503f",
+    "Lean/ACGFiniteInputDecisionRegression.lean": "a4b7ac6ca9a7c7807a36363fa022b1e0bb5bb08aa668e10a66baf8f9b5bc803c",
+    "Lean/ACGFiniteInputSolverCost.lean": "124510178c03ce207030388040e05ccd2bc963dc202de6e97fe27edc14eecd63",
+    "Lean/ACGFiniteListCost.lean": "78474f013dbb0c4f8ce02325eaf0929bb8f5ce23a6d797fc9e128563d40e23bb",
+    "Lean/ACGFiniteLocalRowPreparationCost.lean": "37ba8464e89bcaeef9cc41f7340630131936bb199826893a9f2734e3b65daa42",
+    "Lean/ACGFiniteMetadataPacking.lean": "6090b5bcf1f7ad2c351c719bf61f2ab54e6287fbc012669335e95826f73d632b",
+    "Lean/ACGFiniteMoveVolume.lean": "8627d0efa349d98516d240dc8ad7794e89c59a378c3d644858f661ccc9a69b27",
+    "Lean/ACGFiniteMoves.lean": "c905a7aa2384e1d7df5aecb8559a09ef95137dd64a7932ccbaa91134b72866ea",
+    "Lean/ACGFinitePackedArena.lean": "b808081dfa33f981759d04a52b79bb2377572c9685d2590cf3c7050b7836a101",
+    "Lean/ACGFinitePackedArenaRegression.lean": "86156a2d937f1f2710f6745d520409d220c64f77a714df4fffc6c68e34d3a422",
+    "Lean/ACGFinitePipeline.lean": "f8a650c87a46d89bea580bbbd1f28ec7d31b05999b5af3e0e837c805917f376f",
+    "Lean/ACGFinitePreparationPrimitives.lean": "ad4f480eb7abcbded3432e6eb8390499649cecc8a73194d9ac3d92baad97fc75",
+    "Lean/ACGFinitePreparedRowsCost.lean": "4b2c3793be1b108994acd322d74b0a586a30cf9c245e7f65aff8adf05d130c8b",
+    "Lean/ACGFiniteProgramDecision.lean": "80fd0420fad6d6c2a4c75bdc4c62a6b6bc6acf979e60db06d960ba583116bab3",
+    "Lean/ACGFiniteProgramSupportCost.lean": "3e3fd603cce8d2a040e743563da8015b6796260cddaac729999360c2c02cf6d1",
+    "Lean/ACGFiniteRejectTransport.lean": "f3b1f27ba8c3f2d00754914aaafd35c5aa841f32d5fb6aa231f51604c2861306",
+    "Lean/ACGFiniteRejectWinning.lean": "1d2a52841b9ed94bfa657bfc45991736a59d42d86578345a5a2d0d03d94a4847",
+    "Lean/ACGFiniteRowBudgetEnvelope.lean": "9885a9647827d382c5be2f10ed97c0c9c5b19d0f26611bbbd5484e2958a1463b",
+    "Lean/ACGFiniteSolverCorrectness.lean": "d059e60b4c3f7d7f3e70e8c996f0107967150ecd5a1ceb473430fcafd393fd74",
+    "Lean/ACGFiniteSolverPipelineCost.lean": "db1143be3528dc7cc3865ec3197bda8195e26761e0514c1564ad2f6d1c43327d",
+    "Lean/ACGFiniteStatePruning.lean": "325cd4aa3800d4c4a14384952c08e70c28b376fd69ff61e1bdd2adc9905f361b",
+    "Lean/ACGFiniteStrategyTransport.lean": "125219377e45001944dc3c50c44ac634e6b257f9eeae68e18e348983c1d1173d",
+    "Lean/ACGFiniteSupportPreparationCost.lean": "9a560d6a72a41f0487780f61d263c045169966fdb643e1bcc7b83695347e0c5c",
+    "Lean/ACGFiniteUsedAtoms.lean": "c9a3ccd392cd253725ccf540efdfdd2fd99fbde2cc66ca73acf32a65f6dc1348",
+    "Lean/ACGFiniteVectorPackingCost.lean": "384c015d3921e0405b487287700ffd641d73c443d886afc27e18f30fe4e4e196",
+    "Lean/ACGFiniteVertexSize.lean": "1b1b406a1b063eb41383e65d89f4bdde83e06a1e44296cca0fe4c6a22d102916",
+    "Lean/ACGMinimalSupports.lean": "9058f67505062ae02f597c5bf2a07995e93118df4fc28403c9cf3c179ed38eb1",
+    "Lean/ATL.lean": "bb49dafd792e150c0d881e14d0ca371a8e819559399b765ee08340dce0bd0ad8",
+    "Lean/ATLCompilation.lean": "9e5663f15b866540bb1649ab82af156ddeca1aa2bfd01463a89a441fe34cc4b1",
+    "Lean/ATLExecutable.lean": "2748da89aebe0e7473d6828df627081a6b6c79e1b769ae21a4055afb905ef87e",
+    "Lean/Automata.lean": "46a4217870a9d29b5094d2414196c6dde2ba9c9438fe088b10270e3101e667bc",
+    "Lean/BuchiAttractorAdjacency.lean": "86b6af7a9e10bc117d23ffe5cc608a1a24b4d09ff7d394899be0b9b0355eef9f",
+    "Lean/BuchiAttractorAdjacencyCost.lean": "c5d2437e873cf124eccee5616f9fed2e42d90912b5e3e2ab519aaacf2c59c200",
+    "Lean/BuchiAttractorCost.lean": "b9eefebd0b7f11038c4dfffdd168d797e26ad6bba266cc6c859b76e0d65a0888",
+    "Lean/BuchiAttractorIndexed.lean": "ca576d33481b6bb275c6cb8d225e46a66cadee028c413c7726af5fe57a2406e7",
+    "Lean/BuchiAttractorQueue.lean": "19203850fd81cf2f375cbf84189d1b46bb2466676721f545e4e846019143c14f",
+    "Lean/BuchiAttractorQueueCorrectness.lean": "e2e7b0aa8954c481c785d07be7fee9968fedb213d11e370ebe26e274ef9b4877",
+    "Lean/BuchiAttractorQueueCost.lean": "0dba5cc3e2bce8a8a99616cad96abd55b67eee5e91e10654cb2d30c53d46d6c7",
+    "Lean/BuchiSolver.lean": "e27045a6e901db97120c12407fb67a3c01b18467b1e01175c034ad84c561a754",
+    "Lean/BuchiSolverCorrectness.lean": "43049e9c9011adb9773e44ef982e83c77448b554067d3a7181be2367c67279ec",
+    "Lean/BuchiSolverIndexed.lean": "45e9ed4e5fd1ebf4d92bd0fed70b98f8ac846c3e05d62002de39f32524c99f37",
+    "Lean/BuchiSolverIndexedCost.lean": "8ac956f947f9c4afae758a6db94d7a283d4a00e5cd56620bf7582c65b52713a0",
+    "Lean/CGS.lean": "c568d9ade1ae8efbfbf785b6772688a2ea7cf0d6fb151b698d3f214d00f3d5b2",
+    "Lean/Games.lean": "c6f577670f26d6d79fa652a748d6777a506b82d6d554cd03595e221c811400ea",
+    "Lean/HistoricalGameDisjoint.lean": "54d5a0af8e4970ee7795b4643b17be873607dcd1048cf725cf7b9db4b5a8ea72",
+    "Lean/Verification/Compilation.lean": "12678c6766f00fe40cab90818ce2629af3b822c6d47f56678a6f6b101f0348fa",
+    "Lean/Verification/FiniteDecision.lean": "2caa5e22dd0a03ab6d0aed161db114d5f1512801e63eaf0a24a950d9e816025f",
+    "lake-manifest.json": "71559f1003b88a3d5bb00c5abda46c59b67132d664fbb702197472cd6bb172b3",
+    "lakefile.toml": "f4f9f98737b623cb489ae8925975d689093ec69e6587f350d739c238a8ee54d7",
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+  }
+}
