@@ -4,7 +4,13 @@
 
 This guide explains **why the construction has its shape**. It is intended for a mathematical reader who is comfortable with sets, quantifiers and induction but need not know temporal logic or Lean. The source links below identify the formal objects and proofs.
 
-The central aim is to compile a formula into an automaton that accepts exactly the systems satisfying it. Solving an acceptance game on a finite system is a later application. This tour follows the verified construction through its finite-decision application and explains the scope of its cost bounds.
+The problem is to compile an ATL requirement into an ACG and, given a finite
+CGS, decide whether that system satisfies the requirement. The compilation
+theorem supplies the semantic foundation. The finite acceptance game and general
+Büchi solver complete the route to a Boolean answer. This tour explains the
+construction, the connections between these stages and the scope of their cost
+bounds; the [complexity summary](../README.md#complexity-at-a-glance) provides a
+compact overview.
 
 | Route | Topics |
 |---|---|
@@ -309,7 +315,10 @@ The symbolic-table interface proves output-size and abstract construction-cost b
 
 ## 11. The finite acceptance game as an application
 
-For an explicitly enumerated finite CGS, the acceptance question can be decided through a game between Accept and Reject. The vertex classes expose the choices implicit in a run:
+Model checking asks whether C, s₀ satisfies the supplied formula. For an
+explicitly enumerated finite CGS, compilation turns this into an acceptance
+question, decided through a game between Accept and Reject. The vertex classes
+expose the choices implicit in a run:
 
 | Stage | What the game makes explicit |
 |---|---|
@@ -326,6 +335,13 @@ The written reduced arena retains detailed origin labels. The Lean executable ar
 `ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified reference solver. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or the independent Python program.
 
 The general Büchi solver is one verified way of solving the game, not part of the definition of the main ATL-to-ACG equivalence. This release does not claim an optimized O(NT) complete route.
+
+The proof obligations therefore connect the same answer across three changes
+of representation: ATL truth to ACG acceptance, acceptance to the winning region
+of the constructed finite game, and that winning region to the solver's Boolean.
+Counting the vertices is a separate statement from bounding their construction.
+The [size and cost evidence](RESULTS.md#size-and-cost-evidence) distinguishes
+those claims and identifies the bound for the complete execution.
 
 **Formal entry:** [ACGFiniteInputDecision.lean](../Lean/ACGFiniteInputDecision.lean); [results and cost limits](RESULTS.md).
 
