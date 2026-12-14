@@ -1726,13 +1726,13 @@ theorem buildTimed_value {P C : Type} (f : Syntax P C) (s : Store P C) :
   | lit b p =>
       simp_all [buildTimed, build, pushNode]
   | conj f g ihf ihg =>
-      simp_all only [buildTimed, build, rebase, pushNode]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
       erw [hs]
       simp
   | disj f g ihf ihg =>
-      simp_all only [buildTimed, build, rebase, pushNode]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
       erw [hs]
@@ -1742,7 +1742,8 @@ theorem buildTimed_value {P C : Type} (f : Syntax P C) (s : Store P C) :
   | globally b A f ihf =>
       simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
   | «until» b A f g ihf ihg =>
-      simp_all only [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode,
+        addAuxiliary]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
       erw [hs]
