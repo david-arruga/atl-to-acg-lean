@@ -14,6 +14,14 @@ class PackageTests(unittest.TestCase):
     def test_complete_source_package(self):
         self.assertEqual(check_package(ROOT)['status'], 'PACKAGE_CHECKED_NOT_LEAN_CHECKED')
 
+    def test_wrong_component_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Unexpected component'):
+            check_sources(ROOT, {**RECORD, 'component': 'other'})
+
+    def test_missing_source_root_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'source roots'):
+            check_sources(ROOT, {**RECORD, 'source_roots': []})
+
     def test_wrong_digest_rejected(self):
         record = copy.deepcopy(RECORD)
         record['files'][next(iter(record['files']))] = '0' * 64
@@ -26,11 +34,11 @@ class PackageTests(unittest.TestCase):
             (root / 'Lean').mkdir()
             (root / 'Lean/Extra.lean').write_text('')
             with self.assertRaisesRegex(ValueError, 'inventory mismatch'):
-                check_sources(root, {'files': {}, 'source_roots': ['Lean']})
+                check_sources(root, {**RECORD, 'files': {}})
 
     def test_escape_rejected(self):
         with self.assertRaisesRegex(ValueError, 'escapes'):
-            check_sources(ROOT, {'files': {'../outside.lean': ''}, 'source_roots': []})
+            check_sources(ROOT, {**RECORD, 'files': {'../outside.lean': ''}})
 
     def test_dependency_change_rejected(self):
         record = copy.deepcopy(RECORD)

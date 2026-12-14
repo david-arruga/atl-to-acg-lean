@@ -13,5 +13,3 @@
 The package contains the current mathematical sources and reader guides.
 The [source provenance](../PROVENANCE.md) identifies their origin and integrity
 checks. The formal statements and their hypotheses determine the verified scope.
-
-The accompanying manuscript is in preparation and is not included in this package.

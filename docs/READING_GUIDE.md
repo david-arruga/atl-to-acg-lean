@@ -226,7 +226,12 @@ For the run that continually chooses `wait`, there is an infinite h-continuation
 
 ### Why this small accepting set suffices here
 
-The written argument first prunes accepting runs to **supported runs**: only atoms occurring in a transition are retained, together with their coverage witnesses. It then shows that silent edges strictly decrease a formula measure; every other edge also decreases it except a temporal self-continuation. An infinite supported branch eventually stays with one temporal obligation. Its Büchi status is therefore exactly the persistent-versus-progress distinction above.
+Consider a branch that follows only atoms required by the transitions.
+A silent step descends to a smaller obligation. A temporal continuation,
+by contrast, can keep the same obligation alive indefinitely. If the branch
+persists in one temporal obligation, its visits to the accepting set distinguish
+the four cases above. This observation explains the choice of marks; it is
+not itself a proof of either direction of the equivalence.
 
 This is a property of these transition rules, not of arbitrary ACGs. The formal correctness development establishes the required temporal cases through the lemmas indexed in Section 8.
 
@@ -330,11 +335,13 @@ expose the choices implicit in a run:
 
 A run covers all required branches; a play follows one challenge. A winning strategy must withstand **every** legal challenge, which is why the game formulation captures run acceptance rather than just one favourable branch. The automaton's accepting states and the game's accepting vertices are different objects related by the construction.
 
-The written reduced arena retains detailed origin labels. The Lean executable arena has a separate expanded enumeration and proved correspondences; their vertex counts, storage and costs are not assumed identical.
+The executable construction enumerates an expanded arena. The proofs relate
+the winning condition to acceptance; they do not establish that a different
+encoding uses the same number of vertices or has the same construction cost.
 
-`ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified reference solver. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or the independent Python program.
+`ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified reference solver. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or a separate implementation.
 
-The general Büchi solver is one verified way of solving the game, not part of the definition of the main ATL-to-ACG equivalence. This release does not claim an optimized O(NT) complete route.
+The general Büchi solver is one verified way of solving the game, not part of the definition of the main ATL-to-ACG equivalence. Its cost bound applies to the solver on a prepared arena.
 
 The proof obligations therefore connect the same answer across three changes
 of representation: ATL truth to ACG acceptance, acceptance to the winning region

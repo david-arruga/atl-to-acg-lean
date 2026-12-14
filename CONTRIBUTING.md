@@ -1,11 +1,19 @@
 # Contributing
 
-Use a focused branch and a pull request. Explain any change in definitions,
-assumptions, representations or cost models. Documentation changes must remain
-consistent with the formal statements they describe.
+Open a focused pull request from a separate branch. Identify the statements
+affected by a change and explain any new assumptions, representation choices
+or operation costs. Keep editorial changes separate from changes to proofs,
+theorem statements and dependency versions.
 
-Run `python3 -B scripts/check_package.py` for package and navigation checks, and
-the commands in [the verification guide](docs/VERIFY.md) for proof changes.
-Do not introduce proof holes or new project axioms to obtain a successful build.
-When intentionally changing mathematical sources, review the result and update
-its source manifest together; the manifest is an integrity record, not a proof.
+## Verification
+
+Run the [package checks and Lean verification](docs/VERIFY.md) and record
+the revision and commands in the pull request. Report source checks, Lean
+results and experimental observations separately. Do not introduce proof
+holes or project axioms to discharge proof obligations.
+
+When a verification input changes, review the source diff and update its
+SHA-256 entry in [the source manifest](provenance/source-manifest.json).
+A matching hash identifies the reviewed input; it does not validate a proof.
+Keep development notes in the review and explain the mathematical results
+and their assumptions in the reading guide.
