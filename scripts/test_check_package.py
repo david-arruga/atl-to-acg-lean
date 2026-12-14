@@ -40,6 +40,16 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes'):
             check_sources(ROOT, {**RECORD, 'files': {'../outside.lean': ''}})
 
+    def test_root_name_mismatch_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'lakefile.toml').write_bytes((ROOT / 'lakefile.toml').read_bytes())
+            lock = json.loads((ROOT / 'lake-manifest.json').read_text())
+            lock['name'] = 'OtherPackage'
+            (root / 'lake-manifest.json').write_text(json.dumps(lock))
+            with self.assertRaisesRegex(ValueError, 'root Lake package name'):
+                check_dependencies(root, RECORD)
+
     def test_dependency_change_rejected(self):
         record = copy.deepcopy(RECORD)
         record['public_dependencies']['mathlib']['rev'] = '0' * 40

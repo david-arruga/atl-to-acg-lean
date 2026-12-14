@@ -3,7 +3,7 @@
 [Home](../README.md) · [Reading guide](READING_GUIDE.md) · [Results](RESULTS.md) · [Verification](VERIFY.md)
 
 The library contains 72 proof modules and three inspection entry points.
-[MODULE_INDEX.md](MODULE_INDEX.md) lists every source file and its direct imports.
+[MODULE_INDEX.md](MODULE_INDEX.md) lists these 75 files and their direct project imports.
 
 ## Mathematical route: the central ATL-to-ACG theorem
 

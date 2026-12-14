@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this Lean development and include the exact Git commit used."
 type: software
+version: "2.0.0"
 title: "ATL-to-ACG Compilation: A Lean Formalization"
 authors:
   - family-names: Arruga
