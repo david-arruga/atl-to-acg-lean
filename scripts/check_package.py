@@ -26,7 +26,7 @@ def inside(root: Path, relative: str) -> Path:
 
 
 def check_sources(root: Path, record: dict) -> int:
-    if record['component'] != 'compiler' or record['source_roots'] != ['Lean']:
+    if record['component'] != 'compiler' or record['source_roots'] != ['Lean', 'scripts']:
         raise ValueError('Unexpected component or source roots for the compiler package')
     expected = record['files']
     for relative, digest in expected.items():

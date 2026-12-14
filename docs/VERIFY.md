@@ -48,6 +48,26 @@ four transitions; they are separate from the axiom checks.
 CI runs these commands on a source archive without the Git history or local
 build products. It may reuse cached public dependencies.
 
+## Checking transitive dependencies
+
+Lean 4.33.1 can omit dependencies in the cached reports of imported
+inductive types when a type and its constructors refer to one another
+([Lean issue #15226](https://github.com/leanprover/lean4/issues/15226)).
+A shorter printed list need not imply a weaker logical dependency.
+
+The verifier also runs [CheckDependencies.lean](../scripts/CheckDependencies.lean).
+It imports the compiled modules without loading the axiom-report extension,
+reads references in types, bodies and constructors, and traces each reachable
+axiom back to the selected declarations. Cycles are visited without assigning
+a partial list to a declaration. Both checks use the same allowlist.
+
+The evidence directory includes `selected-names.json` and `dependencies.json`.
+The structured report preserves the printed results separately from
+`graph_axioms`. An incomplete printed list is recorded under
+`incomplete_imported_reports`. A missing declaration, a reported dependency
+absent from the graph or an unapproved axiom fails verification. This is a
+second dependency calculation using Lean's environment, not a second kernel.
+
 ## Interpretation
 
 Successful checking establishes the selected formal statements under their
