@@ -13,7 +13,7 @@ open ACGFiniteDirectRowCost ACGFiniteProgramSupportCost ACGFiniteAtomPreparation
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def stateRowTimed (prep : ACGFiniteProgramSupportCost.Prices)
     (row : ACGFiniteDirectRowCost.Prices) (letter : S → P → Bool)
@@ -22,7 +22,6 @@ def stateRowTimed (prep : ACGFiniteProgramSupportCost.Prices)
   let r := runJobTimed C p row (.state s h.1)
   (r.1, h.2 + r.2 + 1)
 
-omit [Fintype S] in
 @[simp] theorem stateRowTimed_value (prep : ACGFiniteProgramSupportCost.Prices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)
     (q : ProgramState p) (s : S) :
@@ -31,7 +30,6 @@ omit [Fintype S] in
   simp only [stateRowTimed, programSupportTimed_value]
   exact runJobTimed_jobOf C p row E letter (.state (q, s))
 
-omit [Fintype S] in
 theorem stateRowTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (row : ACGFiniteDirectRowCost.Prices) (letter : S → P → Bool)
     (q : ProgramState p) (s : S) :
@@ -50,7 +48,6 @@ def supportRowTimed (row : ACGFiniteDirectRowCost.Prices)
   let r := runJobTimed C p row (.support s H a.1)
   (r.1, a.2 + r.2 + 1)
 
-omit [Fintype S] in
 @[simp] theorem supportRowTimed_value (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) (s : S)
     (H : Finset (ACGFiniteArena.ExecAtom p)) :
@@ -58,7 +55,6 @@ omit [Fintype S] in
   simp only [supportRowTimed, atomCodeTimed_value]
   exact runJobTimed_jobOf C p row E letter (.support (s, H))
 
-omit [Fintype S] in
 theorem supportRowTimed_bound (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (s : S) (H : Finset (ACGFiniteArena.ExecAtom p)) :
     (supportRowTimed C p row E s H).2 ≤

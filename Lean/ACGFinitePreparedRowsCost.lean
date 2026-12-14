@@ -15,7 +15,7 @@ open BuchiSolver.Worklist
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def runJobsTimed (c : Prices) (jobs : List (RowJob C p)) :
     List (List (Vertex C p)) × Nat :=
@@ -24,7 +24,6 @@ def runJobsTimed (c : Prices) (jobs : List (RowJob C p)) :
 def jobsBudget (c : Prices) (jobs : List (RowJob C p)) : Nat :=
   1 + chargeSum (fun j => jobBudget C p c j + 3) jobs
 
-omit [Fintype S] in
 theorem runJobsTimed_bound (c : Prices) (jobs : List (RowJob C p)) :
     (runJobsTimed C p c jobs).2 ≤ jobsBudget C p c jobs := by
   exact traverseTimed_bound _ _ jobs (fun j _ => runJobTimed_bound C p c j)
@@ -35,7 +34,6 @@ def rowJobs (E : Listing C) (letter : S → P → Bool)
     (is : List (VertexIndex C p E letter)) : List (RowJob C p) :=
   is.map (fun i => jobOf C p E letter (vertexAt C p E letter i))
 
-omit [Fintype S] in
 @[simp] theorem runJobs_rowJobs_value (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (is : List (VertexIndex C p E letter)) :
     (runJobsTimed C p c (rowJobs C p E letter is)).1 =
@@ -50,7 +48,6 @@ def rowsThenIndexTimed (k : Nat) (c : Prices) (vertices : List (Vertex C p))
   let i := ListIndex.indexRowsTimed k vertices r.1
   (i.1, r.2 + i.2 + 1)
 
-omit [Fintype S] in
 /-- The composed function returns the direct adjacency rows in source order. -/
 theorem rowsThenIndex_value (k : Nat) (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (is : List (VertexIndex C p E letter)) :
@@ -62,7 +59,6 @@ theorem rowsThenIndex_value (k : Nat) (c : Prices) (E : Listing C)
   rw [runJobs_rowJobs_value]
   exact reindex_all_value C p k E letter is
 
-omit [Fintype S] in
 /-- Every target index produced by the two-stage function is in bounds. -/
 theorem rowsThenIndex_valid (k : Nat) (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (is : List (VertexIndex C p E letter))
@@ -74,6 +70,8 @@ theorem rowsThenIndex_valid (k : Nat) (c : Prices) (E : Listing C)
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hr
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
   exact v.isLt
+
+variable [Fintype S]
 
 /-- Structural generation + reindexing, with the same n,m as the verified
 solver. jobsBudget retains the pre-deduplication move/atom volumes; they are

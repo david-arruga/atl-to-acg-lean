@@ -15,7 +15,7 @@ open ACGFiniteDirectIndexCost.ListIndex BuchiSolver.Worklist
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 structure SolverInput (n : Nat) where
   arena : Adjacency n
@@ -116,6 +116,8 @@ private theorem vector_ofFn_on_list {X Y : Type} (xs : List X) (f : X → Y) :
   simpa only [List.map_ofFn, Function.comp_def, List.get_eq_getElem] using
     congrArg (List.map f) (List.ofFn_getElem (xs := xs))
 
+variable [Fintype S]
+
 theorem canonicalRows_mass (E : Listing C) (letter : S → P → Bool) :
     rowMass (canonicalRows C p E letter) = AdjacencyCost.edgeCount (adjacency C p E letter) := by
   have h : ∀ is : List (VertexIndex C p E letter),
@@ -185,6 +187,7 @@ theorem packSizedTimed_value (E : Listing C) (letter : S → P → Bool)
     rw [packVectorsTimed_buchi]
     exact (vector_ofFn_on_list (vertexList C p E letter) (buchiBit C p)).symm
 
+omit [Fintype S] in
 theorem packSizedTimed_bound (E : Listing C) (letter : S → P → Bool)
     (vs : List (Vertex C p)) (rows : List (List Nat))
     (hv : vs = vertexList C p E letter) (hr : rows = canonicalRows C p E letter)

@@ -14,7 +14,7 @@ open ATLExecutable ACGMinimalSupports ACGExecutableTransition ACGFiniteEnumerati
 variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt]
 
 omit [Fintype Agt] [DecidableEq Agt] in
 /-- The native program-state list contains the two polarities of every stored
@@ -55,7 +55,6 @@ theorem coalitionCode_card :
   rw [Fintype.card_pi]
   simp
 
-omit [DecidableEq S] in
 /-- Because `Listing.coalitions` is duplicate-free and complete, its length is
 exactly the size of the Boolean coalition universe, hence exponential in the
 number of agents when the agent type is part of the asymptotic input. -/
@@ -70,7 +69,6 @@ theorem listing_coalitions_length (E : Listing C) :
     _ = Fintype.card (CoalitionCode Agt) := by simp [hset]
     _ = 2 ^ Fintype.card Agt := coalitionCode_card
 
-omit [DecidableEq S] in
 /-- Exact list-size accounting for executable strategic atom codes. For each
 program state there is one silent atom and two strategic atoms per listed
 coalition. -/
@@ -80,7 +78,6 @@ theorem atomCodeList_length (E : Listing C) :
   simp [atomCodeList, List.length_flatMap, Nat.mul_add]
   ac_rfl
 
-omit [DecidableEq S] in
 /-- Agent-count-specialized form of `atomCodeList_length`. -/
 theorem atomCodeList_length_agents (E : Listing C) :
     (atomCodeList C p E).length =
