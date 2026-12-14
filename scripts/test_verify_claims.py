@@ -1,9 +1,25 @@
 """Regression tests for the evidence-log checker, not mathematical proofs."""
 import unittest
-from verify_claims import inspect_axioms
+from verify_claims import compare_dependencies, inspect_axioms
 
 
 class AxiomParserTests(unittest.TestCase):
+    def test_graph_detects_omitted_dependency(self):
+        omitted = compare_dependencies({"T": []}, {"T": ["Classical.choice"]})
+        self.assertEqual(omitted, ["T"])
+
+    def test_graph_rejects_unreported_axiom(self):
+        with self.assertRaisesRegex(ValueError, "Unapproved graph"):
+            compare_dependencies({"T": []}, {"T": ["Project.assumeCorrect"]})
+
+    def test_missing_graph_result(self):
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            compare_dependencies({"T": []}, {})
+
+    def test_incomplete_graph(self):
+        with self.assertRaisesRegex(ValueError, "omits reported"):
+            compare_dependencies({"T": ["propext"]}, {"T": []})
+
     def test_multiline_and_no_axioms(self):
         log = "info: x: 'A' depends on axioms: [propext,\n Classical.choice, Quot.sound]\n'B' does not depend on any axioms\n"
         self.assertEqual(set(inspect_axioms(log, ('A', 'B'))), {'A', 'B'})

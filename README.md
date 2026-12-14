@@ -159,7 +159,7 @@ See [VERIFY.md](docs/VERIFY.md) for the commands, expected output and verificati
 | How can I reproduce the checks? | [Verification guide](docs/VERIFY.md) |
 | How are the modules connected? | [Repository map](docs/PROJECT_MAP.md) and [complete index](docs/MODULE_INDEX.md) |
 
-All 75 project Lean files are grouped in [Lean/](Lean/README.md), including
+The 75 library and inspection sources are grouped in [Lean/](Lean/README.md), including
 the inspection entries in `Lean/Verification/`. The [module index](docs/MODULE_INDEX.md)
 lists every file and its direct project imports. `docs/` supplies the mathematical
 reading route; `scripts/` supplies package and verification tools.
@@ -167,6 +167,10 @@ reading route; `scripts/` supplies package and verification tools.
 The formal guarantees concern the supplied definitions and implementations.
 They do not certify external parsing, physical runtime, memory, ACG nonemptiness
 or ATL* compilation. [RESULTS.md](docs/RESULTS.md) gives the precise boundaries.
+
+The [dependency checker](scripts/CheckDependencies.lean) independently follows
+references in the compiled declarations. The [verification guide](docs/VERIFY.md)
+explains how to interpret differences from Lean's printed reports.
 
 ## Citation and contributions
 

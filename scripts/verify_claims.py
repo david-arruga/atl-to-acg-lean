@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-from check_package import check_package
+from check_package import check_package, imports
 import re
 import shutil
 import subprocess
@@ -79,6 +79,45 @@ def run_logged(command: list[str], root: Path, logfile: Path) -> str:
     return logfile.read_text(encoding="utf-8")
 
 
+def compare_dependencies(reported: dict[str, list[str]],
+                         direct: dict[str, list[str]]) -> list[str]:
+    """Check the graph independently and record incomplete imported reports."""
+    if not reported or reported.keys() != direct.keys():
+        raise ValueError("Dependency graph coverage mismatch")
+    incomplete = []
+    for name, deps in direct.items():
+        unexpected = set(deps) - ALLOWED
+        if unexpected:
+            raise ValueError(f"Unapproved graph dependencies of {name}: {sorted(unexpected)}")
+        if not set(reported[name]).issubset(deps):
+            raise ValueError(f"Dependency graph omits reported axioms of {name}")
+        if set(reported[name]) != set(deps):
+            incomplete.append(name)
+    return sorted(incomplete)
+
+
+def audit_dependencies(root: Path, out: Path, entries: list[Path],
+                       reported: dict[str, list[str]], report: dict) -> None:
+    inventory = out / "selected-names.json"
+    inventory.write_text(json.dumps(sorted(reported)), encoding="utf-8")
+    modules = sorted({m for path in entries for m in imports(path)})
+    command = ["lake", "env", "lean", "--run", "scripts/CheckDependencies.lean",
+               str(inventory.resolve()), *modules]
+    proc = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8")
+    (out / "dependencies.json").write_text(proc.stdout, encoding="utf-8")
+    (out / "dependencies.stderr").write_text(proc.stderr, encoding="utf-8")
+    report["dependency_command"] = command
+    if proc.returncode:
+        raise RuntimeError(f"Dependency traversal failed: {proc.stderr or proc.stdout}")
+    direct = json.loads(proc.stdout)
+    incomplete = compare_dependencies(reported, direct)
+    report["graph_axioms"] = direct
+    report["incomplete_imported_reports"] = incomplete
+    print(f"Dependency graph: {len(direct)} checked, {len(incomplete)} incomplete imported reports")
+    for name in incomplete:
+        print(f"Graph adds {name}: {sorted(set(direct[name]) - set(reported[name]))}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=("compiler", "all"), default="compiler",
@@ -130,6 +169,8 @@ def main() -> int:
         for name, expected in checked:
             text = run_logged(["lake", "env", "lean", name], root, out / (Path(name).stem + ".log"))
             report["axioms"].update(inspect_axioms(text, expected))
+        audit_dependencies(root, out, [root / name for name, _ in checked],
+                           report["axioms"], report)
         if any(digest(root / name) != h for name, h in hashes.items()):
             raise RuntimeError("Tracked verification inputs changed during the check; inspect before retrying")
         check_package(root, check_used_dependencies=True)
