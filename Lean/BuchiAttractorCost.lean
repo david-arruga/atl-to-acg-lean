@@ -121,8 +121,8 @@ theorem runMaskTimed_bound (G : FiniteArena n) (K : Finset (Fin n))
     (initialMask d target) ∅ hi
   simpa [pendingMass, bucketMass, initialMask] using hb
 
-/-- The n-cell ofFn traversal: two indexed reads, and, and output write.
-This recurrence is the abstract traversal budget, not backend timing. -/
+/-- Each cell of the intersection mask costs two reads, a Boolean conjunction
+and a write. The traversal has one additional unit of fixed cost. -/
 def maskAndWork : Nat → Nat
   | 0 => 1
   | k + 1 => maskAndWork k + 4

@@ -62,7 +62,7 @@ theorem lengthTimed_cost (xs : List X) : (lengthTimed xs).2 = 1 + 3 * xs.length 
   | nil => rfl
   | cons x xs ih => simp [lengthTimed, ih]; omega
 
-/-- A real traversal converting only the stored index values. -/
+/-- Convert each stored index to `Fin n` in a single traversal of the row. -/
 def finRowTimed (n : Nat) : (xs : List Nat) → (∀ j ∈ xs, j < n) → List (Fin n) × Nat
   | [], _ => ([], 1)
   | x :: xs, h =>

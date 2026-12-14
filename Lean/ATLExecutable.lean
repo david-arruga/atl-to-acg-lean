@@ -216,7 +216,7 @@ def pushNode {P C : Type} (s : Store P C) (n : Node P C Ref)
   root_bound := Nat.lt_succ_self _
   grows := Nat.le_succ _
 
-/-- Retain the historical auxiliary next pair for a temporal obligation.
+/-- Allocate the auxiliary next pair required by the closure of a temporal formula.
 If the stored obligation is negative, flip its reference to point to
 the positive globally/until formula required by the closure. -/
 def addAuxiliary {P C : Type} {lower : Nat}
@@ -279,7 +279,7 @@ theorem build_counter_exact {P C : Type} (f : Syntax P C) (s : Store P C) :
     (build f s).store.rows.length = (build f s).store.next :=
   (build f s).store.size_ok
 
-/-- Executable examples include historical auxiliary pairs and negative G. -/
+/-- For a negated globally formula, the auxiliary next node refers to the positive formula. -/
 example : (build (Syntax.globally true true (.lit false 0))
     (emptyStore Nat Bool)).store.next = 3 := rfl
 
@@ -314,7 +314,7 @@ theorem temporalCount_le_size {P C : Type} (f : Syntax P C) :
     temporalCount f ≤ syntaxSize f := by
   induction f <;> simp_all [temporalCount, syntaxSize] <;> omega
 
-/-- Exact number of pair records allocated, including historical next pairs. -/
+/-- Exact number of pair records allocated, including auxiliary next pairs. -/
 theorem build_count {P C : Type} (f : Syntax P C) (s : Store P C) :
     (build f s).store.next = s.next + syntaxSize f + temporalCount f := by
   induction f generalizing s <;>
@@ -1085,7 +1085,7 @@ theorem closed_until_aux {P Agt : Type} (K : Form P Agt → Prop)
     exact (hK.until_next A f g hp).1
 
 /-- The allocator introduces only formulas forced by the declarative closure
-rules, including both signs and the historical G/U auxiliary next pairs. -/
+rules, including both signs and the auxiliary next pairs for globally and until. -/
 theorem build_labelsIn {P C Agt : Type} (coal : C → Agt → Prop)
     (K : Form P Agt → Prop) (hK : ClosureRules K)
     (f : Syntax P C) (s : Store P C) (hs : LabelsIn coal K s)

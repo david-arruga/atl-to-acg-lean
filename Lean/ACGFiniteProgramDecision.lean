@@ -177,7 +177,7 @@ theorem runProgramTimed_bound (k : Nat)
   simp only [runProgramTimed, preparePointedTimed_value, programDecisionBudget]
   omega
 
-/-- Generic semantic correctness for the same actually executed decision. -/
+/-- The decision bit is true exactly when the program automaton accepts the game structure. -/
 theorem runProgramTimed_iff_accepts (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)

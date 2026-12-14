@@ -76,8 +76,8 @@ theorem maskEmptyTimed_bound (x : Vector Bool n) :
   simp only [maskEmptyTimed]
   omega
 
-/-- Follow the two complete attractor calls and all intervening mask work.
-The first target is intersected explicitly, exactly as in production. -/
+/-- Compute the removal mask with two attractor calls. The target of the first
+call is the intersection of the Büchi set with the active vertices. -/
 def removalMaskTimed (a : Adjacency n) (buchi active : Vector Bool n) :
     Vector Bool n × Nat :=
   let t := QueueCost.maskAndTimed buchi active
@@ -166,8 +166,8 @@ theorem solveMaskTimed_value (a : Adjacency n) (buchi : Vector Bool n) :
     (solveMaskTimed a buchi).1 = solveMask a buchi := by
   simp only [solveMaskTimed, eliminateMaskTimed_value, solveMask]
 
-/-- Complete bound, including the empty arena. n and m describe the original
-adjacency input: induced edges are never substituted silently for m. -/
+/-- The bound uses the vertex and edge counts of the original arena throughout
+elimination. It also covers the empty arena. -/
 theorem solveMaskTimed_bound (a : Adjacency n) (buchi : Vector Bool n) :
     (solveMaskTimed a buchi).2 ≤
       n + 5 + (n + 1) * (60 + 100 * n + 82 * AdjacencyCost.edgeCount a) := by
