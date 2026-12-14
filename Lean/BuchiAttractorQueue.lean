@@ -97,8 +97,7 @@ structure Data.Realizes (d : Data n) (G : FiniteArena n)
     v ∈ d.pred[w.val] ↔ v ∈ K ∧ w ∈ K ∧ w ∈ G.succ v
   degree : ∀ v : Fin n, d.degree[v.val] = (G.succ v ∩ K).card
 
-/-- Materialize all tables once. This deliberately simple adapter scans
-finite vertex pairs; no linear preparation bound is claimed. -/
+/-- The reference adapter builds the tables by scanning vertex pairs. -/
 def prepare (G : FiniteArena n) (K : Finset (Fin n)) : Data n where
   owner := Vector.ofFn G.owner
   pred := Vector.ofFn fun w => (vertices K).filter
@@ -222,8 +221,4 @@ def attractorQueue (G : FiniteArena n) (K : Finset (Fin n)) (i : Bool)
     (U : Finset (Fin n)) : Finset (Fin n) :=
   attractorPrepared (prepare G K) i (U ∩ K)
 
-#print axioms prepare_realizes
-#print axioms decrementMany_get
-#print axioms markMany_get
-#print axioms advance_marked
 end BuchiSolver.Worklist

@@ -113,8 +113,8 @@ theorem outDegree_support_le
     _ ≤ H.card + 1 := by
       exact Nat.add_le_add Finset.card_image_le (by simp)
 
-/-- A support that actually comes from the compiled transition has degree at
-most three because emitted minimal supports have cardinality at most two. -/
+/-- A support from a compiled transition has at most two atoms, so its vertex has degree at most
+three. -/
 theorem outDegree_compiled_support_le_three
     (letter : S → P → Bool) (q : ProgramState p) (s : S)
     (H : Finset (ACGFiniteArena.ExecAtom p))
@@ -225,8 +225,6 @@ theorem outDegree_atom_le_joint_succ
         (Nat.add_le_add_right
           (coalitionMoveCount_le_joint C (flipCoal A) s) 1)
 
-#print axioms outDegree_atom_le_joint_succ
-
 @[simp] theorem outDegree_top
     (letter : S → P → Bool) :
     outDegree C p letter (Vertex.top : Vertex C p) = 1 := by
@@ -236,21 +234,5 @@ theorem outDegree_atom_le_joint_succ
     (letter : S → P → Bool) :
     outDegree C p letter (Vertex.bot : Vertex C p) = 1 := by
   simp [outDegree, successors]
-
-#print axioms outDegree_state_le_three
-#print axioms outDegree_support_le
-#print axioms outDegree_compiled_support_le_three
-#print axioms outDegree_silent
-#print axioms outDegree_box_le
-#print axioms outDegree_diamond_le
-#print axioms outDegree_boxChoice_le
-#print axioms outDegree_diaChoice_le
-#print axioms outDegree_top
-#print axioms outDegree_bot
-
-#print axioms vertexAt_injective
-#print axioms succRow_length_le_outDegree
-#print axioms responseStates_card_le
-#print axioms diamondResponseStates_card_le
 
 end ACGFiniteEdgeLocal

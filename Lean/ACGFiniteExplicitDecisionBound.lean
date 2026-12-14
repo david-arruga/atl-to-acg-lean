@@ -49,8 +49,8 @@ theorem localWidth_mono_r (c M : Nat) {r R : Nat} (h : r ≤ R) :
   unfold localWidth
   gcongr
 
-/-- Scalar envelope for runProgramTimed. n,m may then be replaced by their
-input-size bounds without referring to the generated adjacency itself. -/
+/-- Bound `runProgramTimed` in terms of vertex and edge counts so that input bounds can be
+substituted for both. -/
 def programPolynomial (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (r M c s n m : Nat) : Nat :=
@@ -80,8 +80,8 @@ theorem programPolynomial_mono (k : Nat) (prep : ACGFiniteProgramSupportCost.Pri
   unfold programPolynomial
   omega
 
-/-- Only formula/CGS scalar parameters and prices occur here.
-r is replaced by 2N, signed program states by 4N, and H = 4N*c*M. -/
+/-- The bound substitutes `2N` for the pair count, `4N` for the signed state count and `4N*c*M`
+for `H`. -/
 def inputPolynomial (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (N M c s : Nat) : Nat :=
@@ -195,18 +195,5 @@ theorem atl_polynomial_certificate (f : ATLForm P Agt) (k : Nat)
         (2 ^ Fintype.card Agt) (Fintype.card S) := by
   simpa only [encodeInput_size, encodeInput_meaning decodeCoal encodeCoal encodeCoal_correct] using
     input_polynomial_certificate C (encodeInput encodeCoal f) k prep a row E letter hletter
-
-#print axioms vertexBudget_eq_polynomial
-#print axioms vertexPolynomial_mono_r
-#print axioms localWidth_mono_r
-#print axioms programPolynomial_mono
-#print axioms inputPolynomial_expanded
-#print axioms programDecisionBudget_le_polynomial
-#print axioms compiled_arena_bounds
-#print axioms inputDecisionBudget_le_polynomial
-#print axioms decideInputTimed_polynomial_bound
-#print axioms listing_states_card
-#print axioms input_polynomial_certificate
-#print axioms atl_polynomial_certificate
 
 end ACGFiniteExplicitDecisionBound

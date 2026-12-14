@@ -44,16 +44,10 @@ theorem invariant {V X : Type} (A : Arena V)
       rw [he]
       exact hrej _ _ ih hr
 
-#print axioms strategy_valid
-#print axioms invariant
-
 end RejectMemory
 
-/-- Prefix state for the unique play obtained by combining one positional
-Accept strategy with one historical Reject strategy. The first component is
-exactly the history strictly before the current vertex; the second component is
-the current vertex. Keeping the prefix explicitly makes the construction
-structurally recursive on `Nat`. -/
+/-- The paired play stores the chronological history preceding the current vertex and the vertex
+itself. Recursion on time then determines both players' moves. -/
 noncomputable def pairedPosHistoryState {V : Type} (A : Arena V)
     (sigma : MemorylessStrategy V) (tau : HistoryStrategy V) (v : V) :
     Nat → List V × V
@@ -107,8 +101,7 @@ theorem pairedPosHistoryPlay_succ_acc {V : Type} (A : Arena V)
       sigma (pairedPosHistoryState A sigma tau v n).2
   rw [if_pos ha']
 
-/-- At a non-Accept current vertex the next paired-play vertex is exactly the
-historical Reject strategy move on the chronological prefix. -/
+/-- At a Reject vertex the strategy chooses the next move from the chronological prefix. -/
 theorem pairedPosHistoryPlay_succ_rej {V : Type} (A : Arena V)
     (sigma : MemorylessStrategy V) (tau : HistoryStrategy V) (v : V) (n : Nat)
     (hna : ¬ A.V_acc (pairedPosHistoryPlay A sigma tau v n)) :
@@ -127,8 +120,8 @@ theorem pairedPosHistoryPlay_succ_rej {V : Type} (A : Arena V)
   rw [if_neg hna', pairedPosHistoryState_history]
   rfl
 
-/-- The paired play is simultaneously consistent with the positional Accept
-strategy and the historical Reject strategy. -/
+/-- Both the positional Accept strategy and the history-dependent Reject strategy are consistent
+with the paired play. -/
 theorem pairedPosHistoryPlay_consistent {V : Type} (A : Arena V)
     (sigma : MemorylessStrategy V) (tau : HistoryStrategy V) (v : V)
     (hs : validMemorylessStrategy A A.V_acc sigma)
@@ -156,8 +149,8 @@ theorem pairedPosHistoryPlay_consistent {V : Type} (A : Arena V)
       exact arena_owners_disjoint A (rho n) ⟨ha, hr⟩
     exact pairedPosHistoryPlay_succ_rej A sigma tau v n hna
 
-/-- Positional Accept victory and historical Reject victory are disjoint from
-one and the same start vertex. -/
+/-- Accept cannot win positionally from a vertex where Reject has a history-dependent winning
+strategy. -/
 theorem positionalAcc_historyRej_disjoint {V : Type} (G : Game V) (v : V) :
     ¬ (WinningRegionAcc G v ∧
       ∃ tau : HistoryStrategy V, HistoryWinningStrategyRej G tau v) := by
@@ -168,11 +161,5 @@ theorem positionalAcc_historyRej_disjoint {V : Type} (G : Game V) (v : V) :
     simp [rho]
   have hw := hs.2 rho ⟨hz, hc.1⟩
   exact ht.2 rho ⟨hz, hc.2⟩ hw
-
-#print axioms pairedPosHistoryState_history
-#print axioms pairedPosHistoryPlay_succ_acc
-#print axioms pairedPosHistoryPlay_succ_rej
-#print axioms pairedPosHistoryPlay_consistent
-#print axioms positionalAcc_historyRej_disjoint
 
 end HistoricalGameDisjoint

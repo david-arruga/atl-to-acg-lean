@@ -202,23 +202,11 @@ private theorem list_length_le_sum_map_of_one_le {X : Type}
       simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using
         Nat.add_le_add hx (ih hxs)
 
-/-- The number of listed CGS states is at most the total joint-move volume `T`.
-This is the finite form of the written observation `m ≤ T` when every local
-move set is nonempty. -/
+/-- Each listed state contributes at least one joint move to the volume `T`, so `m ≤ T`. -/
 theorem states_length_le_moveVolume [DecidableEq S] (E : Listing C) :
     E.states.length ≤ moveVolume C E := by
   unfold moveVolume
   exact list_length_le_sum_map_of_one_le E.states (jointMoveCount C)
     (fun s _ => one_le_jointMoveCount C s)
-
-#print axioms restrict_merge_left
-#print axioms restrict_merge_right
-#print axioms merge_restrict
-#print axioms coalition_complement_card_mul_eq_joint
-#print axioms coalition_card_le_joint
-#print axioms one_le_jointMoveCount
-#print axioms listing_moves_length
-#print axioms listing_moves_pair_eq_joint
-#print axioms states_length_le_moveVolume
 
 end ACGFiniteMoveVolume

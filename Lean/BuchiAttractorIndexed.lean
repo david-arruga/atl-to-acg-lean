@@ -76,8 +76,4 @@ example : attractorMask AdjacencyRegression.split #v[true, true, true]
     #v[false, false, false] true = #v[false, false, false] := by decide
 example : attractorMask AdjacencyRegression.empty #v[] #v[] true = #v[] := by decide
 
-#print axioms maskVertices_eq
-#print axioms initialMask_eq
-#print axioms attractorMask_correct
-#print axioms attractorMask_drains
 end BuchiSolver.Worklist

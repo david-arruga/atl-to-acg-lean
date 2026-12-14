@@ -79,8 +79,7 @@ inductive Vertex (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
   | top
   | bot
 
-/-- Executable equality by exhaustive constructor analysis. No classical
-propositional equality oracle is used for the vertex type. -/
+/-- Vertex equality is decidable by cases on the constructors. -/
 instance vertexDecidableEq [Fintype Agt] [DecidableEq Agt] [DecidableEq S] :
     DecidableEq (Vertex C p) := by
   intro x y
@@ -413,12 +412,5 @@ theorem silent_successors [Fintype Agt] [DecidableEq Agt]
     (s : S) (q : Q p) :
     successors C p letter (.atom (s, .silent q)) = {.state (q, s)} := by
   rfl
-
-#print axioms successors_closed
-#print axioms successors_nonempty
-#print axioms ownerAcc_correct
-#print axioms buchiBit_correct
-#print axioms successor_sound
-#print axioms silent_successors
 
 end ACGFiniteArena

@@ -34,6 +34,4 @@ theorem satisfying_model_has_executable_support
   rw [← hlabel] at hL
   exact (programSupports_coverage decodeCoal flipCoal p q (letter s) L).1 hL
 
-#print axioms satisfying_model_has_executable_support
-
 end ACGFiniteStatePruning

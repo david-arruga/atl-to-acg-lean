@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build and inspect selected ATL-LEAN claims. Python 3.11+, standard library only.
-
-This is a log/coverage checker, NOT a replacement for Lean's kernel or a review
-of the mathematical definitions. It changes no source or dependency versions.
-"""
+"""Build the Lean modules and check the axiom reports for each selected declaration."""
 from __future__ import annotations
 
 import argparse
@@ -46,7 +42,7 @@ AXIOM_OUTPUT = re.compile(
 
 
 def inspect_axioms(text: str, expected: tuple[str, ...]) -> dict[str, list[str]]:
-    """Fail on missing/duplicate queries or ANY axiom outside the allowlist."""
+    """Require one report per declaration and reject unexpected dependencies."""
     found: dict[str, list[str]] = {}
     for match in AXIOM_OUTPUT.finditer(text):
         name, raw = match.groups()
@@ -65,7 +61,6 @@ def inspect_axioms(text: str, expected: tuple[str, ...]) -> dict[str, list[str]]
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
 
 
 def run_logged(command: list[str], root: Path, logfile: Path) -> str:
@@ -87,7 +82,7 @@ def run_logged(command: list[str], root: Path, logfile: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=("compiler", "all"), default="compiler",
-                        help="compiler: main contribution; all: full default build and finite certificates")
+                        help="compiler: compilation theorems; all: full build and library inspection")
     parser.add_argument("--output-dir", type=Path,
                         help="new directory for logs/report; defaults to .lake/verification/<timestamp>")
     args = parser.parse_args()
@@ -106,6 +101,11 @@ def main() -> int:
     checked = [("Lean/Verification/Compilation.lean", COMPILATION)]
     if args.scope == "all":
         checked.append(("Lean/Verification/FiniteDecision.lean", FINITE))
+        library = json.loads((root / "docs/LIBRARY_AXIOMS.json").read_text())
+        if (len(library) != 854 or len(set(library)) != len(library)
+                or set(library).intersection(COMPILATION + FINITE)):
+            raise ValueError("Invalid or overlapping library inspection inventory")
+        checked.append(("Lean/Verification/Library.lean", tuple(library)))
     check_package(root)
     inputs = sorted({str(p.relative_to(root)) for p in (root / "Lean").rglob("*.lean")} |
                     {"lean-toolchain", "lake-manifest.json", "lakefile.toml", "scripts/verify_claims.py"})
@@ -143,7 +143,7 @@ def main() -> int:
     if report["status"] != "passed":
         return 1
     print(f"CHECKED {len(report['axioms'])} selected declarations: no dependencies outside the allowlist.")
-    print("Read the printed contracts and docs/RESULTS.md; this does not certify external implementations or physical runtime.")
+    print("For the hypotheses and scope of the results, see docs/RESULTS.md.")
     return 0
 
 

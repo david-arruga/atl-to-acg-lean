@@ -271,16 +271,4 @@ theorem finite_buchi_positional_determinacy (G : FiniteArena n)
   · exact Or.inl (hs v hv)
   · exact Or.inr (ht v hv)
 
-#print axioms not_buchi_of_reject_rank
-#print axioms RejectCertificate.wins
-#print axioms deficient_rank_zero
-#print axioms grow_reject_certificate
-#print axioms eliminate_reject_certificate
-#print axioms retained_reject_certificate
-#print axioms removed_wins
-#print axioms retained_iff_winning
-#print axioms not_retained_iff_reject_winning
-#print axioms solver_correct
-#print axioms finite_buchi_positional_determinacy
-
 end BuchiSolver

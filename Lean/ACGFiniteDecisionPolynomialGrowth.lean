@@ -113,9 +113,4 @@ example : inputPolynomial 1 ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1⟩ ⟨1, 1, 1, 1⟩
     1 1 2 1 = 6515918 := by decide
 example : rowEnvelope ⟨1, 1, 1, 1⟩ 0 = 33 := by decide
 
-#print axioms inputPolynomial_coefficients
-#print axioms inputPolynomial_cubic_bound
-#print axioms decideInputTimed_cubic_formula_bound
-#print axioms fixed_cgs_cubic_certificate
-
 end ACGFiniteDecisionPolynomialGrowth

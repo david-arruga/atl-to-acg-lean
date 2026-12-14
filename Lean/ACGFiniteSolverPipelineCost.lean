@@ -58,8 +58,4 @@ theorem arenaVolume_agents (E : Listing C) :
       (programStateCount p * (2 ^ Fintype.card Agt)) * moveVolume C E := by
   simp [arenaVolume, coalitionCount, listing_coalitions_length C E]
 
-#print axioms arenaSize_pos
-#print axioms solveMaskTimed_arena_bound
-#print axioms arenaVolume_agents
-
 end ACGFiniteSolverPipelineCost

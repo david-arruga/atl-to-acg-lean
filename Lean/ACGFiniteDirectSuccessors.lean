@@ -176,11 +176,4 @@ theorem successorList_closed
   exact successors_mem_vertexList C p E letter
     ((mem_successorList_iff C p E letter v w).1 hw)
 
-
-#print axioms mem_successorList_iff
-#print axioms successorList_closed
-#print axioms mem_supportAtomList_iff
-#print axioms mem_responseStateList_iff
-#print axioms mem_diamondResponseStateList_iff
-
 end ACGFiniteDirectSuccessors

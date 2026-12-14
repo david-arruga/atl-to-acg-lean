@@ -18,7 +18,7 @@ structure Adjacency (n : Nat) where
 
 variable {n : Nat}
 
-/-- The existing mathematical arena represented by the adjacency input. -/
+/-- The arena represented by the adjacency lists. -/
 def Adjacency.toArena (a : Adjacency n) : FiniteArena n where
   owner v := a.owner[v.val]
   succ v := (a.succ[v.val]).toFinset
@@ -178,8 +178,4 @@ example : attractorAdjacency empty #v[] true ∅ = ∅ := by decide
 
 end AdjacencyRegression
 
-#print axioms scatterPred_get
-#print axioms predecessorRows_get
-#print axioms prepareAdjacency_realizes
-#print axioms attractorAdjacency_correct
 end BuchiSolver.Worklist

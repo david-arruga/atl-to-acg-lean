@@ -23,7 +23,6 @@ variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 def outMass (letter : S → P → Bool) (xs : List (Vertex C p)) : Nat :=
   (xs.map (outDegree C p letter)).sum
 
-
 private theorem sublist_sum_le {xs ys : List Nat} (h : xs.Sublist ys) :
     xs.sum ≤ ys.sum := by
   induction h with
@@ -54,8 +53,8 @@ theorem rowEntries_le_outMass_indices
       rw [hrow]
       exact Nat.add_le_add hi ih
 
-/-- Exact solver edge count is bounded by structural out-degree mass on the
-actual duplicate-free solver vertex list. -/
+/-- The sum of structural out-degrees over the duplicate-free vertex list bounds the solver's
+edge count. -/
 theorem edgeCount_le_vertexList_outMass
     (E : Listing C) (letter : S → P → Bool) :
     AdjacencyCost.edgeCount (adjacency C p E letter) ≤
@@ -109,10 +108,5 @@ theorem edgeCount_le_raw_outMass
       outMass C p letter (rawVertexList C p E letter) :=
   (edgeCount_le_vertexList_outMass C p E letter).trans
     (vertexList_outMass_le_raw C p E letter)
-
-#print axioms rowEntries_le_outMass_indices
-#print axioms edgeCount_le_vertexList_outMass
-#print axioms vertexList_outMass_le_raw
-#print axioms edgeCount_le_raw_outMass
 
 end ACGFiniteEdgeSize

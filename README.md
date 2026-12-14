@@ -139,21 +139,17 @@ lake exe cache get
 python3 -B scripts/verify_claims.py --scope all
 ```
 
-The source archive is sufficient: the checker does not require the original
-repository, its Git history or any private credential. Git is used by Lake to
-obtain public dependencies. Python 3.11 or later is required for package checks.
+The source archive includes all project modules. Lake uses Git to obtain the
+public dependencies. The checking scripts require Python 3.11 or later.
+Lean and mathlib are pinned to **4.33.1**.
 
-The repository pins Lean and mathlib to **4.33.1**. Preserve `lean-toolchain`
-and `lake-manifest.json` when reproducing this version. The command builds all
-72 library modules and inspects **17 selected declarations**, including 12 for
-the compiler and five for the finite decision/cost extension. To check only the
-compiler route, use `--scope compiler`.
+The command builds 72 library modules and inspects **871 distinct declarations**:
+12 compilation results, five finite decision and cost results, and 854 supporting
+declarations. Use `--scope compiler` to check just the compiler route and its
+12 selected declarations.
 
-Every selected report must occur and use only `propext`, `Classical.choice` and
-`Quot.sound`. The helper rejects `sorryAx`, project-specific axioms and native-
-evaluation axioms. It saves the source fingerprints, commands and full logs.
-
-**Compiling ATL into an ACG and building the Lean project are different operations.** The first computes a mathematical representation; the second checks the implementation and proof terms. Successful checking establishes the formal statements under their stated definitions and assumptions. It is not a proof obtained merely by running some examples.
+Each report must occur once and may depend only on `propext`, `Classical.choice`
+and `Quot.sound`. The checker saves source fingerprints, commands and full logs.
 
 See [VERIFY.md](docs/VERIFY.md) for the commands, expected output and verification scope.
 
@@ -166,7 +162,7 @@ See [VERIFY.md](docs/VERIFY.md) for the commands, expected output and verificati
 | How can I reproduce the checks? | [Verification guide](docs/VERIFY.md) |
 | How are the modules connected? | [Repository map](docs/PROJECT_MAP.md) and [complete index](docs/MODULE_INDEX.md) |
 
-All 74 project Lean files are grouped in [Lean/](Lean/README.md), including
+All 75 project Lean files are grouped in [Lean/](Lean/README.md), including
 the inspection entries in `Lean/Verification/`. The [module index](docs/MODULE_INDEX.md)
 lists every file and its direct project imports. `docs/` supplies the mathematical
 reading route; `scripts/` supplies package and verification tools.

@@ -130,11 +130,4 @@ theorem direct_atl_timed_certificate
       (ACGFiniteSolverPipelineCost.arenaSize_pos C (encodedProgram f) E letter)
     simpa only [direct_edgeCount_eq] using h
 
-#print axioms directArena_eq
-#print axioms direct_solveMask_bit_eq
-#print axioms directSuccRow_length_eq
-#print axioms direct_edgeCount_eq
-#print axioms direct_atl_solveMask_iff_models
-#print axioms direct_atl_timed_certificate
-
 end ACGFiniteDirectSolver

@@ -14,13 +14,9 @@ variable (P Agt S : Type)
 def Move (num_moves : Agt → S → Nat) (a : Agt) (s : S) :=
   { m : Nat // 1 ≤ m ∧ m ≤ num_moves a s }
 
-#check Move
-
 /-- A joint decision assigns one legal action to each agent at the current state. -/
 def JointDecision (num_moves : Agt → S → Nat) (s : S) :=
   ∀ (a : Agt), Move Agt S num_moves a s
-
-#check JointDecision
 
 /-- A concurrent game structure with a total transition function on legal joint decisions. -/
 structure CGS (P Agt S : Type) where
@@ -29,8 +25,6 @@ structure CGS (P Agt S : Type) where
   num_moves : Agt → S → Nat
   num_moves_pos : ∀ (a : Agt) (s : S), num_moves a s ≥ 1
   tau : (s : S) → JointDecision Agt S num_moves s → S
-
-#check CGS
 
 /-- The compilation theorem assumes finitely many propositions and a finite nonempty agent
 type. The state space may be infinite. -/
@@ -43,19 +37,13 @@ variable {P Agt S : Type} (C : CGS P Agt S)
 def IsSuccessor (s s' : S) : Prop :=
   ∃ (d : JointDecision Agt S C.num_moves s), C.tau s d = s'
 
-#check IsSuccessor
-
 /-- A choice of legal actions for the members of coalition `A` at state `s`. -/
 def CoalitionMove (A : Agt → Prop) (s : S) :=
   ∀ (a : Agt), A a → Move Agt S C.num_moves a s
 
-#check CoalitionMove
-
 /-- Restrict a joint decision to the agents in `A`. -/
 def restrictJoint (s : S) (d : JointDecision Agt S C.num_moves s) (A : Agt → Prop) : CoalitionMove C A s :=
   fun a _ => d a
-
-#check restrictJoint
 
 /-- Combine the moves of a coalition and its complement into a joint decision. -/
 noncomputable def combineMoves (A : Agt → Prop) (s : S)
@@ -65,14 +53,10 @@ noncomputable def combineMoves (A : Agt → Prop) (s : S)
     (fun h => muA a h)
     (fun h => muAc a h)
 
-#check combineMoves
-
 /-- A state is a possible outcome if some joint decision extending the coalition move leads
 to it. -/
 def moveOutcome (A : Agt → Prop) (s : S) (muA : CoalitionMove C A s) (s' : S) : Prop :=
   ∃ (d : JointDecision Agt S C.num_moves s), restrictJoint C s d A = muA ∧ C.tau s d = s'
-
-#check moveOutcome
 
 /-- Action 1 is legal at every state and supplies a default choice. -/
 def defaultMove (a : Agt) (s : S) : Move Agt S C.num_moves a s :=
@@ -163,9 +147,6 @@ theorem finite_coalition_moves [Finite Agt] (A : Agt → Prop) (s : S) :
   have hr := congrArg (fun d => restrictJoint C s d A) h
   simpa only [restrict_combine_left] using hr
 
-#print axioms finite_local_moves
-#print axioms finite_coalition_moves
-
 /-- The empty coalition has a unique move. -/
 theorem emptyCoalitionMove_unique (s : S)
     (mu nu : CoalitionMove C (fun _ => False) s) : mu = nu := by
@@ -200,25 +181,17 @@ theorem fullCoalition_outcome_iff (s s' : S)
 def Strategy (A : Agt → Prop) :=
   (h : List S) → (h_nonempty : h ≠ []) → CoalitionMove C A (h.getLast h_nonempty)
 
-#check Strategy
-
 /-- A countermove selects a possible successor for each move by the coalition. -/
 def CounterMove (A : Agt → Prop) (s : S) :=
   { f : CoalitionMove C A s → S // ∀ (muA : CoalitionMove C A s), moveOutcome C A s muA (f muA) }
-
-#check CounterMove
 
 /-- A counterstrategy assigns a countermove to each nonempty state history. -/
 def CounterStrategy (A : Agt → Prop) :=
   (h : List S) → (h_nonempty : h ≠ []) → CounterMove C A (h.getLast h_nonempty)
 
-#check CounterStrategy
-
 /-- The possible outcomes of a countermove form its image. -/
 def counterMoveOutcome (A : Agt → Prop) (s : S) (muc : CounterMove C A s) (s' : S) : Prop :=
   ∃ (muA : CoalitionMove C A s), muc.val muA = s'
-
-#check counterMoveOutcome
 
 /-- Coalition duality (Goranko and van Drimmelen): the coalition can force `Z` exactly when
 no countermove forces its complement. -/
@@ -254,12 +227,6 @@ theorem goranko_van_drimmelen (A : Agt → Prop) (s : S) (Z : S → Prop) :
     change f muA = s' at heq
     rw [← heq]
     exact (Classical.choose_spec (bad muA)).2
-
-#check goranko_van_drimmelen
-
-#print axioms goranko_van_drimmelen
-#print axioms moveOutcome_iff_complement
-#print axioms fullCoalition_outcome_iff
 
 /-! ### The power plant model -/
 inductive PlantProp
@@ -314,8 +281,6 @@ def plantTau (s : PlantState) (d : JointDecision PlantAgt PlantState plantMoves 
   | shutdown, _, _ => start
   | _, _, _ => start -- Unreachable for legal action numbers.
 
-#check plantTau
-
 /-- The power plant starts in `start`. -/
 def PowerPlantCGS : CGS PlantProp PlantAgt PlantState where
   s0 := start
@@ -335,23 +300,9 @@ theorem heat_lock_triggers_efficient : IsSuccessor PowerPlantCGS start efficient
 
 /-- Evaluate one plant transition for reactor action `r` and valve action `v`, both in the
 range 1–2. -/
-def simularPaso (s : PlantState) (r v : Nat)
+def simulatePlantStep (s : PlantState) (r v : Nat)
     (hr : 1 ≤ r ∧ r ≤ 2 := by decide)
     (hv : 1 ≤ v ∧ v ≤ 2 := by decide) : PlantState :=
   PowerPlantCGS.tau s (fun a => match a with
     | Reactor => ⟨r, hr⟩
     | Valve   => ⟨v, hv⟩)
-
-/-! ### Sample transitions -/
-
--- Heating with the valve locked reaches `efficient`.
-#reduce simularPaso start 1 2
-
--- Repeating the same action from `efficient` reaches `danger`.
-#reduce simularPaso efficient 1 2
-
--- Cooling with the valve open reaches `underpowered`.
-#reduce simularPaso danger 2 1
-
--- Every joint decision from `shutdown` returns to `start`.
-#reduce simularPaso shutdown 2 1

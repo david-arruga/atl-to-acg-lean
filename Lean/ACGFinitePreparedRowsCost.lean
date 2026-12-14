@@ -115,11 +115,4 @@ example (c : Prices) : runJobsTimed C p c ([] : List (RowJob C p)) =
 example (c : Prices) : runJobsTimed C p c ([.top, .bot] : List (RowJob C p)) =
     (([[Vertex.top], [Vertex.bot]] : List (List (Vertex C p))), 23) := by rfl
 
-#print axioms runJobsTimed_bound
-#print axioms runJobs_rowJobs_value
-#print axioms rowsThenIndex_value
-#print axioms rowsThenIndex_valid
-#print axioms rowsThenIndex_all_bound
-#print axioms prepared_rows_certificate
-
 end ACGFinitePreparedRowsCost

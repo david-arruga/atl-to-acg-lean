@@ -5,9 +5,7 @@
 The development follows an ATL formula through ACG compilation, acceptance-game
 construction and a general Büchi solver to a finite-model-checking answer.
 **Formal correctness of the ATL-to-ACG compilation** is the semantic foundation;
-the decision and cost theorems complete the finite route. No claim of first-ever
-ATL formalization, an optimal model checker, or a new complexity class follows
-from these proofs.
+the decision and cost theorems complete the finite route.
 
 ## 1. Primary result: compilation preserves and reflects truth
 
@@ -15,16 +13,16 @@ For every ATL formula φ in the stated scope, compilation produces an ACG Aφ su
 
 $$ C\in L(A_\varphi)\quad\Longleftrightarrow\quad C,s_0\models\varphi. $$
 
-This is soundness AND completeness, not only well-typed transitions or successful examples. The compiler is defined independently of the particular model later checked.
+The forward implication is soundness and the reverse implication is completeness. The compiler is defined independently of the particular model later checked.
 
-| Existing declaration | What it proves | Source |
+| Declaration | What it proves | Source |
 |---|---|---|
 | `ATLCompilation.normalize_correct` | Normalization preserves the signed meaning of the input. | [ATLCompilation.lean](../Lean/ATLCompilation.lean) |
 | `ATLCompilation.finite_correct` | Run acceptance from an indexed candidate equals the truth of its formula label. This assembles the Boolean and temporal cases. | [ATLCompilation.lean](../Lean/ATLCompilation.lean) |
-| `ATLCompilation.compile_correct` | The run-based compilation contract for every ATL formula. | [Final assembly](../Lean/ATLCompilation.lean#L3294) |
-| `ATLCompilation.compile_accepts_iff` | The same compilation theorem at the model's initial state using `AcceptsCGS`. | [Acceptance statement](../Lean/ATLCompilation.lean#L3368) |
-| `ATLCompilation.formula_compile_run_correct` | Correctness of the formula-labelled presentation, at any starting state. | [Formula-labelled result](../Lean/ATLCompilation.lean#L3793) |
-| `ATLCompilation.formula_compile_accepts_iff` | Its initial-state `AcceptsCGS` counterpart. | [ATLCompilation.lean](../Lean/ATLCompilation.lean#L3806) |
+| `ATLCompilation.compile_correct` | The run-based compilation contract for every ATL formula. | [Final assembly](../Lean/ATLCompilation.lean#L3147) |
+| `ATLCompilation.compile_accepts_iff` | The same compilation theorem at the model's initial state using `AcceptsCGS`. | [Acceptance statement](../Lean/ATLCompilation.lean#L3202) |
+| `ATLCompilation.formula_compile_run_correct` | Correctness of the formula-labelled presentation, at any starting state. | [Formula-labelled result](../Lean/ATLCompilation.lean#L3600) |
+| `ATLCompilation.formula_compile_accepts_iff` | Its initial-state `AcceptsCGS` counterpart. | [ATLCompilation.lean](../Lean/ATLCompilation.lean#L3613) |
 
 The `InThesisScope` hypotheses are finite proposition and agent types, with a nonempty agent type. The `CGS` data already supplies positive finite local move counts and a total deterministic transition on legal joint moves. Its state type **need not be finite**. Strategies use state histories. See [CGS.lean](../Lean/CGS.lean) and [ATL.lean](../Lean/ATL.lean); the printed signatures, not this abbreviation, are authoritative.
 
@@ -89,13 +87,16 @@ inequalities under their assumptions; it is not an empirical timing result.
 
 ## 5. What a successful check establishes
 
-[The reader checks](VERIFY.md) compile the selected dependencies, print the actual signatures, and inspect transitive axiom dependencies of 12 compilation declarations (17 when adding the finite certificates). The allowed dependencies are subsets of `propext`, `Classical.choice`, `Quot.sound`. Missing reports, `sorryAx`, project axioms and native-evaluation axioms fail the checker.
+[The verification procedure](VERIFY.md) checks the selected declarations under
+their stated hypotheses. The compiler route inspects 12 axiom reports. The full
+route adds five finite decision and cost results and 854 supporting declarations.
+For the mapping from formal definitions to the mathematical construction, see
+[the reading guide](READING_GUIDE.md).
 
-These are scoped checks, not a proof that every informal description is correct. Cached dependencies may be reused. The source-to-mathematics correspondence still requires reading the definitions and hypotheses; a green check does not establish it by interpreting an English theorem title.
+## 6. Scope of the implementation
 
-## 6. What is outside this release
-
-The results do not certify the independent Python repository, all paragraphs of the LaTeX text verbatim, input parsing/loading, physical elapsed time, bit complexity, memory or backend allocation. They do not implement ACG nonemptiness or ATL* compilation. They do not establish an O(NT) complete optimized route or an advantage over other model checkers.
-
-These exclusions delimit the current result; they are not newly opened obligations for closing the original stage.
-
+The input is typed ATL syntax and a represented model. Parsing, external programs,
+elapsed time, bit complexity and memory allocation lie outside the cost model.
+ACG nonemptiness and ATL* compilation are separate problems. The expanded arena
+does not yield a general linear-in-transition-volume bound for the complete
+decision procedure.

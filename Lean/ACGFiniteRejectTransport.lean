@@ -134,10 +134,8 @@ theorem indexed_support_move_sound_under_model
   rw [hi] at hj
   exact support_successor_sound_under_model C p letter s H L hsub hj
 
-/-- Any semantic Accept move from a related position can be followed by a real
-finite edge while preserving the Reject-memory relation. The only non-exact
-case created here is `state -> model`, where state pruning chooses a minimal
-support contained in the semantic model. -/
+/-- Each semantic Accept move has a finite reply that preserves the memory relation. At a
+state-to-model edge, select a minimal support contained in the chosen model. -/
 theorem related_accept_successor_exists
     (E : Listing C) (letter : S → P → Bool)
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a)
@@ -193,12 +191,5 @@ theorem related_accept_successor_exists
   · obtain ⟨s, H, L, hi, hv, hsub⟩ := hmodel
     subst v
     simp [SemArena, acgArena] at hacc
-
-#print axioms related_accept_implies_finite_accept
-#print axioms related_reject_implies_finite_reject
-#print axioms related_semantic_buchi_implies_finite
-#print axioms support_successor_sound_under_model
-#print axioms indexed_support_move_sound_under_model
-#print axioms related_accept_successor_exists
 
 end ACGFiniteRejectTransport

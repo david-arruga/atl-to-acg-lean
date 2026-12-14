@@ -55,7 +55,7 @@ theorem canonicalRows_nonempty (E : Listing C) (letter : S → P → Bool)
   rw [he] at hm
   exact List.not_mem_nil hm
 
-/-- toList is used in proofs only. No array-to-list conversion runs in assemble. -/
+/-- The proof uses `toList`; `assemble` works directly with arrays. -/
 private theorem succ_mem_toList {n : Nat} (v : PackedVectors n) (i : Fin n) :
     v.succ[i.val] ∈ v.succ.toList := by
   simpa using List.get_mem v.succ.toList ⟨i.val, by simp⟩
@@ -227,7 +227,7 @@ theorem packKnownTimed_bound (E : Listing C) (letter : S → P → Bool)
   simp only [lengthTimed_value, hv, hr, canonicalRows_mass, packingBudget] at hp ⊢
   nlinarith
 
-/-- Actual end product: dependent solver input plus charged construction work. -/
+/-- The packed solver input and the cost of constructing it. -/
 def prepareArenaTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) : (Sigma SolverInput) × Nat :=
@@ -273,18 +273,5 @@ theorem packed_arena_certificate (k : Nat) (prep : ACGFiniteProgramSupportCost.P
     (prepareArenaTimed C p k prep a row E letter).2 ≤ arenaBudget C p k prep a row E letter :=
   ⟨prepareArenaTimed_value C p k prep a row E letter,
     prepareArenaTimed_bound C p k prep a row E letter⟩
-
-#print axioms canonicalRows_length
-#print axioms canonicalRows_valid
-#print axioms canonicalRows_nodup
-#print axioms canonicalRows_nonempty
-#print axioms canonicalRows_mass
-#print axioms packSizedTimed_value
-#print axioms packSizedTimed_bound
-#print axioms packKnownTimed_value
-#print axioms packKnownTimed_bound
-#print axioms prepareArenaTimed_value
-#print axioms prepareArenaTimed_bound
-#print axioms packed_arena_certificate
 
 end ACGFinitePackedArena

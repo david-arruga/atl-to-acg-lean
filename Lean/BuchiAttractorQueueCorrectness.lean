@@ -357,12 +357,4 @@ example : attractorQueue emptyArena ∅ true ∅ = ∅ := by decide
 
 end Regression
 
-#print axioms initial_inv
-#print axioms countsAfter_spec
-#print axioms advance_inv
-#print axioms finished_correct
-#print axioms run_spec
-#print axioms attractorPrepared_correct
-#print axioms attractorQueue_correct
-#print axioms attractorQueue_drains
 end BuchiSolver.Worklist

@@ -44,8 +44,8 @@ def supportFamilyTimed (prep : ACGFiniteProgramSupportCost.Prices)
     List (Vertex C p) × Nat :=
   flatMapTimed (supportStateTimed C p prep letter qs) E.states
 
-/-- Both polarities have the same safe access budget. In the box case the
-unused complement price is an overcharge, not a hidden computation. -/
+/-- Both polarities have the same access budget. For a box, the budget includes a complement
+operation that is not needed. -/
 def choiceLeafTimed (a : AccessPrices) (E : Listing C) (dual : Bool)
     (s : S) (q : ProgramState p) (A : CoalitionCode Agt) : List (Vertex C p) × Nat :=
   if dual then
@@ -105,8 +105,8 @@ structure PreparedVertices where
   atoms : List (ACGFiniteEnumeration.ExecAtom p)
   vertices : List (Vertex C p)
 
-/-- All families use the computed caches; deduplication consumes the computed
-raw list. This is not a wrapper assigning a cost to an uninstrumented vertexList. -/
+/-- Generate all vertex families from the caches, then remove duplicates from their
+concatenation. -/
 def prepareVerticesTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (E : Listing C) (letter : S → P → Bool) : PreparedVertices C p × Nat :=
   let qs := programStatesTimed p
@@ -130,12 +130,5 @@ theorem prepareVerticesTimed_nodup (prep : ACGFiniteProgramSupportCost.Prices)
     (prepareVerticesTimed C p prep a E letter).1.vertices.Nodup := by
   rw [prepareVerticesTimed_vertices]
   exact vertexList_nodup C p E letter
-
-#print axioms supportLeafTimed_value
-#print axioms rawFamiliesTimed_value
-#print axioms atomsFromStatesTimed_value
-#print axioms prepareVerticesTimed_atoms
-#print axioms prepareVerticesTimed_vertices
-#print axioms prepareVerticesTimed_nodup
 
 end ACGFiniteGlobalEnumeration

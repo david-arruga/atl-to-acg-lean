@@ -29,9 +29,8 @@ abbrev decodeIndex (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) : SemPos C p :=
   decodeVertex C p (vertexAt C p E letter i)
 
-/-- On a Reject-owned finite memory state, follow any semantic reply by choosing
-one finite successor index decoding to that reply. Outside the invariant this
-function is allowed to fall back to the old index. -/
+/-- At a Reject position, update the memory to a finite successor that decodes to the semantic
+reply. The previous index serves as a fallback outside the invariant. -/
 noncomputable def rejectFollow
     (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) (w : SemPos C p) :
@@ -114,8 +113,8 @@ theorem accStep_reject
   simp only [accStep, if_neg hnot, rejectFollow, dif_pos hex]
   exact hchosen
 
-/-- A finite positional Accept winning strategy induces a semantic historical
-Accept winning strategy from the decoded initial index. -/
+/-- A positional winning strategy for Accept in the finite game induces a history-dependent
+winning strategy from the decoded initial position. -/
 theorem finite_accept_implies_semantic_history
     (E : Listing C) (letter : S → P → Bool)
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a)
@@ -232,10 +231,5 @@ theorem finite_accept_implies_semantic
     (SemArena C p) (acgBuchiSet (programACG decodeCoal flipCoal p))
     (acg_arena_finitely_branching C (programACG decodeCoal flipCoal p))
     (decodeIndex C p E letter i0) ⟨_, hh⟩
-
-#print axioms accChoose_legal
-#print axioms accStep_reject
-#print axioms finite_accept_implies_semantic_history
-#print axioms finite_accept_implies_semantic
 
 end ACGFiniteAcceptTransport

@@ -45,7 +45,4 @@ theorem solveMaskTimed_atl_bound
   have h := solveMaskTimed_input_bound C (encodeInput encodeCoal f) E letter
   simpa [inputArenaVolumeUpper_encoded_eq C f E] using h
 
-#print axioms inputArenaVolumeUpper_encoded_eq
-#print axioms solveMaskTimed_atl_bound
-
 end ACGFiniteATLSolverCost

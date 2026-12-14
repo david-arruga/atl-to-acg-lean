@@ -42,8 +42,7 @@ def vertexIndexOf
   exact vertexAt_vertexIndexOf C p E letter
     (vertexAt C p E letter i) (vertexAt_mem C p E letter i)
 
-/-- Direct outgoing row: enumerate actual structural successors, then look up
-their solver indices. -/
+/-- Enumerate structural successors and look up their indices in the solver's vertex list. -/
 def directSuccRow
     (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) : List (VertexIndex C p E letter) :=
@@ -106,9 +105,8 @@ def directSuccessorVector
     Vector (List (VertexIndex C p E letter)) (ArenaSize C p E letter) :=
   Vector.ofFn fun i => directSuccRow C p E letter i
 
-/-- Adjacency with the same vertex numbering/owners as the verified arena, but
-rows are generated from actual structural successors rather than destination
-scans. -/
+/-- The numbering and owners are unchanged. Each row is generated from structural successors
+without scanning all destinations. -/
 def directAdjacency
     (E : Listing C) (letter : S → P → Bool) :
     BuchiSolver.Worklist.Adjacency (ArenaSize C p E letter) where
@@ -138,12 +136,5 @@ def directAdjacency
         successors C p letter (vertexAt C p E letter i) := by
   simpa [directAdjacency, directSuccessorVector] using
     mem_directSuccRow_iff C p E letter i j
-
-#print axioms vertexAt_vertexIndexOf
-#print axioms vertexIndexOf_vertexAt
-#print axioms mem_directSuccRow_iff
-#print axioms directSuccRow_nodup
-#print axioms directSuccRow_nonempty
-#print axioms mem_directAdjacency_succ
 
 end ACGFiniteDirectAdjacency

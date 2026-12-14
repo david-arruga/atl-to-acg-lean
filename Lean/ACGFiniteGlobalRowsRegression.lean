@@ -77,6 +77,4 @@ theorem concrete_certificate :
       (fun _ _ => true) :=
   prepareIndexedRowsTimed_bound model program 1 prep access rowPrices listing (fun _ _ => true)
 
-#print axioms concrete_certificate
-
 end ACGFiniteGlobalRowsRegression

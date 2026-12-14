@@ -79,9 +79,4 @@ example : (programStatesTimed literalProgram).1.map (fun q => (q.1.val, q.2)) =
 
 end Regression
 
-#print axioms stateRowTimed_value
-#print axioms stateRowTimed_bound
-#print axioms supportRowTimed_value
-#print axioms supportRowTimed_bound
-
 end ACGFiniteLocalRowPreparationCost

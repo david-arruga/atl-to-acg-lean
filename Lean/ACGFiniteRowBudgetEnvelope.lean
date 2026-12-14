@@ -93,7 +93,8 @@ theorem jobBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
   Nat.add_le_add_right
     (Nat.add_le_add (rawBudget_le_envelope C p c j d h) (dedupBudget_mono c.vertexEq h)) 1
 
-/-- r stored pairs, c coalition masks and M joint-move volume. -/
+/-- The parameters are the number of stored pairs `r`, the number of coalition masks `c` and the
+joint-move volume `M`. -/
 def localWidth (r c M : Nat) : Nat := 2 + (2 * r) * (1 + 2 * c) + M
 
 theorem canonical_rawSize_bound (E : Listing C) (letter : S → P → Bool)
@@ -163,14 +164,5 @@ theorem canonical_jobsBudget_bound (c : ACGFiniteDirectRowCost.Prices)
         simp only [List.map_cons, chargeSum, List.length_cons, Nat.mul_add, Nat.mul_one]
         omega
   exact Nat.add_le_add_left (h (vertexList C p E letter)) 1
-
-#print axioms rowEnvelope_polynomial
-#print axioms mapDedupBudget_mono
-#print axioms rowEnvelope_mono
-#print axioms rawBudget_le_envelope
-#print axioms jobBudget_le_envelope
-#print axioms canonical_rawSize_bound
-#print axioms canonical_jobBudget_bound
-#print axioms canonical_jobsBudget_bound
 
 end ACGFiniteRowBudgetEnvelope

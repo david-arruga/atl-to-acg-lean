@@ -17,8 +17,7 @@ variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- Every vertex occurring in the concrete duplicate-free list has an actual
-solver index whose decoding is exactly that vertex. -/
+/-- Every vertex in the list has a solver index that decodes to that vertex. -/
 theorem exists_index_of_mem
     (E : Listing C) (letter : S → P → Bool)
     {v : Vertex C p} (hv : v ∈ vertexList C p E letter) :
@@ -145,15 +144,5 @@ theorem satisfying_model_has_support_index
     satisfying_model_has_executable_support C p letter hletter q s L hL
   obtain ⟨i, hi⟩ := support_index_exists C p E letter q s H hH
   exact ⟨H, i, hi, hH, hsub⟩
-
-#print axioms exists_index_of_mem
-#print axioms state_index_exists
-#print axioms support_index_exists
-#print axioms indexed_buchi_semantic_iff
-#print axioms indexed_successor_complete_nonstate
-#print axioms indexed_reject_not_state
-#print axioms indexed_reject_successor_complete
-#print axioms indexed_accept_move_sound
-#print axioms satisfying_model_has_support_index
 
 end ACGFiniteStrategyTransport

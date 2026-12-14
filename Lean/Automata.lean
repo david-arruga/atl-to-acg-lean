@@ -313,17 +313,6 @@ theorem out_paths_legal {P Agt S : Type} (C : CGS P Agt S) (A : Agt → Prop)
     LegalCGSPath C s lambda :=
   ⟨hout.1, out_paths_isSuccessor C A s F lambda hout⟩
 
-#print axioms evalPosBool_dual
-#print axioms evalPosBool_dualWithAtoms
-#print axioms buchi_iff_recurrentState_of_fintype
-#print axioms cobuchi_iff_Inf_of_fintype
-#print axioms ABW_accepts_if_initial_top
-#print axioms ABW_rejects_if_initial_bot
-#print axioms out_paths_legal
-
-#print axioms evalPosBool_mono
-#print axioms no_recurrent_state_in_nat_sequence
-
 /-- Every satisfying positive model has a finite submodel.
 The original model itself need not be finite. -/
 theorem evalPosBool_finite_support {X : Type} (H : X → Prop) (f : PosBool X)
@@ -350,8 +339,6 @@ theorem evalPosBool_finite_support {X : Type} (H : X → Prop) (f : PosBool X)
       exact ⟨xs, hs, Or.inl he⟩
     · obtain ⟨xs, hs, he⟩ := ihg hg
       exact ⟨xs, hs, Or.inr he⟩
-
-#print axioms evalPosBool_finite_support
 
 /- Unfold an arbitrary finitely branching system into a Nat-indexed run tree. -/
 namespace FiniteUnfold
@@ -430,15 +417,11 @@ theorem child_labels {X L : Type} (arity : X → Nat) (next : (x : X) → Fin (a
       simp only [Option.bind_some, dif_pos i.isLt]
     exact ⟨i.val, ⟨next x i, hc⟩, (label_at arity next label initial _ _ hc).trans hi⟩
 
-#print axioms walk_append
-#print axioms child_exists_iff
-#print axioms child_labels
-
 end FiniteUnfold
 
 namespace FiniteUnfold
 
-/-- Recover the system state at every node of a genuine branch. -/
+/-- Recover the system state at each node of a branch. -/
 noncomputable def branchState {X L : Type} (arity : X → Nat)
     (next : (x : X) → Fin (arity x) → X) (label : X → L) (initial : X)
     (b : Nat → List Nat) (hb : RunBranch (tree arity next label initial) b) (n : Nat) : X :=
@@ -478,8 +461,5 @@ theorem branchState_step {X L : Type} (arity : X → Nat)
   change i < arity (branchState arity next label initial b hb n) at hiy
   simp only [Option.bind_some, dif_pos hiy] at hs
   exact ⟨⟨i, hiy⟩, (Option.some.inj hs).symm⟩
-
-#print axioms branchState_root
-#print axioms branchState_step
 
 end FiniteUnfold

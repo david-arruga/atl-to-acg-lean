@@ -87,8 +87,8 @@ theorem pointKnownTimed_bound (k : Nat) (E : Listing C) (letter : S → P → Bo
   rw [hl] at hj
   exact Nat.add_le_add_right (Nat.add_le_add hd hj) 4
 
-/-- Global preparation happens once; the original list is not lost before the
-initial search. The returned package includes the computed initial Fin index. -/
+/-- Prepare the arena once, retaining the vertex list to locate the initial position. The result
+includes its index in the packed arena. -/
 def preparePointedTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) : (Sigma PointedInput) × Nat :=
@@ -132,8 +132,7 @@ theorem preparePointedTimed_bound (k : Nat)
   simp only [preparePointedTimed, pointedBudget, arenaBudget]
   omega
 
-/-- Program-to-decision execution. No reference construction is used in its
-body: the solver reads the input and index produced by preparePointedTimed. -/
+/-- The solver uses the arena and initial index returned by `preparePointedTimed`. -/
 def runProgramTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) : Bool × Nat :=
@@ -201,16 +200,5 @@ theorem atl_program_decision_certificate (f : ATLForm P Agt) (k : Nat)
   · rw [runProgramTimed_value]
     exact direct_atl_solveMask_iff_models C f E letter hletter
   · exact runProgramTimed_bound C (encodedProgram f) k prep a row E letter
-
-#print axioms attachInitial_eq
-#print axioms pointKnownTimed_value
-#print axioms pointKnownTimed_bound
-#print axioms preparePointedTimed_value
-#print axioms preparePointedTimed_bound
-#print axioms runProgramTimed_value
-#print axioms solveInitialTimed_canonical_bound
-#print axioms runProgramTimed_bound
-#print axioms runProgramTimed_iff_accepts
-#print axioms atl_program_decision_certificate
 
 end ACGFiniteProgramDecision

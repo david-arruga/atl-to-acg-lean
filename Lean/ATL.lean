@@ -144,8 +144,6 @@ theorem out_paths_nonempty (C : CGS P Agt S) (A : Agt → Prop)
     ∃ lambda : Path S, out_paths C A s F_A lambda :=
   ⟨strategyPath C A s F_A, strategyPath_is_outcome C A s F_A⟩
 
-#print axioms out_paths_nonempty
-
 /-! ### Strategy continuations -/
 
 /-- One step allowed after a history, with the current state given explicitly. -/
@@ -274,10 +272,6 @@ theorem strategyWithInitialMove_at_start (C : CGS P Agt S) (A : Agt → Prop)
     strategyWithInitialMove C A s mu [s] (by simp) = mu := by
   simp [strategyWithInitialMove]
 
-#print axioms out_paths_prepend_iff
-#print axioms out_paths_tail
-#print axioms out_paths_extend_first
-
 /-! ### Syntax -/
 
 /-- The inductive syntax of alternating-time temporal logic. -/
@@ -312,7 +306,7 @@ def models (C : CGS P Agt S) (s : S) : ATLForm P Agt → Prop
         ∀ (lambda : Path S), out_paths C A s F_A lambda →
           ∀ (i : Nat), models C (lambda i) f
 
-  -- ⟨⟨A⟩⟩ φ U ψ
+  -- ⟨⟨A⟩⟩ (φ U ψ)
   | ATLForm.au A f g =>
       ∃ (F_A : Strategy C A),
         ∀ (lambda : Path S), out_paths C A s F_A lambda →
@@ -340,8 +334,6 @@ theorem models_ax_iff_strategy (C : CGS P Agt S) (s : S)
     obtain ⟨lambda, hout, hlast⟩ := out_paths_extend_first C A F s t ht
     rw [← hlast]
     exact hF lambda hout
-
-#print axioms models_ax_iff_strategy
 
 /-- Satisfaction notation for a model, state and formula. -/
 notation "(" C ", " s ")" " ⊨ " f => models C s f
@@ -400,12 +392,6 @@ theorem models_dual_ax_iff_counterMove (C : CGS P Agt S) (s : S)
   simpa only [dual_ax, models, not_not] using
     (not_congr (goranko_van_drimmelen C A s (fun t => ¬ models C t f)))
 
-#print axioms history_not_empty
-#print axioms pathHistory_getLast
-#print axioms out_paths_isSuccessor
-#print axioms enforce_implies_cannot_avoid
-#print axioms models_dual_ax_iff_counterMove
-
 /-! ### Normalized negation -/
 
 /-- Negate a formula by dualizing the Boolean cases and retaining explicit strategic
@@ -460,16 +446,9 @@ noncomputable def strat_reactor_move2 : Strategy PowerPlantCGS isReactor :=
 def formula_valve_cannot_block_efficient : ATLForm PlantProp PlantAgt :=
   ATLForm.neg (ATLForm.ag isValve (ATLForm.neg (ATLForm.prop PlantProp.efficient_p)))
 
-/-- A dual global requirement on the reactor and the efficiency label. -/
+/-- The dual global modality for the reactor, applied to the negation of efficiency. -/
 def formula_dual_reactor_efficient : ATLForm PlantProp PlantAgt :=
   dual_ag isReactor (ATLForm.neg (ATLForm.prop PlantProp.efficient_p))
-
--- Type checks for the example satisfaction statements; these are not proofs of the formulas.
-
-#check (PowerPlantCGS, PlantState.start) ⊨ formula_valve_safe
-#check (PowerPlantCGS, PlantState.start) ⊨ formula_reactor_recovery
-#check (PowerPlantCGS, PlantState.start) ⊨ formula_valve_cannot_block_efficient
-#check (PowerPlantCGS, PlantState.start) ⊨ formula_dual_reactor_efficient
 
 /-! ### Closure rules -/
 

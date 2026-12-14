@@ -100,12 +100,4 @@ theorem listing_moves_le_volume {P Agt S : Type} (C : CGS P Agt S)
 
 example : flattenTimed ([[1, 2], [], [3]] : List (List Nat)) = ([1, 2, 3], 22) := by decide
 
-#print axioms flatMapTimed_length_le
-#print axioms flatMapTimed_bounds
-#print axioms gridTimed_value
-#print axioms gridTimed_bounds
-#print axioms flattenTimed_value
-#print axioms flattenTimed_cost
-#print axioms listing_moves_le_volume
-
 end ACGFiniteGlobalCostPrimitives

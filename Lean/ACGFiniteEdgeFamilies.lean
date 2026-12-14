@@ -71,7 +71,6 @@ theorem supportVertexList_outMass_le
   exact hsum.trans
     (Nat.mul_le_mul_right 3 (supportVertexList_length_le C p E letter))
 
-
 private theorem outMass_flatMap_le_sum {X : Type}
     (letter : S → P → Bool) (xs : List X)
     (g : X → List (Vertex C p)) (b : X → Nat)
@@ -143,7 +142,6 @@ theorem atomVertexList_outMass_le
         sum_map_mul_left E.states (jointMoveCount C) (k * 2)
       _ = (k * 2) * moveVolume C E := rfl
   simpa [atomVertexList, k] using hflat.trans_eq hsum
-
 
 private theorem outMass_flatMap_le_mul {X : Type}
     (letter : S → P → Bool) (xs : List X)
@@ -348,7 +346,6 @@ theorem raw_outMass_decompose
   simp [outMass, rawVertexList, List.map_append, List.sum_append,
     outDegree_top, outDegree_bot, Nat.add_assoc]
 
-
 /-- Sum of the five vertex families in terms of the state count `m` and coalition count `c`. -/
 theorem raw_outMass_structural_bound
     (E : Listing C) (letter : S → P → Bool) :
@@ -444,15 +441,5 @@ theorem edgeCount_le_nineteen
       19 * ((programStateCount p * coalitionCount C E) * moveVolume C E) + 2 :=
   (edgeCount_le_raw_outMass C p E letter).trans
     (raw_outMass_le_nineteen C p E letter)
-
-#print axioms raw_outMass_structural_bound
-#print axioms one_le_coalitionCount
-#print axioms raw_outMass_le_nineteen
-#print axioms edgeCount_le_nineteen
-
-#print axioms stateVertexList_outMass_le
-#print axioms supportVertexList_outMass_le
-#print axioms sink_outMass
-#print axioms raw_outMass_decompose
 
 end ACGFiniteEdgeFamilies

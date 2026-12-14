@@ -131,11 +131,6 @@ example :
       (Node.until true true 2 4 : Node Nat Bool Nat) =
     Schema.conj (.silent 5) (.disj (.silent 3) (.diamond 8 false)) := rfl
 
-#print axioms emit_size_le
-#print axioms emit_correct
-#print axioms acceptingBit_correct
-
-
 /-- A pair identifier and its polarity; toggling polarity never changes bounds. -/
 structure Ref where
   index : Nat
@@ -290,14 +285,6 @@ example : (build (Syntax.globally true true (.lit false 0))
     (emptyStore Nat Bool)).store.rows.head? =
       some (.next false true ⟨1, true⟩) := rfl
 
-#print axioms negRef_involutive
-#print axioms dualNode_meaning
-#print axioms dualNode_refsBelow
-#print axioms build_root_in_bounds
-#print axioms build_all_refs_in_bounds
-#print axioms build_counter_exact
-
-
 def syntaxSize {P C : Type} : Syntax P C → Nat
   | .truth _ | .lit _ _ => 1
   | .next _ _ f | .globally _ _ f => 1 + syntaxSize f
@@ -327,10 +314,6 @@ theorem build_linear_states {P C : Type} (f : Syntax P C) :
   have h := temporalCount_le_size f
   simp only [emptyStore] at *
   omega
-
-#print axioms build_count
-#print axioms build_linear_states
-
 
 /-- Mathematical denotation of parsed syntax. This is not executed by build. -/
 def syntaxMeaning {P C Agt : Type} (coal : C → Agt → Prop) :
@@ -386,8 +369,8 @@ theorem pushNode_label_old {P C Agt : Type} (coal : C → Agt → Prop)
   have hi : r.index ≠ s.rows.length := by rw [s.size_ok]; omega
   simp [storeLabel, signedLabel, pushNode, rowMeaning, hi]
 
-/-- The newly allocated root denotes precisely its node, interpreted in the
-final store. This also checks that child meanings survive allocation. -/
+/-- The new root denotes its node in the final store because allocation preserves the
+denotations of its children. -/
 theorem pushNode_label_root {P C Agt : Type} (coal : C → Agt → Prop)
     (s : Store P C) (n : Node P C Ref) (hn : refsBelow s.next n) :
     storeLabel coal (pushNode s n hn).store (pushNode s n hn).root =
@@ -434,15 +417,6 @@ A signed temporal constructor may itself denote a negative formula. -/
 theorem build_root_polarity {P C : Type} (f : Syntax P C) (s : Store P C) :
     (build f s).root.negative = false := by
   cases f <;> rfl
-
-#print axioms signedLabel_negRef
-#print axioms pushNode_label_old
-#print axioms pushNode_label_root
-#print axioms pushNode_label_dual
-#print axioms pushNode_emit_correct
-#print axioms pushNode_accepting_correct
-#print axioms build_root_polarity
-
 
 /-- Auxiliary allocation preserves every reference already in its input store. -/
 theorem addAuxiliary_label_old {P C Agt : Type} (coal : C → Agt → Prop)
@@ -553,13 +527,6 @@ theorem build_label_neg_root {P C Agt : Type} (coal : C → Agt → Prop)
       negate (syntaxMeaning coal f) := by
   rw [storeLabel_negRef, build_label_root]
 
-#print axioms addAuxiliary_label_old
-#print axioms addAuxiliary_label_root
-#print axioms build_label_old
-#print axioms build_label_root
-#print axioms build_label_neg_root
-
-
 /-- Every syntax child points to an earlier pair, not merely somewhere in
 the final store. Self-continuations are supplied separately by emit. -/
 def RowsWellFormed {P C : Type} : List (Node P C Ref) → Prop
@@ -638,8 +605,8 @@ theorem signedLabel_cons_old {P C Agt : Type} (coal : C → Agt → Prop)
   have hi : r.index ≠ rows.length := by omega
   simp [signedLabel, rowMeaning, hi]
 
-/-- Each actual row denotes its node using the labels of the entire final
-list. The backwards-reference invariant rules out stale child denotations. -/
+/-- Each row denotes its node in the final store because every child reference points to an
+earlier row. -/
 theorem lookupRow_meaning {P C Agt : Type} (coal : C → Agt → Prop)
     (rows : List (Node P C Ref)) (hw : RowsWellFormed rows)
     (i : Nat) (n : Node P C Ref) (h : lookupRow rows i = some n) :
@@ -707,16 +674,6 @@ theorem store_accepting_correct {P C Agt : Type} (coal : C → Agt → Prop)
 theorem build_empty_wellFormed {P C : Type} (f : Syntax P C) :
     RowsWellFormed (build f (emptyStore P C)).store.rows :=
   build_wellFormed f (emptyStore P C) trivial
-
-#print axioms build_wellFormed
-#print axioms lookupRow_bound
-#print axioms lookupRow_refsBelow
-#print axioms lookupRow_meaning
-#print axioms store_lookup_meaning
-#print axioms store_emit_correct
-#print axioms store_accepting_correct
-#print axioms build_empty_wellFormed
-
 
 /-- Every valid pair index has a row; no default branch is reachable there. -/
 theorem lookupRow_exists {P C : Type} (rows : List (Node P C Ref)) (i : Nat)
@@ -838,17 +795,6 @@ theorem programSchema_size {P C : Type} (flip : C → C)
     schemaSize (programSchema flip p q) ≤ 5 :=
   emit_size_le flip negRef _ _
 
-#print axioms lookupRow_exists
-#print axioms baseNode_lookup
-#print axioms emit_below
-#print axioms programNode_below
-#print axioms programSchema_below
-#print axioms programSchema_correct
-#print axioms programAccepting_correct
-#print axioms compileProgram_initial
-#print axioms programSchema_size
-
-
 /-- Resolve references into finite states. The fallback is unreachable in
 emitted schemas, by programSchema_below. -/
 def resolveRef {P C : Type} (p : Program P C) (r : Ref) : ProgramState p :=
@@ -911,9 +857,8 @@ def programLabel {P C Agt : Type} (coal : C → Agt → Prop)
     (p : Program P C) (q : ProgramState p) : Form P Agt :=
   storeLabel coal p.store (stateRef q)
 
-/-- A genuine ACG over the program's finite state type. Only evaluation
-into Prop-valued mathematical letters is noncomputable; the symbolic
-allocator and schemas remain executable. -/
+/-- The ACG has the program's finite state type. Evaluating predicate-valued letters is
+noncomputable, whereas the allocator and the symbolic schemas are executable. -/
 noncomputable def programACG {P C Agt : Type} (coal : C → Agt → Prop)
     (flip : C → C) (p : Program P C) : ACG (P → Prop) Agt (ProgramState p) where
   q0 := initialState p
@@ -951,15 +896,6 @@ theorem programACG_initial {P C Agt : Type} (coal : C → Agt → Prop)
 theorem programACG_finite {P C : Type} (p : Program P C) :
     Finite (ProgramState p) := by infer_instance
 
-#print axioms resolveRef_correct
-#print axioms evalWith_map
-#print axioms evalWith_agrees_below
-#print axioms programACG_transition
-#print axioms programACG_buchi
-#print axioms programACG_initial
-#print axioms programACG_finite
-
-
 /-- A formula-labelled presentation for transporting runs, without restricting the state type
 to the finite closure. -/
 noncomputable def ruleACG (P Agt : Type) : ACG (P → Prop) Agt (Form P Agt) where
@@ -967,9 +903,9 @@ noncomputable def ruleACG (P Agt : Type) : ACG (P → Prop) Agt (Form P Agt) whe
   delta := deltaSpec
   B := buchiSpec
 
-/-- Project a accepting occurrence-labelled run to a formula-labelled
-run. No injectivity of programLabel and no finite CGS state space are needed.
-The run tree, including every infinite branch, is preserved by relabelRun. -/
+/-- Project an accepting occurrence-labelled run to a formula-labelled run. Relabelling
+preserves the tree and all infinite branches without assuming injective labels or a finite CGS.
+-/
 theorem program_run_projects {P C Agt S : Type}
     (coal : C → Agt → Prop) (flip : C → C)
     (hflip : ∀ A, coal (flip A) = complement (coal A))
@@ -993,8 +929,7 @@ theorem compiled_run_projects {P C Agt S : Type}
   rw [programACG_initial] at hp
   exact hp
 
-/-- The projection can also be inspected at the witness level, without
-passing through ATL satisfaction or an indirect semantic equivalence. -/
+/-- Project the run witness directly, without passing through ATL satisfaction. -/
 theorem program_run_witness_projects {P C Agt S : Type}
     (coal : C → Agt → Prop) (flip : C → C)
     (hflip : ∀ A, coal (flip A) = complement (coal A))
@@ -1009,11 +944,6 @@ theorem program_run_witness_projects {P C Agt S : Type}
       (programLabel coal p) (programACG_transition coal flip hflip p) q s r hv,
     relabelRun_accepting (programACG coal flip p) (ruleACG P Agt)
       (programLabel coal p) (fun i hi => (programACG_buchi coal flip p i).mp hi) r ha⟩
-
-#print axioms program_run_projects
-#print axioms compiled_run_projects
-#print axioms program_run_witness_projects
-
 
 /-- Every valid signed reference has a label in a prescribed formula set. -/
 def LabelsIn {P C Agt : Type} (coal : C → Agt → Prop)
@@ -1166,9 +1096,6 @@ theorem compiled_label_in_closure {P C Agt : Type} (coal : C → Agt → Prop)
     simp [emptyStore] at hr
   exact build_labelsIn coal K hK f (emptyStore P C) hs hf (stateRef q) q.1.isLt
 
-#print axioms build_labelsIn
-#print axioms compiled_label_in_closure
-
 /-- Every compiled occurrence label lies in the finite formula closure. -/
 def compiledProjection {P C Agt : Type} (coal : C → Agt → Prop)
     (f : Syntax P C) (q : ProgramState (compileProgram f)) :
@@ -1228,10 +1155,6 @@ theorem compiled_run_sound {P C Agt S : Type} [Finite Agt]
     (programACG coal flip (compileProgram f)).q0) at hs
   rw [programACG_initial] at hs
   exact hs
-
-#print axioms compiledProjection_transition
-#print axioms compiled_run_to_closure
-#print axioms compiled_run_sound
 
 namespace OccurrenceLift
 
@@ -1382,13 +1305,6 @@ theorem compiled_run_correct {P C Agt S : Type} [Finite Agt]
     (programACG coal flip (compileProgram f)).q0) ↔ _
   rw [programACG_initial]
 
-#print axioms OccurrenceLift.family_exists
-#print axioms OccurrenceLift.accepts_lift
-#print axioms closure_run_to_compiled
-#print axioms compiled_closure_run_iff
-#print axioms compiled_run_correct
-
-
 /-- General ATL input syntax with executable coalition codes. Negation is
 unrestricted; normalization is performed by the compiler front end. -/
 inductive Input (P C : Type)
@@ -1533,8 +1449,8 @@ theorem boolean_input_run_correct {P Agt S : Type} [Finite Agt]
       models G s (inputMeaning decodeCoal f) :=
   input_run_correct decodeCoal flipCoal flipCoal_correct f G s
 
-/-- Every mathematical ATL formula is represented faithfully by the coded
-front end. Actual executable inputs supply coalition codes directly. -/
+/-- Every mathematical ATL formula has a faithful encoding. Executable inputs supply coalition
+codes directly. -/
 theorem atl_encoded_run_correct {P Agt S : Type} [Finite Agt]
     (f : ATLForm P Agt) (G : CGS P Agt S) (s : S) :
     AcceptsCGSByRunFrom G
@@ -1542,17 +1458,6 @@ theorem atl_encoded_run_correct {P Agt S : Type} [Finite Agt]
       (programACG decodeCoal flipCoal (compileInput (encodeInput encodeCoal f))).q0 s ↔
       models G s f := by
   rw [boolean_input_run_correct, encodeInput_meaning decodeCoal encodeCoal encodeCoal_correct]
-
-#print axioms normalizeInput_meaning
-#print axioms normalizeInput_size
-#print axioms input_run_correct
-#print axioms compileInput_linear_states
-#print axioms flipCoal_correct
-#print axioms coalitionCode_finite
-#print axioms encodeInput_meaning
-#print axioms encodeCoal_correct
-#print axioms boolean_input_run_correct
-#print axioms atl_encoded_run_correct
 
 theorem boolean_input_accepts_iff {P Agt S : Type} [Finite Agt]
     (f : Input P (CoalitionCode Agt)) (G : CGS P Agt S) :
@@ -1574,11 +1479,6 @@ theorem encodeInput_size {P C Agt : Type} (enc : (Agt → Prop) → C) (f : ATLF
 theorem atl_encoded_linear_states {P Agt : Type} (f : ATLForm P Agt) :
     2 * (compileInput (encodeInput encodeCoal f)).store.next ≤ 4 * inputSize f := by
   simpa only [encodeInput_size] using compileInput_linear_states (encodeInput encodeCoal f)
-
-#print axioms boolean_input_accepts_iff
-#print axioms atl_encoded_accepts_iff
-#print axioms atl_encoded_linear_states
-
 
 /-- Materialized symbolic output for one signed state. Coalition codes,
 propositions and references are retained as data; letters are not enumerated. -/
@@ -1664,7 +1564,6 @@ theorem programTable_record_correct {P C : Type} (flip : C → C)
   ⟨emitEntry flip q.1.val q.2 (baseNode p.store q.1.val),
     programTable_contains flip p q, rfl, rfl, rfl⟩
 
-
 /-- Every table entry has valid destinations and the specified transition
 and acceptance condition, for every mathematical input letter. -/
 theorem programTable_all_correct {P C Agt : Type} (coal : C → Agt → Prop)
@@ -1684,7 +1583,6 @@ theorem programTable_all_correct {P C Agt : Type} (coal : C → Agt → Prop)
       (signedNode_refsBelow p.store.next b n (refsBelow_mono (Nat.le_of_lt hi) n hb))
   · exact store_emit_correct coal flip hflip p.store p.wellFormed ⟨i, b⟩ n hn sigma
   · exact store_accepting_correct coal p.store p.wellFormed ⟨i, b⟩ n hn
-
 
 def tableSchemaSize {P C : Type} : List (Entry P C) → Nat
   | [] => 0
@@ -1716,16 +1614,6 @@ theorem compileInput_table_size {P C : Type} (flip : C → C) (f : Input P C) :
     rw [(compileInput f).store.size_ok] at h
     change tableSchemaSize (programTable flip (compileInput f)) ≤ _ at h
     omega
-
-#print axioms emitRows_length
-#print axioms emitRows_contains
-#print axioms emitRows_members
-#print axioms programTable_record_correct
-#print axioms programTable_all_correct
-#print axioms emitRows_schemaSize
-#print axioms programTable_length
-#print axioms compileInput_table_size
-
 
 /-! Abstract compilation cost model.
 A unit is one bounded record operation: a syntax-constructor visit,
@@ -1854,8 +1742,8 @@ theorem buildTimed_cost {P C : Type} (f : Syntax P C) (s : Store P C) :
   induction f generalizing s <;>
     simp_all [buildTimed, syntaxSize, temporalCount] <;> omega
 
-/-- One list inspection and two bounded emissions per nonempty row.
-Only the actually used coalition complements incur flipCost. -/
+/-- Each nonempty row requires one list inspection and two bounded emissions. Only calls to
+coalition complementation incur `flipCost`. -/
 def emitTimed {P C : Type} (flip : C → C) (flipCost : C → Nat) :
     Nat → List (Node P C Ref) → List (Entry P C) × Nat
   | _, [] => ([], 1)
@@ -1927,14 +1815,5 @@ theorem compileTimed_linear {P C : Type} (flip : C → C) (flipCost : C → Nat)
     rw [← Nat.mul_assoc, Nat.mul_comm k 2, Nat.mul_assoc]
   rw [ht] at hemul
   omega
-
-#print axioms normalizeTimed_value
-#print axioms normalizeTimed_cost
-#print axioms buildTimed_value
-#print axioms buildTimed_cost
-#print axioms emitTimed_value
-#print axioms emitTimed_cost_le
-#print axioms compileTimed_value
-#print axioms compileTimed_linear
 
 end ATLExecutable

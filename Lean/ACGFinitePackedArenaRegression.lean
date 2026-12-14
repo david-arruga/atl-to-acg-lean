@@ -36,8 +36,4 @@ theorem concrete_packing_bound :
       (fun _ _ => true) :=
   prepareArenaTimed_bound model program 1 prep access rowPrices listing (fun _ _ => true)
 
-#print axioms packed_true_decision
-#print axioms packed_false_decision
-#print axioms concrete_packing_bound
-
 end ACGFinitePackedArenaRegression

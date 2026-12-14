@@ -170,15 +170,4 @@ example : (prepareAdjacencyTimed AdjacencyRegression.split #v[true, true, true])
 example : edgeCount AdjacencyRegression.split = 5 := by decide
 example : (prepareAdjacencyTimed AdjacencyRegression.empty #v[]).2 = 2 := by decide
 
-#print axioms filterTimed_value
-#print axioms filterTimed_bounds
-#print axioms scatterTimed_value
-#print axioms scatterTimed_cost
-#print axioms predecessorRowsTimed_value
-#print axioms predecessorRowsTimed_bound
-#print axioms degreeInfo_value
-#print axioms degreeWork_bound
-#print axioms prepareAdjacencyTimed_value
-#print axioms prepareAdjacencyTimed_linear
-#print axioms prepareAdjacencyTimed_realizes
 end BuchiSolver.Worklist.AdjacencyCost

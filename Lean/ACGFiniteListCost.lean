@@ -18,8 +18,8 @@ def chargeSum (c : α → Nat) : List α → Nat
   | [] => 0
   | x :: xs => c x + chargeSum c xs
 
-/-- A traversal with a genuinely timed callback. Empty case: 1;
-list case/constructor/continuation overhead: 3 per element. -/
+/-- The callback returns its own cost. Traversal adds one unit for the empty list and three per
+element. -/
 def traverseTimed (f : α → β × Nat) : List α → List β × Nat
   | [] => ([], 1)
   | x :: xs =>
@@ -177,8 +177,7 @@ def dedupTimed (k : Nat) : List α → List α × Nat
       simp only [dedupTimed, containsTimed_value, ih, List.dedup_cons']
       simp
 
-/-- A deliberately loose polynomial bound; n counts input entries, including
-all duplicates, rather than the number of distinct output values. -/
+/-- The bound counts all `n` input entries, including duplicates. -/
 def dedupBudget (k n : Nat) : Nat := 1 + 4 * n + (k + 3) * n * n
 
 theorem dedupBudget_mono (k : Nat) {n m : Nat} (h : n ≤ m) :
@@ -229,24 +228,5 @@ example : (dedupTimed 1 ([1, 2, 1] : List Nat)) = ([2, 1], 23) := by decide
 example : (dedupTimed 1 ([1, 1, 1] : List Nat)) = ([1], 17) := by decide
 example : (dedupTimed 1 ([] : List Nat)) = ([], 1) := by decide
 example : mapDedupTimed 1 2 (fun _ : Nat => 7) [1, 2, 3] = ([7], 34) := by decide
-
-#print axioms traverseTimed_value
-#print axioms traverseTimed_cost
-#print axioms traverseTimed_bound
-#print axioms mapTimed_value
-#print axioms mapTimed_cost
-#print axioms filterTimed_value
-#print axioms filterTimed_cost
-#print axioms appendTimed_value
-#print axioms appendTimed_cost
-#print axioms mapSinkTimed_value
-#print axioms mapSinkTimed_cost
-#print axioms containsTimed_value
-#print axioms containsTimed_bound
-#print axioms dedupTimed_value
-#print axioms dedupBudget_mono
-#print axioms dedupTimed_bound
-#print axioms mapDedupTimed_value
-#print axioms mapDedupTimed_bound
 
 end ACGFiniteListCost

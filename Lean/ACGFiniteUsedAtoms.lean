@@ -108,10 +108,4 @@ theorem support_atom_mem_programUsedAtomList
 
 end Program
 
-#print axioms schemaAtomList_length_le_schemaSize
-#print axioms mem_schemaAtomList_iff_atoms
-#print axioms support_atom_mem_schema
-#print axioms programState_usedAtoms_le_five
-#print axioms support_atom_mem_programUsedAtomList
-
 end ACGFiniteUsedAtoms

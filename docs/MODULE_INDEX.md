@@ -2,20 +2,13 @@
 
 [Home](../README.md) · [Conceptual tour](READING_GUIDE.md) · [Results](RESULTS.md) · [Module map](PROJECT_MAP.md) · [Verify](VERIFY.md)
 
-All project Lean source files are under `Lean/`. Logical module and theorem names
-are unchanged: `import ATLCompilation` still imports `Lean/ATLCompilation.lean`.
-The 72 library modules below are explicit default Lake targets. The two
-`Verification.*` files are inspection entry points executed by the reader checker.
-External imports come from the pinned Lean toolchain or mathlib dependencies;
-these are installed by Lake, not missing project scripts.
+Lake builds the 72 library modules under `Lean/`. The three files in
+`Lean/Verification/` import the library to inspect signatures, examples and
+axiom dependencies. The table lists direct project imports; external imports
+are supplied by Lean and the pinned dependencies.
 
-For a mathematical question, first use [the conceptual map](PROJECT_MAP.md) and
-[the statement inventory](RESULTS.md). This exhaustive path/import index is for
-locating every file, following dependencies or giving another reader or assistant
-a navigable source snapshot. It is not a promise that an AI will read or correctly
-interpret every file. Proof checking and reading hypotheses remain necessary.
-
-The package checker validates the source inventory, local imports and build targets.
+For a proof by topic, see [the conceptual map](PROJECT_MAP.md).
+For the statements and their assumptions, see [the results inventory](RESULTS.md).
 
 | Logical module | Source file | Direct project imports |
 |---|---|---|
@@ -93,3 +86,4 @@ The package checker validates the source inventory, local imports and build targ
 | `HistoricalGameDisjoint` | [Lean/HistoricalGameDisjoint.lean](../Lean/HistoricalGameDisjoint.lean) | `Games` |
 | `Verification.Compilation` | [Lean/Verification/Compilation.lean](../Lean/Verification/Compilation.lean) | `ATLExecutable` |
 | `Verification.FiniteDecision` | [Lean/Verification/FiniteDecision.lean](../Lean/Verification/FiniteDecision.lean) | `ACGFiniteDecisionPolynomialGrowth` |
+| `Verification.Library` | [Lean/Verification/Library.lean](../Lean/Verification/Library.lean) | `ACGFiniteDecisionPolynomialGrowth`, `ACGFiniteInputDecisionRegression`, `ACGFinitePackedArenaRegression`, `ACGFiniteUsedAtoms` |

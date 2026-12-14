@@ -29,8 +29,8 @@ theorem arrayAccTimed_cost (xs : List X) (acc : Array X) :
   | nil => rfl
   | cons x xs ih => simp [arrayAccTimed, ih]; omega
 
-/-- The dimension equality is proof-only; no traversal of xs.length occurs in
-this body. Allocation starts with an empty array and visits each list entry. -/
+/-- Start with an empty array and visit each entry once. The proof of the dimension equality
+requires no runtime length traversal. -/
 def vectorTimed {n : Nat} (xs : List X) (h : xs.length = n) : Vector X n × Nat :=
   let a := arrayAccTimed xs #[]
   (⟨a.1, by
@@ -142,21 +142,5 @@ theorem finRowsTimed_roundtrip {n : Nat} (rows : List (List (Fin n)))
 example : (vectorTimed ([4, 1, 4] : List Nat) rfl).1.toList = [4, 1, 4] := by decide
 example : (vectorTimed ([4, 1, 4] : List Nat) rfl).2 = 11 := by decide
 example : (finRowsTimed 3 [[2, 0], [1]] (by simp)).2 = 18 := by decide
-
-#print axioms arrayAccTimed_value
-#print axioms arrayAccTimed_cost
-#print axioms vectorTimed_value
-#print axioms vectorTimed_cost
-#print axioms lengthTimed_value
-#print axioms lengthTimed_cost
-#print axioms finRowTimed_value
-#print axioms finRowTimed_length
-#print axioms finRowTimed_cost
-#print axioms finList_eq_of_vals
-#print axioms finRowTimed_roundtrip
-#print axioms finRowsTimed_value
-#print axioms finRowsTimed_length
-#print axioms finRowsTimed_cost
-#print axioms finRowsTimed_roundtrip
 
 end ACGFiniteVectorPackingCost

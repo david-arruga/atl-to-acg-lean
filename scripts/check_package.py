@@ -73,7 +73,7 @@ def check_dependencies(root: Path, record: dict, used: bool = False) -> int:
 
 
 def imports(path: Path) -> list[str]:
-    # Lean block comments may nest and may contain historical example imports.
+    # Ignore imports inside nested Lean comments.
     text, out, index, depth = path.read_text(), [], 0, 0
     while index < len(text):
         pair = text[index:index + 2]

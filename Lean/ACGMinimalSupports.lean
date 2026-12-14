@@ -11,7 +11,7 @@ namespace ACGMinimalSupports
 
 variable {X : Type} [DecidableEq X]
 
-/-- Atoms actually occurring in the transition, with duplicates removed. -/
+/-- Distinct atoms in the transition. -/
 def atoms : PosBool X → Finset X
   | .top | .bot => ∅
   | .var x => {x}
@@ -315,18 +315,4 @@ example : minimalSupports (.and .bot (.var 0) : PosBool Nat) = ∅ := by decide
 example : minimalSupports (.and (.or (.var 0) (.var 1)) (.or (.var 0) (.var 2)) :
     PosBool Nat) = {{0}, {1, 2}} := by decide
 
-#print axioms candidateList_spec
-#print axioms candidateList_complete
-#print axioms prune_covers
-#print axioms mem_minimalSupports_iff
-#print axioms minimalSupports_exact
-#print axioms eval_iff_minimalSupport
-#print axioms minimalSupports_antichain
-#print axioms empty_mem_iff
-#print axioms minimalSupports_nonempty_iff
-#print axioms eq_singleton_empty_of_empty_mem
-#print axioms candidateList_length
-#print axioms minimalSupports_card_le
-#print axioms minimalSupports_support_card_le
-#print axioms minimalSupport_image
 end ACGMinimalSupports
