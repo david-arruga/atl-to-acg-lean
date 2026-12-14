@@ -112,7 +112,7 @@
     "Lean/BuchiSolverCorrectness.lean": "3fd7b2730da8d8b41e776304db4839c4cd00abb2339942ddea26843d6b33cb4e",
     "Lean/BuchiSolverIndexed.lean": "79e977d9bebcd6ed76695a01291adc62eb9a2667ff815323a270285178c4e26a",
     "Lean/BuchiSolverIndexedCost.lean": "b6511a37c6ec90d8336c214c371db3301049f0c5d5027d5e8b5f0f01460984db",
-    "Lean/CGS.lean": "75f2f1256f7c07f77a232aefc6ff641abe61a9ab720361b7f7762b612cd82329",
+    "Lean/CGS.lean": "cd5aeefb416ee359a0ebf6244b68ade10fdabb82e47dbe3e46a03b965073971b",
     "Lean/Games.lean": "a2f9e3e327f73290f5001e61a8be70e86e44b4456b5f646e1766b05fa6be1324",
     "Lean/HistoricalGameDisjoint.lean": "816179416a2fb7d39afa8409f44119fcb88597495fdaa40d6ad64c57b5b5b0d4",
     "Lean/Verification/Compilation.lean": "50aece6314ccd53b37999a57abb05501da1e6c3fc193d68d4196080e1bf1245f",

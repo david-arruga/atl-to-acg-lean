@@ -137,7 +137,7 @@ theorem finite_local_moves (a : Agt) (s : S) :
 /-- Finitely many agents with finite local moves have finitely many coalition moves. -/
 theorem finite_coalition_moves [Finite Agt] (A : Agt → Prop) (s : S) :
     Finite (CoalitionMove C A s) := by
-  let _ : ∀ a : Agt, Finite (Move Agt S C.num_moves a s) := finite_local_moves C a s
+  let _ : ∀ a : Agt, Finite (Move Agt S C.num_moves a s) := fun a => finite_local_moves C a s
   let : Finite (JointDecision Agt S C.num_moves s) := by
     unfold JointDecision
     infer_instance
