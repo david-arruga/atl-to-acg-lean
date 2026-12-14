@@ -58,7 +58,7 @@ theorem canonicalRows_nonempty (E : Listing C) (letter : S → P → Bool)
 /-- The proof uses `toList`; `assemble` works directly with arrays. -/
 private theorem succ_mem_toList {n : Nat} (v : PackedVectors n) (i : Fin n) :
     v.succ[i.val] ∈ v.succ.toList := by
-  simpa using List.get_mem v.succ.toList ⟨i.val, by simp⟩
+  simp
 
 private theorem succ_nodup {n : Nat} (v : PackedVectors n) (rows : List (List Nat))
     (hval : v.succ.toList.map (List.map Fin.val) = rows)
@@ -77,7 +77,7 @@ private theorem succ_total {n : Nat} (v : PackedVectors n) (rows : List (List Na
   have hne := ht _ hm
   cases hs : v.succ[i.val] with
   | nil => exact False.elim (hne (by simp [hs]))
-  | cons j js => exact ⟨j, by simp [hs]⟩
+  | cons j js => exact ⟨j, by simp ⟩
 
 /-- Only the supplied vectors are placed in the record; graph obligations are
 proof fields and therefore do not cause a second graph construction. -/

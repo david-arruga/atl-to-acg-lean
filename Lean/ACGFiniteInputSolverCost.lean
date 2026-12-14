@@ -15,6 +15,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
+omit [Fintype Agt] [DecidableEq Agt] in
 /-- Each input node contributes at most four signed program states. -/
 theorem compiled_programStateCount_le_four
     (f : Input P (CoalitionCode Agt)) :
@@ -30,6 +31,7 @@ def inputArenaVolumeUpper
     (f : Input P (CoalitionCode Agt)) (E : Listing C) : Nat :=
   ((4 * inputNodeCount f) * coalitionCount C E) * moveVolume C E
 
+omit [Fintype S] in
 theorem arenaVolume_compileInput_le
     (f : Input P (CoalitionCode Agt)) (E : Listing C) :
     arenaVolume C (compileInput f) E ≤ inputArenaVolumeUpper C f E := by

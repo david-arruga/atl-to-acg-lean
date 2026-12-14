@@ -23,10 +23,12 @@ def buchiBitTimed : Vertex C p → Bool × Nat
   | .top => (true, 2)
   | _ => (false, 2)
 
+omit [Fintype Agt] [DecidableEq Agt] [DecidableEq S] in
 @[simp] theorem buchiBitTimed_value (v : Vertex C p) :
     (buchiBitTimed C p v).1 = buchiBit C p v := by
   cases v <;> simp [buchiBitTimed, buchiBit, programAccepting]
 
+omit [Fintype Agt] [DecidableEq Agt] [DecidableEq S] in
 theorem buchiBitTimed_bound (v : Vertex C p) :
     (buchiBitTimed C p v).2 ≤ 8 + 4 * p.store.next := by
   cases v with
@@ -39,10 +41,12 @@ theorem buchiBitTimed_bound (v : Vertex C p) :
 def buchiListTimed (vs : List (Vertex C p)) : List Bool × Nat :=
   traverseTimed (buchiBitTimed C p) vs
 
+omit [Fintype Agt] [DecidableEq Agt] [DecidableEq S] in
 @[simp] theorem buchiListTimed_value (vs : List (Vertex C p)) :
     (buchiListTimed C p vs).1 = vs.map (buchiBit C p) := by
   simp [buchiListTimed, traverseTimed_value]
 
+omit [Fintype Agt] [DecidableEq Agt] [DecidableEq S] in
 theorem buchiListTimed_bound (vs : List (Vertex C p)) :
     (buchiListTimed C p vs).2 ≤ 1 + (11 + 4 * p.store.next) * vs.length := by
   induction vs with

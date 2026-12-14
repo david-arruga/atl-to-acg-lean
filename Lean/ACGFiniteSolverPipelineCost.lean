@@ -23,6 +23,7 @@ variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 def arenaVolume (E : Listing C) : Nat :=
   (programStateCount p * coalitionCount C E) * moveVolume C E
 
+omit [Fintype S] in
 /-- The indexed arena is nonempty because the explicit top sink is listed. -/
 theorem arenaSize_pos (E : Listing C) (letter : S → P → Bool) :
     0 < ArenaSize C p E letter := by
@@ -52,6 +53,7 @@ theorem solveMaskTimed_arena_bound
   have hprod := Nat.mul_le_mul hv he
   exact hbase.trans (Nat.mul_le_mul_left 600 hprod)
 
+omit [Fintype S] in
 /-- The complete Boolean coalition factor is explicit in the common volume. -/
 theorem arenaVolume_agents (E : Listing C) :
     arenaVolume C p E =

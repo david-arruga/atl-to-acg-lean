@@ -136,7 +136,8 @@ def closureCandidates {P Agt : Type} : Form P Agt → List (Form P Agt)
   | f@(.conj g h) | f@(.disj g h) => f :: negate f :: (closureCandidates g ++ closureCandidates h)
   | f@(.next _ _ g) => f :: negate f :: closureCandidates g
   | f@(.globally _ A g) => f :: negate f ::
-      .next false A (.globally false A g) :: .next true A (.globally false A g) :: closureCandidates g
+      .next false A (.globally false A g) ::
+      .next true A (.globally false A g) :: closureCandidates g
   | f@(.until _ A g h) => f :: negate f ::
       .next false A (.until false A g h) :: .next true A (.until false A g h) ::
       (closureCandidates g ++ closureCandidates h)
@@ -218,7 +219,7 @@ theorem candidates_globally_polarity {P Agt : Type} (b : Bool)
     (A : Agt → Prop) (f q : Form P Agt) :
     q ∈ closureCandidates (.globally false A f) ↔
       q ∈ closureCandidates (.globally b A f) := by
-  cases b <;> simp [closureCandidates, negate, or_comm, or_left_comm, or_assoc]
+  cases b <;> simp [closureCandidates, negate, or_comm, or_left_comm]
 
 theorem candidates_until_polarity {P Agt : Type} (b : Bool)
     (A : Agt → Prop) (f g q : Form P Agt) :
@@ -232,12 +233,12 @@ theorem candidates_trans {P Agt : Type} (f q r : Form P Agt)
     r ∈ closureCandidates f := by
   induction f generalizing q r with
   | truth b =>
-      simp [closureCandidates] at hq
+      simp only [closureCandidates, List.mem_cons, List.not_mem_nil, or_false] at hq
       rcases hq with rfl | rfl
       · exact hr
       · exact (candidates_negate_iff _ _).mp hr
   | lit b p =>
-      simp [closureCandidates] at hq
+      simp only [closureCandidates, List.mem_cons, List.not_mem_nil, or_false] at hq
       rcases hq with rfl | rfl
       · exact hr
       · exact (candidates_negate_iff _ _).mp hr
@@ -365,7 +366,7 @@ theorem member_index {X : Type} (xs : List X) (q : X) (hq : q ∈ xs) :
       rcases hq with rfl | hq
       · exact ⟨⟨0, by simp⟩, rfl⟩
       · obtain ⟨i, hi⟩ := ih hq
-        exact ⟨⟨i.val + 1, by simpa using Nat.succ_lt_succ i.isLt⟩, hi⟩
+        exact ⟨⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩, hi⟩
 
 noncomputable def memberIndex {P Agt : Type} (f q : Form P Agt)
     (hq : q ∈ closureCandidates f) : CandidateIndex f :=
@@ -742,7 +743,7 @@ theorem compile_correct_of_next_base {P Agt : Type} (input : ATLForm P Agt)
     (hn : normalize input false = .next b A f) (hb : Base f) :
     Correct input (compile input) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   change AcceptsCGSByRunFrom C (finiteAutomaton (normalize input false))
     (finiteAutomaton (normalize input false)).q0 s ↔ models C s input
   have hi := (finite_initial_label (normalize input false)).trans hn
@@ -902,7 +903,7 @@ theorem normalize_nextOnly {P Agt : Type} (f : ATLForm P Agt) (b : Bool)
 theorem compile_nextOnly_correct {P Agt : Type} (f : ATLForm P Agt)
     (hf : NextOnly f) : Correct f (compile f) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   change AcceptsCGSByRunFrom C (finiteAutomaton (normalize f false))
     (finiteAutomaton (normalize f false)).q0 s ↔ models C s f
   have h := finite_nextFragment_correct C (normalize f false)
@@ -1477,7 +1478,7 @@ theorem compile_until_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (ha : AcceptsCGSByRunFrom C (compile (.au A f g)).automaton
       (compile (.au A f g)).automaton.q0 s) :
     models C s (.au A f g) := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_until_nextFragment_sound C (normalize (.au A f g) false)
     (finiteAutomaton (normalize (.au A f g) false)).q0 s A
     (normalize f false) (normalize g false)
@@ -1513,7 +1514,7 @@ theorem finite_until_root_iff {P Agt S : Type} [Finite Agt] (C : CGS P Agt S)
         (fun _ => (stateIndex root g, s)) (fun _ => hg)
       rw [hd]
       exact Or.inl ⟨0, rfl⟩
-    · letI : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
+    · let : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
       obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (CoalitionMove C (complement A) s)
       let targets : Fin (n + 1) → CandidateIndex root × S :=
         Fin.cases (stateIndex root f, s)
@@ -1643,7 +1644,7 @@ theorem residual_strategies_out {P Agt S : Type} (C : CGS P Agt S)
         funext j
         cases j with
         | zero => simp [prependPath]
-        | succ j => simp [prependPath, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+        | succ j => simp [prependPath, Nat.add_comm, Nat.add_left_comm]
       have hh : pathHistory (fun j => states (k + j)) (n + 1) =
           states k :: pathHistory (fun j => states (k + 1 + j)) n := by
         rw [heq, pathHistory_prepend]
@@ -1772,7 +1773,7 @@ theorem compile_until_nextOnly_correct {P Agt : Type} (A : Agt → Prop)
     (f g : ATLForm P Agt) (hf : NextOnly f) (hg : NextOnly g) :
     Correct (.au A f g) (compile (.au A f g)) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_until_nextFragment_correct C (normalize (.au A f g) false)
     (finiteAutomaton (normalize (.au A f g) false)).q0 s A
     (normalize f false) (normalize g false) (finite_initial_label _)
@@ -1896,7 +1897,7 @@ theorem compile_globally_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (ha : AcceptsCGSByRunFrom C (compile (.ag A f)).automaton
       (compile (.ag A f)).automaton.q0 s) :
     models C s (.ag A f) := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_globally_nextFragment_sound C (normalize (.ag A f) false)
     (finiteAutomaton (normalize (.ag A f) false)).q0 s A (normalize f false)
     (finite_initial_label _) (normalize_nextOnly f false hf) ha
@@ -2127,7 +2128,7 @@ theorem finite_globally_complete {P Agt S : Type} [Finite Agt]
     (hside x).1.1
   have enumeration (x : X) :
       ∃ n, Nonempty (CoalitionMove C (complement A) x.val.2 ≃ Fin n) := by
-    letI : Finite (CoalitionMove C (complement A) x.val.2) :=
+    let : Finite (CoalitionMove C (complement A) x.val.2) :=
       finite_coalition_moves C _ x.val.2
     exact Finite.exists_equiv_fin _
   choose arity he using enumeration
@@ -2193,7 +2194,7 @@ theorem compile_globally_nextOnly_correct {P Agt : Type}
     (A : Agt → Prop) (f : ATLForm P Agt) (hf : NextOnly f) :
     Correct (.ag A f) (compile (.ag A f)) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_globally_nextFragment_correct C (normalize (.ag A f) false)
     (finiteAutomaton (normalize (.ag A f) false)).q0 s A (normalize f false)
     (finite_initial_label _) (normalize_nextOnly f false hf)
@@ -2275,7 +2276,7 @@ theorem compile_neg_globally_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (ha : AcceptsCGSByRunFrom C (compile (.neg (.ag A f))).automaton
       (compile (.neg (.ag A f))).automaton.q0 s) :
     models C s (.neg (.ag A f)) := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_neg_globally_nextFragment_sound C (normalize (.neg (.ag A f)) false)
     (finiteAutomaton (normalize (.neg (.ag A f)) false)).q0 s A (normalize f false)
     (finite_initial_label _) (normalize_nextOnly f false hf) ha
@@ -2328,7 +2329,7 @@ theorem finite_neg_globally_root_iff {P Agt S : Type} [Finite Agt]
             (stateIndex root (.globally true A f))
             (C.tau s (combineMoves C (complement A) s (response received) received)) :=
         Classical.choose_spec (hnext received)
-      letI : Finite (CoalitionMove C (complement (complement A)) s) :=
+      let : Finite (CoalitionMove C (complement (complement A)) s) :=
         finite_coalition_moves C _ s
       obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin
         (CoalitionMove C (complement (complement A)) s)
@@ -2407,7 +2408,7 @@ theorem compile_neg_globally_nextOnly_correct {P Agt : Type}
     (A : Agt → Prop) (f : ATLForm P Agt) (hf : NextOnly f) :
     Correct (.neg (.ag A f)) (compile (.neg (.ag A f))) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_neg_globally_nextFragment_correct C (normalize (.neg (.ag A f)) false)
     (finiteAutomaton (normalize (.neg (.ag A f)) false)).q0 s A (normalize f false)
     (finite_initial_label _) (normalize_nextOnly f false hf)
@@ -2521,7 +2522,7 @@ theorem compile_neg_until_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (ha : AcceptsCGSByRunFrom C (compile (.neg (.au A f g))).automaton
       (compile (.neg (.au A f g))).automaton.q0 s) :
     models C s (.neg (.au A f g)) := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_neg_until_nextFragment_sound C (normalize (.neg (.au A f g)) false)
     (finiteAutomaton (normalize (.neg (.au A f g)) false)).q0 s A
     (normalize f false) (normalize g false) (finite_initial_label _)
@@ -2686,13 +2687,15 @@ theorem root_children {X L : Type} (p : Plan X L) (x : X) (hs : ¬ p.stop x) :
         have hle := (nodes_singleton p x hs (k + 1)).mp hk
         omega
       refine Or.inr ⟨⟨k, hlt⟩, ?_⟩
-      simpa only [List.nil_append, tree, label, if_neg hs, dif_pos hlt, p.terminal_root, ite_self] using hl
+      simpa only [List.nil_append, tree, label, if_neg hs,
+        dif_pos hlt, p.terminal_root, ite_self] using hl
   · rintro (hl | ⟨k, hl⟩)
     · refine ⟨0, ?_, ?_⟩
       · simpa only [List.nil_append, tree, nodes, if_neg hs] using (p.side x).root
       · simpa only [List.nil_append, tree, label, if_neg hs] using hl
     · refine ⟨k.val + 1, (nodes_singleton p x hs _).mpr (by have := k.isLt; omega), ?_⟩
-      simpa only [List.nil_append, tree, label, if_neg hs, dif_pos k.isLt, p.terminal_root, ite_self] using hl
+      simpa only [List.nil_append, tree, label, if_neg hs,
+        dif_pos k.isLt, p.terminal_root, ite_self] using hl
 
 theorem zero_child_labels {X L : Type} (p : Plan X L) (x : X) (hs : ¬ p.stop x)
     (xs : List Nat) :
@@ -2722,7 +2725,11 @@ theorem buchi {X L : Type} (p : Plan X L) (F : L → Prop)
       by_cases hs : p.stop x
       · rw [tree_stop p x hs] at hb ⊢
         exact hterminal x hs branch hb 0
-      · exact ⟨0, Nat.zero_le _, by rw [hb.1]; change F (label p x []); rw [label_root]; exact hlabel x hs⟩
+      · refine ⟨0, Nat.zero_le _, ?_⟩
+        rw [hb.1]
+        change F (label p x [])
+        rw [label_root]
+        exact hlabel x hs
     | succ n ih =>
       intro x branch hb
       by_cases hs : p.stop x
@@ -2756,7 +2763,6 @@ theorem buchi {X L : Type} (p : Plan X L) (F : L → Prop)
           refine ⟨m + 1, by omega, ?_⟩
           rw [heq m]
           simpa only [tree, label, if_neg hs, dif_pos hlt] using hF
-
   intro branch hb n
   exact aux n x branch hb
 
@@ -2911,7 +2917,7 @@ theorem finite_neg_until_complete {P Agt S : Type} [Finite Agt]
     exact Classical.choose_spec (hcontinue x hs received)
   have enumeration (x : X) :
       ∃ n, Nonempty (CoalitionMove C (complement (complement A)) x.val.2 ≃ Fin n) := by
-    letI : Finite (CoalitionMove C (complement (complement A)) x.val.2) :=
+    let : Finite (CoalitionMove C (complement (complement A)) x.val.2) :=
       finite_coalition_moves C _ x.val.2
     exact Finite.exists_equiv_fin _
   choose arity he using enumeration
@@ -2998,7 +3004,7 @@ theorem compile_neg_until_nextOnly_correct {P Agt : Type}
     (A : Agt → Prop) (f g : ATLForm P Agt) (hf : NextOnly f) (hg : NextOnly g) :
     Correct (.neg (.au A f g)) (compile (.neg (.au A f g))) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := finite_neg_until_nextFragment_correct C (normalize (.neg (.au A f g)) false)
     (finiteAutomaton (normalize (.neg (.au A f g)) false)).q0 s A
     (normalize f false) (normalize g false) (finite_initial_label _)
@@ -3147,7 +3153,7 @@ satisfaction of the input formula. -/
 theorem compile_correct {P Agt : Type} (f : ATLForm P Agt) :
     Correct f (compile f) := by
   intro S C hscope s
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   change AcceptsCGSByRunFrom C (finiteAutomaton (normalize f false))
     (finiteAutomaton (normalize f false)).q0 s ↔ models C s f
   have h := finite_correct C (normalize f false)
@@ -3167,7 +3173,7 @@ theorem compile_history_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     AcceptsCGSByHistoryFrom C (compile f).automaton (compile f).automaton.q0 s ↔
       models C s f := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   exact (ACGHistoryRun.history_iff_run C (compile f).automaton
     (compile f).automaton.q0 s).trans (compile_correct f S C hscope s)
 
@@ -3176,7 +3182,7 @@ theorem compile_positional_sound {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S)
     (h : WinningRegionAcc (acgAcceptanceGame C (compile f).automaton)
       (.statePos (compile f).automaton.q0 s)) : models C s f := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   exact (compile_correct f S C hscope s).mp
     (acg_positional_implies_run_from C (compile f).automaton
       (compile f).automaton.q0 s h)
@@ -3193,7 +3199,7 @@ theorem compile_positional_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     WinningRegionAcc (acgAcceptanceGame C (compile f).automaton)
       (.statePos (compile f).automaton.q0 s) ↔ models C s f := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   exact (acg_history_iff_positional_from C (compile f).automaton
     (compile f).automaton.q0 s).symm.trans (compile_history_correct f C hscope s)
 
@@ -3404,7 +3410,8 @@ theorem formulaAutomaton_transition {P Agt : Type} (root : Form P Agt)
     mapPosBool (mapAtom (formulaProjection root))
       ((finiteAutomaton root).delta i sigma) =
       (formulaAutomaton root).delta (formulaProjection root i) sigma :=
-  formula_transition_projection root _ (delta_targets_closed root _ (candidateLabel_mem root i) sigma)
+  formula_transition_projection root _
+    (delta_targets_closed root _ (candidateLabel_mem root i) sigma)
 
 theorem formulaAutomaton_buchi {P Agt : Type} (root : Form P Agt)
     (i : CandidateIndex root) :
@@ -3430,7 +3437,7 @@ theorem eval_map_image {X Y : Type} (m : X → Y) (H : X → Prop)
   | or f g ihf ihg => exact hd.elim (fun h => Or.inl (ihf h)) (fun h => Or.inr (ihg h))
 
 theorem relabelRun_child {Q R S : Type} (m : Q → R) (r : ACGRun Q S)
-    (n : List Nat) (q : Q) (s : S) (h : runChildLabels r n (q,s)) :
+    (n : List Nat) (q : Q) (s : S) (h : runChildLabels r n (q, s)) :
     runChildLabels (relabelRun m r) n (m q,s) := by
   obtain ⟨i, hi, he⟩ := h
   refine ⟨i, hi, ?_⟩
@@ -3601,7 +3608,7 @@ theorem formula_compile_run_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     AcceptsCGSByRunFrom C (formulaAutomaton (normalize f false))
       (formulaAutomaton (normalize f false)).q0 s ↔ models C s f := by
-  letI : Finite Agt := hscope.2.1
+  let : Finite Agt := hscope.2.1
   have h := formulaAutomaton_correct C (normalize f false)
     (formulaAutomaton (normalize f false)).q0 s
   change _ ↔ Holds C s (normalize f false) at h
@@ -3613,8 +3620,8 @@ satisfaction. -/
 theorem formula_compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) :
     AcceptsCGS C (formulaAutomaton (normalize f false)) ↔ models C C.s0 f := by
-  letI : Finite Agt := hscope.2.1
-  letI : Finite (FormulaState (normalize f false)) := formulaState_finite _
+  let : Finite Agt := hscope.2.1
+  let : Finite (FormulaState (normalize f false)) := formulaState_finite _
   exact (acg_positional_iff_run_from C (formulaAutomaton (normalize f false))
     (formulaAutomaton (normalize f false)).q0 C.s0).trans
       (formula_compile_run_correct f C hscope C.s0)

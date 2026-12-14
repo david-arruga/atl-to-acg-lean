@@ -57,6 +57,7 @@ private theorem sum_map_mul_left {X : Type}
   | nil => simp
   | cons x xs ih => simp [ih, Nat.mul_add]
 
+omit [DecidableEq S] in
 /-- State-position contribution: one vertex for every program-state / CGS-state
 pair. -/
 theorem stateVertexList_length_le (E : Listing C) :
@@ -68,6 +69,7 @@ theorem stateVertexList_length_le (E : Listing C) :
   intro s hs
   simp [programStateCount]
 
+omit [DecidableEq S] in
 /-- At most two support vertices are emitted per program-state / CGS-state
 pair. -/
 theorem supportVertexList_length_le (E : Listing C) (letter : S → P → Bool) :
@@ -83,6 +85,7 @@ theorem supportVertexList_length_le (E : Listing C) (letter : S → P → Bool) 
   intro q hq
   simpa using programSupportList_length_le_two (p := p) q (letter s)
 
+omit [DecidableEq S] in
 /-- Atom vertices account for the full factor of Boolean coalitions. -/
 theorem atomVertexList_length_le (E : Listing C) :
     (atomVertexList C p E).length ≤

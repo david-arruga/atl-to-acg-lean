@@ -132,7 +132,7 @@ theorem decrementMany_get (vs : List (Fin n)) (a : Vector Nat n)
       simp [decrementMany, ih _ hws, hw]
     · have hval : v.val ≠ w.val := fun h => hv (Fin.ext h)
       have hval' : w.val ≠ v.val := Ne.symm hval
-      simp [decrementMany, ih _ hws, hv, hval, hval']
+      simp [decrementMany, ih _ hws, hv, hval']
 
 def markMany : List (Fin n) → Vector Bool n → Vector Bool n
   | [], a => a
@@ -147,7 +147,7 @@ theorem markMany_get (vs : List (Fin n)) (a : Vector Bool n) (v : Fin n) :
     · subst v; simp [markMany, ih]
     · have hval : v.val ≠ w.val := fun h => hv (Fin.ext h)
       have hval' : w.val ≠ v.val := Ne.symm hval
-      simp [markMany, ih, hv, hval, hval']
+      simp [markMany, ih, hv, hval']
 
 structure State (n : Nat) where
   flags : Vector Bool n

@@ -17,6 +17,7 @@ variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
+omit [Fintype S] in
 /-- Every vertex in the list has a solver index that decodes to that vertex. -/
 theorem exists_index_of_mem
     (E : Listing C) (letter : S → P → Bool)
@@ -25,6 +26,7 @@ theorem exists_index_of_mem
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp hv
   exact ⟨i, hi⟩
 
+omit [Fintype S] in
 /-- In particular every automaton/CGS state vertex has a solver index. -/
 theorem state_index_exists
     (E : Listing C) (letter : S → P → Bool) (q : ProgramState p) (s : S) :
@@ -33,6 +35,7 @@ theorem state_index_exists
   exact exists_index_of_mem C p E letter
     (state_mem_vertexList C p E letter q s)
 
+omit [Fintype S] in
 /-- Every executable support selected by `programSupports` has a solver index. -/
 theorem support_index_exists
     (E : Listing C) (letter : S → P → Bool)
@@ -44,6 +47,7 @@ theorem support_index_exists
   exact exists_index_of_mem C p E letter
     (support_mem_vertexList C p E letter q s H hH)
 
+omit [Fintype S] in
 /-- The solver Büchi mask is exactly the semantic ACG Büchi predicate after
 index decoding. -/
 theorem indexed_buchi_semantic_iff
@@ -81,6 +85,7 @@ theorem indexed_successor_complete_nonstate
   · rw [hj]
     exact hdecode
 
+omit [Fintype S] in
 /-- A semantic Reject-owned decoded index cannot be a state vertex, since state
 vertices are Accept-owned in the ACG arena. -/
 theorem indexed_reject_not_state
@@ -125,6 +130,7 @@ theorem indexed_accept_move_sound
   apply indexed_edge_sound C p E letter hletter
   exact hsigma i hi
 
+omit [Fintype S] in
 /-- State pruning plus concrete enumeration: an arbitrary semantic satisfying
 model yields an indexed executable support whose every atom is allowed by that
 model. -/

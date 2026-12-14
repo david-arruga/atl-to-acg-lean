@@ -22,6 +22,7 @@ def atlArenaVolumeUpper
     (f : ATLForm P Agt) (E : Listing C) : Nat :=
   ((4 * inputSize f) * (2 ^ Fintype.card Agt)) * moveVolume C E
 
+omit [Fintype S] in
 theorem inputArenaVolumeUpper_encoded_eq
     (f : ATLForm P Agt) (E : Listing C) :
     inputArenaVolumeUpper C (encodeInput encodeCoal f) E =

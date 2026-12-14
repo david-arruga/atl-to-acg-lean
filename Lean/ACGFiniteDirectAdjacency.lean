@@ -26,6 +26,7 @@ def vertexIndexOf
   ⟨(vertexList C p E letter).idxOf w,
     List.idxOf_lt_length_iff.mpr hw⟩
 
+omit [Fintype S] in
 @[simp] theorem vertexAt_vertexIndexOf
     (E : Listing C) (letter : S → P → Bool)
     (w : Vertex C p) (hw : w ∈ vertexList C p E letter) :
@@ -33,6 +34,7 @@ def vertexIndexOf
   unfold vertexAt vertexIndexOf
   exact List.idxOf_get (List.idxOf_lt_length_iff.mpr hw)
 
+omit [Fintype S] in
 @[simp] theorem vertexIndexOf_vertexAt
     (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
@@ -72,8 +74,9 @@ def directSuccRow
       ⟨vertexAt C p E letter j, hs⟩
     refine ⟨wh, ?_, ?_⟩
     · exact List.mem_attach _ _
-    · simpa [wh] using (vertexIndexOf_vertexAt C p E letter j).symm
+    · simp [wh]
 
+omit [Fintype S] in
 theorem directSuccRow_nodup
     (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
@@ -86,10 +89,12 @@ theorem directSuccRow_nodup
   · exact (successorList_nodup C p E letter
       (vertexAt C p E letter i)).attach
 
+omit [Fintype S] in
 theorem directSuccRow_nonempty
     (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
     ∃ j, j ∈ directSuccRow C p E letter i := by
+  let : Fintype S := ⟨E.states.toFinset, fun s => List.mem_toFinset.mpr (E.states_complete s)⟩
   obtain ⟨w, hw⟩ :=
     successors_nonempty C p letter (vertexAt C p E letter i)
   have hwList :
@@ -134,7 +139,6 @@ def directAdjacency
     j ∈ (directAdjacency C p E letter).succ[i.val] ↔
       vertexAt C p E letter j ∈
         successors C p letter (vertexAt C p E letter i) := by
-  simpa [directAdjacency, directSuccessorVector] using
-    mem_directSuccRow_iff C p E letter i j
+  simp [directAdjacency, directSuccessorVector]
 
 end ACGFiniteDirectAdjacency

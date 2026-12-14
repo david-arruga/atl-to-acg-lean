@@ -9,8 +9,6 @@ Positive Boolean transitions describe branching obligations. Büchi and co-Büch
 constrain the infinite branches of a run.
 -/
 
-open Classical
-
 /-! ### Positive Boolean formulas and duality -/
 
 inductive PosBool (X : Type)
@@ -126,9 +124,10 @@ theorem buchi_of_recurrent_state {Q : Type} {F : Q → Prop} {pi : Nat → Q}
   exact ⟨m, hnm, by rw [heq]; exact hF⟩
 
 /-- Finiteness justifies the characterization of Büchi acceptance by recurrent states. -/
-theorem buchi_iff_recurrentState_of_fintype {Q : Type} [Fintype Q]
+theorem buchi_iff_recurrentState_of_fintype {Q : Type} [Finite Q]
     (F : Q → Prop) (pi : Nat → Q) :
     buchiCondition F pi ↔ recurrentStateBuchi F pi := by
+  let := Fintype.ofFinite Q
   constructor
   · intro hbuchi
     apply Classical.byContradiction
@@ -160,7 +159,7 @@ theorem cobuchi_iff_not_buchi_complement {Q : Type}
     cobuchiCondition C pi ↔ ¬ buchiCondition (fun q => ¬ C q) pi := by
   simp only [cobuchiCondition, buchiCondition, not_forall, not_exists, not_and, not_not]
 
-theorem cobuchi_iff_Inf_of_fintype {Q : Type} [Fintype Q]
+theorem cobuchi_iff_Inf_of_fintype {Q : Type} [Finite Q]
     (C : Q → Prop) (pi : Nat → Q) :
     cobuchiCondition C pi ↔ ∀ q, Inf pi q → C q := by
   rw [cobuchi_iff_not_buchi_complement, buchi_iff_recurrentState_of_fintype]

@@ -47,6 +47,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
+omit [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S] in
 theorem rawBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
     (j : RowJob C p) (d : Nat) (h : rawSize C p j ≤ d + 1) :
     ACGFiniteDirectRowCost.rawBudget C p c j ≤ rawEnvelope c d := by
@@ -87,6 +88,7 @@ theorem rawBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
   | top => simp only [ACGFiniteDirectRowCost.rawBudget, rawEnvelope]; omega
   | bot => simp only [ACGFiniteDirectRowCost.rawBudget, rawEnvelope]; omega
 
+omit [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S] in
 theorem jobBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
     (j : RowJob C p) (d : Nat) (h : rawSize C p j ≤ d + 1) :
     jobBudget C p c j ≤ rowEnvelope c d :=
@@ -97,6 +99,7 @@ theorem jobBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
 joint-move volume `M`. -/
 def localWidth (r c M : Nat) : Nat := 2 + (2 * r) * (1 + 2 * c) + M
 
+omit [Fintype S] in
 theorem canonical_rawSize_bound (E : Listing C) (letter : S → P → Bool)
     (v : Vertex C p) :
     rawSize C p (jobOf C p E letter v) ≤
@@ -139,12 +142,14 @@ theorem canonical_rawSize_bound (E : Listing C) (letter : S → P → Bool)
   | top => simp [jobOf, rawSize, localWidth]
   | bot => simp [jobOf, rawSize, localWidth]
 
+omit [Fintype S] in
 theorem canonical_jobBudget_bound (c : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) (v : Vertex C p) :
     jobBudget C p c (jobOf C p E letter v) ≤
       rowEnvelope c (localWidth p.store.next E.coalitions.length (moveVolume C E)) :=
   jobBudget_le_envelope C p c _ _ (canonical_rawSize_bound C p E letter v)
 
+omit [Fintype S] in
 /-- Removes the semantic dependence of the budget on generated rows. -/
 theorem canonical_jobsBudget_bound (c : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) :

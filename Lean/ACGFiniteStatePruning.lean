@@ -16,6 +16,7 @@ variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
+omit [DecidableEq Agt] [Fintype S] [DecidableEq S] in
 /-- Any semantic satisfying model at a compiled state contains one exact
 executable minimal support, provided the Boolean letter represents the CGS
 labelling exactly. -/

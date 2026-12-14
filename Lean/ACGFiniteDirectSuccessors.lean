@@ -22,6 +22,7 @@ def supportAtomList (E : Listing C) (H : Finset (ACGFiniteArena.ExecAtom p)) :
     List (ACGFiniteArena.ExecAtom p) :=
   (atomCodeList C p E).filter fun a => decide (a ∈ H)
 
+omit [Fintype S] [DecidableEq S] in
 @[simp] theorem mem_supportAtomList_iff
     (E : Listing C) (H : Finset (ACGFiniteArena.ExecAtom p)) (a : ACGFiniteArena.ExecAtom p) :
     a ∈ supportAtomList C p E H ↔ a ∈ H := by
@@ -35,6 +36,7 @@ def responseStateList
   ((E.moves (flipCoal A) s).map
     fun nu => C.tau s (combineCodes C A s mu nu)).dedup
 
+omit [Fintype S] in
 @[simp] theorem mem_responseStateList_iff
     (E : Listing C) (A : CoalitionCode Agt) (s t : S)
     (mu : CoalitionMoveCode C A s) :
@@ -51,6 +53,7 @@ def responseStateList
     apply List.mem_map.mpr
     exact ⟨nu, E.moves_complete (flipCoal A) s nu, rfl⟩
 
+omit [Fintype S] in
 theorem responseStateList_nodup
     (E : Listing C) (A : CoalitionCode Agt) (s : S)
     (mu : CoalitionMoveCode C A s) :
@@ -64,6 +67,7 @@ def diamondResponseStateList
   ((E.moves A s).map
     fun mu => C.tau s (combineCodes C A s mu nu)).dedup
 
+omit [Fintype S] in
 @[simp] theorem mem_diamondResponseStateList_iff
     (E : Listing C) (A : CoalitionCode Agt) (s t : S)
     (nu : CoalitionMoveCode C (flipCoal A) s) :
@@ -81,12 +85,14 @@ def diamondResponseStateList
     apply List.mem_map.mpr
     exact ⟨mu, E.moves_complete A s mu, rfl⟩
 
+omit [Fintype S] in
 theorem diamondResponseStateList_nodup
     (E : Listing C) (A : CoalitionCode Agt) (s : S)
     (nu : CoalitionMoveCode C (flipCoal A) s) :
     (diamondResponseStateList C E A s nu).Nodup :=
   List.nodup_dedup _
 
+omit [Fintype S] [DecidableEq S] in
 @[simp] theorem mem_listing_moves
     (E : Listing C) (A : CoalitionCode Agt) (s : S)
     (mu : CoalitionMoveCode C A s) :
@@ -124,6 +130,7 @@ def successorList
     List (Vertex C p) :=
   (rawSuccessorList C p E letter v).dedup
 
+omit [Fintype S] in
 theorem successorList_nodup
     (E : Listing C) (letter : S → P → Bool) (v : Vertex C p) :
     (successorList C p E letter v).Nodup :=
@@ -169,10 +176,12 @@ theorem mem_rawSuccessorList_iff
   rw [successorList, List.mem_dedup]
   exact mem_rawSuccessorList_iff C p E letter v w
 
+omit [Fintype S] in
 theorem successorList_closed
     (E : Listing C) (letter : S → P → Bool)
     {v w : Vertex C p} (hw : w ∈ successorList C p E letter v) :
     w ∈ vertexList C p E letter := by
+  let : Fintype S := ⟨E.states.toFinset, fun s => List.mem_toFinset.mpr (E.states_complete s)⟩
   exact successors_mem_vertexList C p E letter
     ((mem_successorList_iff C p E letter v w).1 hw)
 

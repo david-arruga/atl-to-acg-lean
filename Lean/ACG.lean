@@ -8,8 +8,6 @@ A run is a tree of obligations on system states. The acceptance game exposes the
 each node, and the correspondence proofs relate winning strategies to accepting runs.
 -/
 
-open Classical
-
 /-! ### Strategic atoms and runs -/
 
 inductive StrategicAtom (Q Agt : Type)
@@ -201,7 +199,8 @@ def acgE {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) :
   | ACGGamePos.botPos, ACGGamePos.botPos => True
   | _, _ => False
 
-def acgArena {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) : Arena (ACGGamePos C Q) where
+def acgArena {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q)
+    : Arena (ACGGamePos C Q) where
   V_acc := fun pos => match pos with
     | ACGGamePos.statePos _ _ => True
     | ACGGamePos.modelPos _ _ => False
@@ -245,12 +244,14 @@ def acgArena {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) :
     | ACGGamePos.botPos => ⟨ACGGamePos.botPos, trivial⟩
 
 /-- The Büchi set consists of accepting configurations and the accepting sink. -/
-def acgBuchiSet {P Agt S Q : Type} {C : CGS P Agt S} (A : ACG (P → Prop) Agt Q) : ACGGamePos C Q → Prop
+def acgBuchiSet {P Agt S Q : Type} {C : CGS P Agt S} (A : ACG (P → Prop) Agt Q)
+    : ACGGamePos C Q → Prop
   | ACGGamePos.statePos q _ => A.B q
   | ACGGamePos.topPos => True
   | _ => False
 
-def acgAcceptanceGame {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) : Game (ACGGamePos C Q) :=
+def acgAcceptanceGame {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q)
+    : Game (ACGGamePos C Q) :=
   buchiGame (acgArena C A) (acgBuchiSet A)
 
 /-- Acceptance by a positional winning strategy in the game. -/
@@ -262,7 +263,8 @@ def AcceptsCGS {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q)
 theorem acgE_state_inv {P Agt S Q : Type} {C : CGS P Agt S} {A : ACG (P → Prop) Agt Q}
     {q : Q} {s : S} {pos : ACGGamePos C Q}
     (h : acgE C A (ACGGamePos.statePos q s) pos) :
-    (∃ (H : StrategicAtom Q Agt → Prop), pos = ACGGamePos.modelPos s H ∧ evalPosBool H (A.delta q (C.labeling s))) ∨ pos = ACGGamePos.botPos := by
+    (∃ (H : StrategicAtom Q Agt → Prop), pos = ACGGamePos.modelPos s H
+        ∧ evalPosBool H (A.delta q (C.labeling s))) ∨ pos = ACGGamePos.botPos := by
   cases pos with
   | modelPos s' H =>
       rcases h with ⟨rfl, h_eval⟩
@@ -277,7 +279,8 @@ theorem acgE_state_inv {P Agt S Q : Type} {C : CGS P Agt S} {A : ACG (P → Prop
 theorem acgE_box_inv {P Agt S Q : Type} {C : CGS P Agt S} {A : ACG (P → Prop) Agt Q}
     {s : S} {q' : Q} {A_coal : Agt → Prop} {pos : ACGGamePos C Q}
     (h : acgE C A (ACGGamePos.atomPos s (StrategicAtom.box q' A_coal)) pos) :
-    (∃ (muA : CoalitionMove C A_coal s), pos = ACGGamePos.boxChoice s q' A_coal muA) ∨ pos = ACGGamePos.botPos := by
+    (∃ (muA : CoalitionMove C A_coal s), pos = ACGGamePos.boxChoice s q' A_coal muA)
+      ∨ pos = ACGGamePos.botPos := by
   cases pos with
   | boxChoice s' q'' A_coal' muA =>
       rcases h with ⟨rfl, rfl, rfl⟩
@@ -684,7 +687,7 @@ theorem accepts_box_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     have hr := acceptance_root_condition C A q s h
     simpa only [hd, evalPosBool] using hr
   · rintro ⟨mu, hmu⟩
-    letI : Finite (CoalitionMove C (complement coal) s) := finite_coalition_moves C _ s
+    let : Finite (CoalitionMove C (complement coal) s) := finite_coalition_moves C _ s
     obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (CoalitionMove C (complement coal) s)
     apply accepts_finite_family C A q s n
       (fun i => (p, C.tau s (combineMoves C coal s mu (e.symm i))))
@@ -711,7 +714,7 @@ theorem accepts_diamond_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     have hmu (nu : CoalitionMove C (complement coal) s) :
         AcceptsCGSByRunFrom C A p (C.tau s (combineMoves C coal s (mu nu) nu)) :=
       Classical.choose_spec (h nu)
-    letI : Finite (CoalitionMove C (complement coal) s) := finite_coalition_moves C _ s
+    let : Finite (CoalitionMove C (complement coal) s) := finite_coalition_moves C _ s
     obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (CoalitionMove C (complement coal) s)
     apply accepts_finite_family C A q s n
       (fun i => (p, C.tau s (combineMoves C coal s (mu (e.symm i)) (e.symm i))))
@@ -895,7 +898,6 @@ theorem top_play_wins {P Agt S Q : Type}
     (n : Nat) (hn : rho n = .topPos) : (acgAcceptanceGame C M).win rho := by
   intro k
   refine ⟨n + k, by omega, ?_⟩
-  change acgBuchiSet M (rho (n + k))
   rw [top_suffix C M rho hv n hn k]
   trivial
 
@@ -952,11 +954,11 @@ theorem state_sampling_buchi_iff {P Agt S Q : Type}
     cases he : rho k with
     | statePos q s => exact hstates k q s he
     | topPos => exact False.elim (hnotop k he)
-    | modelPos _ _ => simpa only [he, acgBuchiSet] using hk
-    | atomPos _ _ => simpa only [he, acgBuchiSet] using hk
-    | boxChoice _ _ _ _ => simpa only [he, acgBuchiSet] using hk
-    | diaChoice _ _ _ _ => simpa only [he, acgBuchiSet] using hk
-    | botPos => simpa only [he, acgBuchiSet] using hk
+    | modelPos _ _ => simp only [he, acgBuchiSet] at hk
+    | atomPos _ _ => simp only [he, acgBuchiSet] at hk
+    | boxChoice _ _ _ _ => simp only [he, acgBuchiSet] at hk
+    | diaChoice _ _ _ _ => simp only [he, acgBuchiSet] at hk
+    | botPos => simp only [he, acgBuchiSet] at hk
   have h := buchi_sampling_iff (acgBuchiSet M) rho times ht hvisits
   change buchiCondition (acgBuchiSet M) rho ↔ _
   simpa only [buchiCondition, hsample, acgBuchiSet] using h
@@ -989,13 +991,14 @@ def NextSafe {P Agt S Q : Type} (C : CGS P Agt S) (r : ACGRun Q S)
   | _ => Safe C r x w
 
 noncomputable def advance {P Agt S Q : Type} (C : CGS P Agt S)
-    (r : ACGRun Q S) (x : Node r) (_v w : ACGGamePos C Q) : Node r :=
-  match w with
-  | .statePos q s =>
-    if h : runChildLabels r x.val (q, s) then
-      ⟨x.val ++ [Classical.choose h], (Classical.choose_spec h).1⟩
-    else x
-  | _ => x
+    (r : ACGRun Q S) (x : Node r) (_v w : ACGGamePos C Q) : Node r := by
+  classical
+  exact match w with
+    | .statePos q s =>
+      if h : runChildLabels r x.val (q, s) then
+        ⟨x.val ++ [Classical.choose h], (Classical.choose_spec h).1⟩
+      else x
+    | _ => x
 
 theorem advance_child {P Agt S Q : Type} (C : CGS P Agt S)
     (r : ACGRun Q S) (x : Node r) (v : ACGGamePos C Q) (q : Q) (s : S)
@@ -1106,10 +1109,11 @@ theorem safe_rej_move {P Agt S Q : Type} (C : CGS P Agt S)
 noncomputable def chooseMove {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (q0 : Q) (s0 : S) (r : ACGRun Q S)
     (hv : validACGRunFrom C M q0 s0 r) (x : Node r) (v : ACGGamePos C Q) :
-    ACGGamePos C Q :=
-  if h : Safe C r x v ∧ (acgArena C M).V_acc v then
-    Classical.choose (safe_acc_move C M q0 s0 r hv x v h.1 h.2)
-  else defaultGameMove (acgArena C M) v
+    ACGGamePos C Q := by
+  classical
+  exact if h : Safe C r x v ∧ (acgArena C M).V_acc v then
+      Classical.choose (safe_acc_move C M q0 s0 r hv x v h.1 h.2)
+    else defaultGameMove (acgArena C M) v
 
 theorem chooseMove_spec {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (q0 : Q) (s0 : S) (r : ACGRun Q S)
@@ -1225,10 +1229,10 @@ theorem phase_drop {P Agt S Q : Type} (C : CGS P Agt S)
   | atomPos s a => cases a <;> cases w <;> simp_all [acgE, phase, StateVertex]
   | statePos q s => cases w <;> simp_all [acgE, phase, StateVertex]
   | modelPos s H => cases w <;> simp_all [acgE, phase, StateVertex]
-  | boxChoice s q A mu => cases w <;> simp_all [acgE, phase, StateVertex]
-  | diaChoice s q A nu => cases w <;> simp_all [acgE, phase, StateVertex]
-  | topPos => cases w <;> simp_all [acgE, phase, StateVertex]
-  | botPos => cases w <;> simp_all [acgE, phase, StateVertex]
+  | boxChoice s q A mu => cases w <;> simp_all [acgE, StateVertex]
+  | diaChoice s q A nu => cases w <;> simp_all [acgE, StateVertex]
+  | topPos => cases w <;> simp_all [acgE, StateVertex]
+  | botPos => cases w <;> simp_all [acgE, StateVertex]
 
 theorem nonsink_future_state {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (rho : GamePlay (ACGGamePos C Q))
@@ -1527,7 +1531,8 @@ theorem winning_atom_segments {P Agt S Q : Type} (C : CGS P Agt S)
   | silent q =>
     refine ⟨[.atomPos s (.silent q)],
       GameHistory.Segment.cons
-        (show (acgArena C M).E (.atomPos s (.silent q)) (.statePos q s) from ⟨rfl, rfl⟩) (fun ho => False.elim ho)
+        (show (acgArena C M).E (.atomPos s (.silent q)) (.statePos q s) from ⟨rfl, rfl⟩)
+        (fun ho => False.elim ho)
         (GameHistory.Segment.nil _ _), Or.inl rfl, ?_⟩
     intro v hv
     rcases List.mem_singleton.mp hv with rfl
@@ -1540,10 +1545,12 @@ theorem winning_atom_segments {P Agt S Q : Type} (C : CGS P Agt S)
       intro nu
       refine ⟨[.atomPos s (.box q A), .boxChoice s q A mu],
         GameHistory.Segment.cons
-          (show (acgArena C M).E (.atomPos s (.box q A)) (.boxChoice s q A mu) from ⟨rfl, rfl, rfl⟩) (fun _ => hmu.symm)
+          (show (acgArena C M).E (.atomPos s (.box q A)) (.boxChoice s q A mu) from ⟨rfl, rfl, rfl⟩)
+          (fun _ => hmu.symm)
           (GameHistory.Segment.cons
             (show (acgArena C M).E (.boxChoice s q A mu)
-              (.statePos q (C.tau s (combineMoves C A s mu nu))) from ⟨rfl, nu, rfl⟩) (fun ho => False.elim ho)
+              (.statePos q (C.tau s (combineMoves C A s mu nu))) from ⟨rfl, nu, rfl⟩)
+              (fun ho => False.elim ho)
             (GameHistory.Segment.nil _ _)), Or.inr rfl, ?_⟩
       intro v hv
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
@@ -1637,7 +1644,8 @@ theorem state_round_support {P Agt S Q : Type} (C : CGS P Agt S)
       GameHistory.Segment.cons
         (show (acgArena C M).E v m from ⟨rfl, hd⟩) (fun _ => hmodel.symm)
         (GameHistory.Segment.cons
-          (show (acgArena C M).E m (.atomPos x.cgsState a) from ⟨rfl, hsub a ha⟩) (fun ho => False.elim ho) hs),
+          (show (acgArena C M).E m (.atomPos x.cgsState a) from ⟨rfl, hsub a ha⟩)
+            (fun ho => False.elim ho) hs),
       ?_, m :: xs, rfl, ?_⟩
     · simp only [List.length_cons]
       rcases hlen with hlen | hlen
@@ -1677,7 +1685,7 @@ theorem atom_finite_labels {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     exact hc
   | box q A =>
     obtain ⟨mu, hmu⟩ := hc
-    letI : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
+    let : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
     obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (CoalitionMove C (complement A) s)
     let f (i : Fin n) : Q × S := (q, C.tau s (combineMoves C A s mu (e.symm i)))
     refine ⟨List.ofFn f, ?_, mu, ?_⟩
@@ -1691,7 +1699,7 @@ theorem atom_finite_labels {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     let mu (nu : CoalitionMove C (complement A) s) := Classical.choose (hc nu)
     have hmu (nu : CoalitionMove C (complement A) s) :
         L (q, C.tau s (combineMoves C A s (mu nu) nu)) := Classical.choose_spec (hc nu)
-    letI : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
+    let : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
     obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (CoalitionMove C (complement A) s)
     let f (i : Fin n) : Q × S :=
       (q, C.tau s (combineMoves C A s (mu (e.symm i)) (e.symm i)))
@@ -1876,7 +1884,8 @@ theorem BranchHistory.length_bounds {P Agt S Q : Type} [Finite Agt] {C : CGS P A
     {b : Nat → List Nat} (R : BranchHistory C M sigma q s hw b) (n : Nat) :
     3 * n ≤ (R.node n).history.length ∧ (R.node n).history.length ≤ 4 * n := by
   induction n with
-  | zero => simp only [R.root_eq, rootStateHistory, List.length_nil, Nat.mul_zero, le_refl, and_self]
+  | zero =>
+      simp only [R.root_eq, rootStateHistory, List.length_nil, Nat.mul_zero, le_refl, and_self]
   | succ n ih =>
     rw [R.history_eq, List.length_append]
     rcases (R.round n).2.1 with hlen | hlen <;> omega
@@ -2096,7 +2105,7 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
     (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q) :
     (acgArena C M).FinitelyBranching := by
   classical
-  letI : Finite (StrategicAtom Q Agt) := finite_strategic_atoms
+  let : Finite (StrategicAtom Q Agt) := finite_strategic_atoms
   intro v
   change Finite {w : ACGGamePos C Q // acgE C M v w}
   cases v with
@@ -2141,7 +2150,7 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
       | topPos => exact False.elim hw
       | botPos => exact False.elim hw
     | box q A =>
-      letI : Finite (CoalitionMove C A s) := finite_coalition_moves C A s
+      let : Finite (CoalitionMove C A s) := finite_coalition_moves C A s
       let f : Option (CoalitionMove C A s) → ACGGamePos C Q
         | none => .botPos
         | some mu => .boxChoice s q A mu
@@ -2151,7 +2160,7 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
       · exact ⟨some mu, rfl⟩
       · exact ⟨none, rfl⟩
     | diamond q A =>
-      letI : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
+      let : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
       let f : Option (CoalitionMove C (complement A) s) → ACGGamePos C Q
         | none => .topPos
         | some nu => .diaChoice s q A nu
@@ -2168,7 +2177,7 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
       | boxChoice _ _ _ _ => exact False.elim hw
       | botPos => exact False.elim hw
   | boxChoice s q A mu =>
-    letI : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
+    let : Finite (CoalitionMove C (complement A) s) := finite_coalition_moves C _ s
     let f : Option (CoalitionMove C (complement A) s) → ACGGamePos C Q
       | none => .topPos
       | some nu => .statePos q (C.tau s (combineMoves C A s mu nu))
@@ -2185,7 +2194,7 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
     | diaChoice _ _ _ _ => exact False.elim hw
     | botPos => exact False.elim hw
   | diaChoice s q A nu =>
-    letI : Finite (CoalitionMove C A s) := finite_coalition_moves C A s
+    let : Finite (CoalitionMove C A s) := finite_coalition_moves C A s
     let f : Option (CoalitionMove C A s) → ACGGamePos C Q
       | none => .botPos
       | some mu => .statePos q (C.tau s (combineMoves C A s mu nu))

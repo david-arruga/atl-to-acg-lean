@@ -82,6 +82,7 @@ theorem related_reject_implies_finite_reject
     rw [hi] at hdecAcc
     simp [decodeVertex, SemArena, acgArena] at hdecAcc
 
+omit [Fintype S] in
 /-- Büchi membership transfers from a related semantic position to the finite
 solver mask. The relaxed support/model phase is non-Büchi on both sides. -/
 theorem related_semantic_buchi_implies_finite

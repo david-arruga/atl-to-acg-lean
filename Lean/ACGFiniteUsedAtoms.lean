@@ -86,6 +86,7 @@ def programUsedAtomList : List (ExecAtom p) :=
   (programStateList p).flatMap fun q =>
     schemaAtomList (resolveRef p) (programSchema flipCoal p q)
 
+omit [Fintype Agt] [DecidableEq Agt] in
 /-- Every compiled program state emits at most five executable strategic/silent
 atoms. The constant comes from the verified local compiler schema bound. -/
 theorem programState_usedAtoms_le_five (q : ProgramState p) :
@@ -93,6 +94,7 @@ theorem programState_usedAtoms_le_five (q : ProgramState p) :
   (schemaAtomList_length_le_schemaSize (resolveRef p)
     (programSchema flipCoal p q)).trans (programSchema_size flipCoal p q)
 
+omit [DecidableEq Agt] in
 /-- Any atom selected by a minimal support of any concrete program transition
 is present in the program-wide used-atom list. -/
 theorem support_atom_mem_programUsedAtomList

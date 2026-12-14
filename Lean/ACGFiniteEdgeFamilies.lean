@@ -364,6 +364,7 @@ theorem raw_outMass_structural_bound
   have hdia := diaVertexList_outMass_le C p E letter
   omega
 
+omit [Fintype S] [DecidableEq S] in
 /-- The explicit coalition list is nonempty because it is complete. -/
 theorem one_le_coalitionCount (E : Listing C) :
     1 ≤ coalitionCount C E := by
@@ -415,7 +416,7 @@ theorem raw_outMass_le_nineteen
     simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using h
   have hchoice :
       ((q * cc) * 2) * t = 2 * x := by
-    simp [x, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc]
+    simp [x, Nat.mul_comm, Nat.mul_left_comm]
   have hraw' :
       outMass C p letter (rawVertexList C p E letter) ≤
         (m * q) * 3 + (m * (q * 2)) * 3 +

@@ -119,7 +119,8 @@ theorem atl_decision_certificate (f : ATLForm P Agt) (k : Nat)
     ((decideInputTimed C (encodeInput encodeCoal f) k prep a row E letter).1 = true ↔
       models C C.s0 f) ∧
     (decideInputTimed C (encodeInput encodeCoal f) k prep a row E letter).2 ≤
-      5 * ATLCompilation.inputSize f + programDecisionBudget C (encodedProgram f) k prep a row E letter + 1 := by
+      5 * ATLCompilation.inputSize f
+        + programDecisionBudget C (encodedProgram f) k prep a row E letter + 1 := by
   simpa only [inputDecisionBudget, encodeInput_size,
     encodeInput_meaning decodeCoal encodeCoal encodeCoal_correct, encodedProgram] using
     input_decision_certificate C (encodeInput encodeCoal f) k prep a row E letter hletter

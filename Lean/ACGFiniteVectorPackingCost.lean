@@ -40,7 +40,7 @@ def vectorTimed {n : Nat} (xs : List X) (h : xs.length = n) : Vector X n × Nat 
 
 @[simp] theorem vectorTimed_value {n : Nat} (xs : List X) (h : xs.length = n) :
     (vectorTimed xs h).1.toList = xs := by
-  simpa [vectorTimed, Vector.toList] using arrayAccTimed_value xs (#[] : Array X)
+  simp [vectorTimed, Vector.toList]
 
 theorem vectorTimed_cost {n : Nat} (xs : List X) (h : xs.length = n) :
     (vectorTimed xs h).2 = 2 + 3 * xs.length := by
@@ -89,7 +89,7 @@ theorem finRowTimed_cost (n : Nat) (xs : List Nat) (h : ∀ j ∈ xs, j < n) :
 theorem finList_eq_of_vals {n : Nat} (xs ys : List (Fin n))
     (h : xs.map Fin.val = ys.map Fin.val) : xs = ys := by
   induction xs generalizing ys with
-  | nil => cases ys <;> simpa using h
+  | nil => cases ys <;> simp_all
   | cons x xs ih =>
       cases ys with
       | nil => simp at h

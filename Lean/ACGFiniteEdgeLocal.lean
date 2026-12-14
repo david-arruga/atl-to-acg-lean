@@ -21,6 +21,7 @@ variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 def outDegree (letter : S → P → Bool) (v : Vertex C p) : Nat :=
   (successors C p letter v).card
 
+omit [Fintype S] in
 /-- Because `vertexList` is duplicate-free, decoding solver indices is
 injective. -/
 theorem vertexAt_injective (E : Listing C) (letter : S → P → Bool) :
@@ -58,6 +59,7 @@ theorem succRow_length_le_outDegree
     _ ≤ t.card := hcard
     _ = outDegree C p letter (vertexAt C p E letter i) := rfl
 
+omit [Fintype S] in
 /-- A fixed coalition move has no more distinct response states than encoded
 complement moves.  Different responses may collapse to the same CGS state. -/
 theorem responseStates_card_le
@@ -70,6 +72,7 @@ theorem responseStates_card_le
       simp [coalitionMoves]
     _ = coalitionMoveCount C (flipCoal A) s := rfl
 
+omit [Fintype S] in
 /-- Diamond responses satisfy the symmetric bound by coalition moves. -/
 theorem diamondResponseStates_card_le
     (A : CoalitionCode Agt) (s : S)

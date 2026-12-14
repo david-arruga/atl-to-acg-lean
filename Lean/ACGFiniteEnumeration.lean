@@ -81,6 +81,7 @@ def atomCodeList (E : Listing C) : List (ExecAtom p) :=
   (programStateList p).flatMap fun q =>
     .silent q :: E.coalitions.flatMap fun A => [.box q A, .diamond q A]
 
+omit [DecidableEq S] in
 @[simp] theorem mem_atomCodeList (E : Listing C) (a : ExecAtom p) :
     a ∈ atomCodeList C p E := by
   cases a with
@@ -110,6 +111,7 @@ def stateVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (programStateList p).map fun q => .state (q, s)
 
+omit [DecidableEq S] in
 @[simp] theorem state_mem_stateVertexList (E : Listing C) (q : Q p) (s : S) :
     Vertex.state (q, s) ∈ stateVertexList C p E := by
   unfold stateVertexList
@@ -124,6 +126,7 @@ def supportVertexList (E : Listing C) (letter : S → P → Bool) :
     (programStateList p).flatMap fun q =>
       (programSupportList p q (letter s)).map fun H => .support (s, H)
 
+omit [DecidableEq S] in
 @[simp] theorem support_mem_supportVertexList (E : Listing C)
     (letter : S → P → Bool) (q : Q p) (s : S) (H : Finset (ExecAtom p))
     (hH : H ∈ programSupports flipCoal p q (letter s)) :
@@ -142,6 +145,7 @@ def atomVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (atomCodeList C p E).map fun a => .atom (s, a)
 
+omit [DecidableEq S] in
 @[simp] theorem atom_mem_atomVertexList (E : Listing C) (s : S) (a : ExecAtom p) :
     Vertex.atom (s, a) ∈ atomVertexList C p E := by
   unfold atomVertexList
@@ -156,6 +160,7 @@ def boxVertexList (E : Listing C) : List (Vertex C p) :=
       E.coalitions.flatMap fun A =>
         (E.moves A s).map fun mu => .boxChoice ⟨s, q, ⟨A, mu⟩⟩
 
+omit [DecidableEq S] in
 @[simp] theorem box_mem_boxVertexList (E : Listing C) (s : S) (q : Q p)
     (A : CoalitionCode Agt) (mu : CoalitionMoveCode C A s) :
     Vertex.boxChoice ⟨s, q, ⟨A, mu⟩⟩ ∈ boxVertexList C p E := by
@@ -175,6 +180,7 @@ def diaVertexList (E : Listing C) : List (Vertex C p) :=
       E.coalitions.flatMap fun A =>
         (E.moves (flipCoal A) s).map fun nu => .diaChoice ⟨s, q, ⟨A, nu⟩⟩
 
+omit [DecidableEq S] in
 @[simp] theorem dia_mem_diaVertexList (E : Listing C) (s : S) (q : Q p)
     (A : CoalitionCode Agt) (nu : CoalitionMoveCode C (flipCoal A) s) :
     Vertex.diaChoice ⟨s, q, ⟨A, nu⟩⟩ ∈ diaVertexList C p E := by

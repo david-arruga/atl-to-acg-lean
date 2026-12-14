@@ -28,6 +28,7 @@ def supportLeafTimed (prep : ACGFiniteProgramSupportCost.Prices)
   let vs := mapTimed 1 (fun H => Vertex.support (s, H)) h.1
   (vs.1, h.2 + vs.2 + 1)
 
+omit [DecidableEq Agt] [DecidableEq S] in
 @[simp] theorem supportLeafTimed_value (prep : ACGFiniteProgramSupportCost.Prices)
     (letter : S → P → Bool) (s : S) (q : ProgramState p) :
     (supportLeafTimed C p prep letter s q).1 =
@@ -82,6 +83,7 @@ def rawFamiliesTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPric
   let all := flattenTimed [st.1, su.1, av.1, bx.1, di.1, [.top, .bot]]
   (all.1, st.2 + su.2 + av.2 + bx.2 + di.2 + all.2 + 7)
 
+omit [DecidableEq S] in
 @[simp] theorem rawFamiliesTimed_value (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool) :
     (rawFamiliesTimed C p prep a E letter (programStateList p) (atomCodeList C p E)).1 =
@@ -96,6 +98,7 @@ def atomsFromStatesTimed (E : Listing C) (qs : List (ProgramState p)) :
     List (ACGFiniteEnumeration.ExecAtom p) × Nat :=
   flatMapTimed (atomBlockTimed p E.coalitions) qs
 
+omit [DecidableEq S] in
 @[simp] theorem atomsFromStatesTimed_value (E : Listing C) :
     (atomsFromStatesTimed C p E (programStateList p)).1 = atomCodeList C p E := by
   simp [atomsFromStatesTimed, atomCodeList]

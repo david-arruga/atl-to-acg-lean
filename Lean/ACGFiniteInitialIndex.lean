@@ -20,6 +20,7 @@ is the initial state of `programACG`. -/
 abbrev initialVertex (p : Program P (CoalitionCode Agt)) : Vertex C p :=
   Vertex.state (initialState p, C.s0)
 
+omit [Fintype S] in
 @[simp] theorem initialVertex_mem
     (p : Program P (CoalitionCode Agt))
     (E : Listing C) (letter : S → P → Bool) :
@@ -34,6 +35,7 @@ def initialIndex
   ⟨(vertexList C p E letter).idxOf (initialVertex C p),
     List.idxOf_lt_length_iff.mpr (initialVertex_mem C p E letter)⟩
 
+omit [Fintype S] in
 @[simp] theorem vertexAt_initialIndex
     (p : Program P (CoalitionCode Agt))
     (E : Listing C) (letter : S → P → Bool) :
@@ -54,8 +56,7 @@ theorem solveMask_initialIndex_iff_accepts
       AcceptsCGS C (programACG decodeCoal flipCoal p) := by
   apply solveMask_initial_state_iff_accepts C p E letter hletter
     (initialIndex C p E letter)
-  simpa [initialVertex, programACG] using
-    (vertexAt_initialIndex C p E letter)
+  simp [initialVertex, programACG]
 
 /-- Logical ATL specialization of the concrete-program theorem: the solver bit
 at the concrete initial index is true iff the original ATL formula holds at the
@@ -68,11 +69,11 @@ theorem atl_solveMask_iff_models
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a) :
     (BuchiSolver.Indexed.solveMask
       (adjacency C (encodedProgram f) E letter)
-      (buchiVector C (encodedProgram f) E letter))[(initialIndex C (encodedProgram f) E letter).val] = true ↔
+      (buchiVector C (encodedProgram f) E letter))[(initialIndex C (encodedProgram f) E letter).val]
+        = true ↔
       models C C.s0 f := by
   apply atl_solveMask_initial_iff_models C f E letter hletter
     (initialIndex C (encodedProgram f) E letter)
-  simpa [initialVertex, programACG] using
-    (vertexAt_initialIndex C (encodedProgram f) E letter)
+  simp [initialVertex, programACG]
 
 end ACGFiniteInitialIndex

@@ -20,10 +20,12 @@ def programStatesTimed : List (ProgramState p) × Nat :=
   let qs := flatMapTimed (fun i => ([(i, false), (i, true)], 3)) is.1
   (qs.1, is.2 + qs.2 + 1)
 
+omit [Fintype Agt] [DecidableEq Agt] in
 @[simp] theorem programStatesTimed_value :
     (programStatesTimed p).1 = programStateList p := by
   simp [programStatesTimed, programStateList]
 
+omit [Fintype Agt] [DecidableEq Agt] in
 theorem programStatesTimed_bound :
     (programStatesTimed p).2 ≤ 3 + 16 * p.store.next := by
   have h := flatMapTimed_bound
@@ -39,16 +41,19 @@ def atomBlockTimed (coalitions : List (CoalitionCode Agt)) (q : ProgramState p) 
   let cs := flatMapTimed (fun A => ([Atom.box q A, Atom.diamond q A], 3)) coalitions
   (Atom.silent q :: cs.1, cs.2 + 2)
 
+omit [Fintype Agt] [DecidableEq Agt] in
 @[simp] theorem atomBlockTimed_value (coalitions : List (CoalitionCode Agt))
     (q : ProgramState p) :
     (atomBlockTimed p coalitions q).1 =
       Atom.silent q :: coalitions.flatMap (fun A => [Atom.box q A, Atom.diamond q A]) := by
   simp [atomBlockTimed]
 
+omit [Fintype Agt] [DecidableEq Agt] in
 theorem atomBlockTimed_length (coalitions : List (CoalitionCode Agt)) (q : ProgramState p) :
     (atomBlockTimed p coalitions q).1.length = 1 + 2 * coalitions.length := by
   simp [atomBlockTimed_value, List.length_flatMap, Nat.mul_comm, Nat.add_comm]
 
+omit [Fintype Agt] [DecidableEq Agt] in
 theorem atomBlockTimed_bound (coalitions : List (CoalitionCode Agt)) (q : ProgramState p) :
     (atomBlockTimed p coalitions q).2 ≤ 3 + 13 * coalitions.length := by
   have h := flatMapTimed_bound
@@ -63,6 +68,7 @@ def atomCodeTimed (E : Listing C) : List (ACGFiniteEnumeration.ExecAtom p) × Na
   let atoms := flatMapTimed (atomBlockTimed p E.coalitions) qs.1
   (atoms.1, qs.2 + atoms.2 + 1)
 
+omit [DecidableEq S] in
 @[simp] theorem atomCodeTimed_value (E : Listing C) :
     (atomCodeTimed C p E).1 = atomCodeList C p E := by
   simp [atomCodeTimed, atomCodeList]
@@ -70,6 +76,7 @@ def atomCodeTimed (E : Listing C) : List (ACGFiniteEnumeration.ExecAtom p) × Na
 /-- r is the number of stored polarity pairs; c is the supplied mask count. -/
 def atomBudget (r c : Nat) : Nat := 5 + 36 * r + 38 * r * c
 
+omit [DecidableEq S] in
 theorem atomCodeTimed_bound (E : Listing C) :
     (atomCodeTimed C p E).2 ≤ atomBudget p.store.next E.coalitions.length := by
   have hq := programStatesTimed_bound p

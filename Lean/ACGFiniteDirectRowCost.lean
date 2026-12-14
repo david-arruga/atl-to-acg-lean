@@ -127,6 +127,7 @@ def rawJobTimed (c : Prices) : RowJob C p → List (Vertex C p) × Nat
   | .top => ([.top], 2)
   | .bot => ([.bot], 2)
 
+omit [DecidableEq Agt] [Fintype S] in
 @[simp] theorem rawJobTimed_value (c : Prices) (j : RowJob C p) :
     (rawJobTimed C p c j).1 = rawJobValue C p j := by
   cases j <;> simp [rawJobTimed, rawJobValue]
@@ -143,6 +144,7 @@ def rawSize : RowJob C p → Nat
   | .diaResponse _ _ _ _ ms => ms.length + 1
   | .top | .bot => 1
 
+omit [DecidableEq Agt] [Fintype S] in
 theorem rawJobValue_length_le (j : RowJob C p) :
     (rawJobValue C p j).length ≤ rawSize C p j := by
   cases j with
@@ -169,6 +171,7 @@ def rawBudget (c : Prices) : RowJob C p → Nat
       mapDedupBudget c.stateEq c.outcome ms.length + 6 + 7 * ms.length
   | .top | .bot => 2
 
+omit [DecidableEq Agt] [Fintype S] in
 theorem rawJobTimed_bound (c : Prices) (j : RowJob C p) :
     (rawJobTimed C p c j).2 ≤ rawBudget C p c j := by
   cases j with
@@ -186,10 +189,12 @@ def runJobTimed (c : Prices) (j : RowJob C p) : List (Vertex C p) × Nat :=
 def jobBudget (c : Prices) (j : RowJob C p) : Nat :=
   rawBudget C p c j + dedupBudget c.vertexEq (rawSize C p j) + 1
 
+omit [Fintype S] in
 @[simp] theorem runJobTimed_value (c : Prices) (j : RowJob C p) :
     (runJobTimed C p c j).1 = (rawJobValue C p j).dedup := by
   simp [runJobTimed]
 
+omit [Fintype S] in
 theorem runJobTimed_bound (c : Prices) (j : RowJob C p) :
     (runJobTimed C p c j).2 ≤ jobBudget C p c j := by
   have hr := rawJobTimed_bound C p c j
@@ -212,6 +217,7 @@ def jobOf (E : Listing C) (letter : S → P → Bool) : Vertex C p → RowJob C 
   | .top => .top
   | .bot => .bot
 
+omit [Fintype S] in
 @[simp] theorem rawJobValue_jobOf (E : Listing C) (letter : S → P → Bool)
     (v : Vertex C p) :
     rawJobValue C p (jobOf C p E letter v) = rawSuccessorList C p E letter v := by
@@ -234,6 +240,7 @@ def jobOf (E : Listing C) (letter : S → P → Bool) : Vertex C p → RowJob C 
   | top => rfl
   | bot => rfl
 
+omit [Fintype S] in
 /-- Exact list equality, including order, with the direct enumerator. -/
 @[simp] theorem runJobTimed_jobOf (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (v : Vertex C p) :
@@ -246,6 +253,7 @@ theorem runJobTimed_mem_iff (c : Prices) (E : Listing C) (letter : S → P → B
     w ∈ (runJobTimed C p c (jobOf C p E letter v)).1 ↔ w ∈ successors C p letter v := by
   rw [runJobTimed_jobOf, mem_successorList_iff]
 
+omit [Fintype S] in
 theorem runJobTimed_nodup (c : Prices) (j : RowJob C p) :
     (runJobTimed C p c j).1.Nodup := by
   rw [runJobTimed_value]

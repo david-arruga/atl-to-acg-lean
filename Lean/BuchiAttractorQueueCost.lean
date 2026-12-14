@@ -67,7 +67,8 @@ theorem popTimed_potential {α : Type} (q tail : Queue α) (v : α)
     | cons w ws =>
       simp only [he] at h
       cases h
-      simp [popTimed, reverseTimed_cost] <;> omega
+      simp [popTimed, reverseTimed_cost]
+      omega
   | cons w ws =>
     simp only [Queue.pop] at h
     cases h
