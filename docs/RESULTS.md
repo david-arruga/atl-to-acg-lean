@@ -62,7 +62,7 @@ The finite decision function uses `compileInputProgramTimed`, which keeps the `P
 
 Here T is the sum of all complete joint-move profiles over model states, a the agent count, s the state count, and π the explicit operation prices. Several profiles leading to one successor still count separately in T. The full formula for F and its evidence are in [the definition](../Lean/ACGFiniteExplicitDecisionBound.lean).
 
-**The cubic corollary is an upper bound, not a lower bound or optimality result.** It fixes the whole CGS and prices, not just a. It does not replace the linear symbolic-compilation theorem. If a varies, 2^a is retained. The written reduced/indexed arena has a different O(N²T²) composition argument under its own access assumptions; that is not the complexity theorem of this expanded Lean implementation.
+**The cubic corollary is an upper bound, not a lower bound or optimality result.** It fixes the whole CGS and prices, not just a. It does not replace the linear symbolic-compilation theorem. If a varies, 2^a is retained. The bound covers the expanded arena used here. A cost analysis for a reduced arena with different indexing assumptions would require a separate argument.
 
 ### Size and cost evidence
 

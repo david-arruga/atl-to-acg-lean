@@ -2,7 +2,16 @@
 
 Author: David Arruga.
 
-The original distribution (v1.0.0) used the Lean sources from revision
+## Reproducing a revision
+
+The tag `v1.0.0` identifies the first distribution. Its module documentation
+and verification files predate this edition. Use the instructions
+shipped with the revision you check. For a Git checkout, record the output
+of `git rev-parse HEAD` when citing or reporting a result.
+
+## Source history
+
+The initial import used Lean sources from development revision
 `45482bc7fa381fa1ef2ad2ae1986d911c66dbe14`. The current edition groups inspection commands in
 `Lean/Verification/` and revises the English documentation. The plant example
 uses `simulatePlantStep`; the two-loop counterexample is named
