@@ -182,7 +182,7 @@ The two alternatives are “justify done now” and “justify safe now, then co
 
 Consider an illustrative one-agent model. At a state `waiting`, `safe` is true and `done` is false. `wait` loops at `waiting`; `finish` reaches an absorbing `finished` state where `done` is true. The coalition controls that agent. Choosing `finish` gives a satisfying strategy. At the root of a corresponding run, the automaton checks `safe` silently and continues h to `finished`; there it opens the `done` check.
 
-This illustration is derived from the definitions. It is **not an additional Lean regression or benchmark executed for this guide**. It also sets up the crucial question: why is the run that keeps choosing `wait` not a valid witness of h?
+The example illustrates the local transition rule. What prevents a run from postponing the right operand of until forever?
 
 **Formal rules:** `deltaSpec` in [ATLCompilation.lean](../Lean/ATLCompilation.lean); executable local schemas in [ATLExecutable.lean](../Lean/ATLExecutable.lean). For the negated strategic cases, retain the order of choices explained in [section 2](#2-the-model-strategies-and-the-order-of-choices).
 
@@ -268,12 +268,12 @@ The case proofs and assembly are in [ATLCompilation.lean](../Lean/ATLCompilation
 |---|---|
 | Meaning of normalization and normalized negation | `normalize_correct`, `negate_correct` |
 | Boolean and next cases | `finite_truth_acceptance`, `finite_lit_acceptance`, `finite_conj_acceptance`, `finite_disj_acceptance`, `finite_next_correct_step` |
-| Positive globally | [`finite_globally_sound`](../Lean/ATLCompilation.lean#L1949), [`finite_globally_complete`](../Lean/ATLCompilation.lean#L2200) |
-| Positive until | [`finite_until_sound`](../Lean/ATLCompilation.lean#L1466), [`finite_until_complete`](../Lean/ATLCompilation.lean#L1821) |
-| Negative globally | [`finite_neg_globally_sound`](../Lean/ATLCompilation.lean#L2319), [`finite_neg_globally_complete`](../Lean/ATLCompilation.lean#L2465) |
-| Negative until | [`finite_neg_until_sound`](../Lean/ATLCompilation.lean#L2577), [`finite_neg_until_complete`](../Lean/ATLCompilation.lean#L2988) |
-| Assemble the normalized-form cases | [`finite_correct`](../Lean/ATLCompilation.lean#L3230) |
-| Return to arbitrary ATL input | [`compile_correct`](../Lean/ATLCompilation.lean#L3294), using normalization correctness |
+| Positive globally | [`finite_globally_sound`](../Lean/ATLCompilation.lean#L1856), [`finite_globally_complete`](../Lean/ATLCompilation.lean#L2092) |
+| Positive until | [`finite_until_sound`](../Lean/ATLCompilation.lean#L1394), [`finite_until_complete`](../Lean/ATLCompilation.lean#L1736) |
+| Negative globally | [`finite_neg_globally_sound`](../Lean/ATLCompilation.lean#L2206), [`finite_neg_globally_complete`](../Lean/ATLCompilation.lean#L2346) |
+| Negative until | [`finite_neg_until_sound`](../Lean/ATLCompilation.lean#L2451), [`finite_neg_until_complete`](../Lean/ATLCompilation.lean#L2848) |
+| Assemble the normalized-form cases | [`finite_correct`](../Lean/ATLCompilation.lean#L3083) |
+| Return to arbitrary ATL input | [`compile_correct`](../Lean/ATLCompilation.lean#L3147), using normalization correctness |
 | Relate runs to the acceptance-game formulation | `compile_history_correct`, `compile_positional_correct`, `compile_accepts_iff` |
 
 Follow a selected case rather than reading thousands of lines in file order. An exact [results inventory](RESULTS.md) and [module map](PROJECT_MAP.md) provide the technical continuation of this conceptual route.
@@ -289,11 +289,11 @@ theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     AcceptsCGS C (compile f).automaton ↔ models C C.s0 f
 ```
 
-`P`, `Agt` and `S` are the types of proposition names, agents and system states. The quantifiers range over formulas and compatible CGSs, not over an example chosen in advance. `(compile f).automaton` is the constructed automaton; `↔` states both implications. See [the declaration](../Lean/ATLCompilation.lean#L3368).
+`P`, `Agt` and `S` are the types of proposition names, agents and system states. The quantifiers range over formulas and compatible CGSs, not over an example chosen in advance. `(compile f).automaton` is the constructed automaton; `↔` states both implications. See [the declaration](../Lean/ATLCompilation.lean#L3202).
 
-`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract `Correct`, proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3294), additionally makes the quantification over arbitrary starting states explicit.
+`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract `Correct`, proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3147), additionally makes the quantification over arbitrary starting states explicit.
 
-The finite automaton does not make the input CGS finite. Local move sizes may vary across system states; do not silently impose one global action bound merely because each local set is finite. State-history strategies are not replaced by observation-history strategies.
+The automaton is finite, but its input CGS may be infinite. Each local move set is finite; its size can vary from state to state. Strategies observe the full history of states.
 
 ## 10. From formula labels to executable indices
 
@@ -345,12 +345,12 @@ those claims and identifies the bound for the complete execution.
 
 **Formal entry:** [ACGFiniteInputDecision.lean](../Lean/ACGFiniteInputDecision.lean); [results and cost limits](RESULTS.md).
 
-## 12. How to know what has actually been checked
+## 12. Inspecting the formal statements
 
-There are two different uses of “compilation.” **ATL-to-ACG compilation constructs the automaton. A Lean build checks source definitions and proof terms.** Neither should be mistaken for sampling some models and finding matching answers.
+Start with [the compiler declarations](../Lean/Verification/Compilation.lean).
+Compare the definitions of `models` and run acceptance with the two directions
+of the equivalence. The [finite decision declarations](../Lean/Verification/FiniteDecision.lean)
+then identify the representation and cost assumptions for the executable procedure.
 
-The [reproduction guide](VERIFY.md) gives commands for building the central compiler route and inspecting the actual theorem signatures and transitive axiom dependencies. The checking helper requires the selected reports and rejects `sorryAx`, project-specific axioms and native-evaluation axioms. Allowed logical foundations remain explicit. It does not replace Lean's kernel.
-
-The reader must still examine whether `models`, the run semantics, the construction and the hypotheses express the intended mathematics. A theorem name, a diagram or a green badge is not enough by itself. The source definitions, proof terms, representation correspondences and reproducible dependency reports are the evidence.
-
-A useful reading order is **this tour → the exact formal statement → the relevant proof family**. Use [Lean/Verification/Compilation.lean](../Lean/Verification/Compilation.lean) to start checking the primary contribution; the solver and cost extension can follow later.
+[The verification guide](VERIFY.md) explains how to build the modules and inspect
+the transitive axiom dependencies of the selected results.

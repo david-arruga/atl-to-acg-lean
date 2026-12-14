@@ -15,9 +15,8 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- The executable arena vertex corresponding to the program/CGS initial state.
-`programACG` has this same state as its semantic `q0`, but we deliberately use
-the executable `initialState p` here. -/
+/-- The initial vertex pairs `initialState p` with the initial CGS state. Its program component
+is the initial state of `programACG`. -/
 abbrev initialVertex (p : Program P (CoalitionCode Agt)) : Vertex C p :=
   Vertex.state (initialState p, C.s0)
 
@@ -75,10 +74,5 @@ theorem atl_solveMask_iff_models
     (initialIndex C (encodedProgram f) E letter)
   simpa [initialVertex, programACG] using
     (vertexAt_initialIndex C (encodedProgram f) E letter)
-
-#print axioms initialVertex_mem
-#print axioms vertexAt_initialIndex
-#print axioms solveMask_initialIndex_iff_accepts
-#print axioms atl_solveMask_iff_models
 
 end ACGFiniteInitialIndex

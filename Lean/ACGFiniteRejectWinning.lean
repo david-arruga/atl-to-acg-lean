@@ -148,8 +148,8 @@ theorem rejChoose_legal
   · rw [rejChoose, dif_neg (fun h => hr h.1)]
     exact defaultGameMove_valid (SemArena C p) (SemArena C p).V_rej v hv
 
-/-- A finite positional Reject winning strategy induces a semantic historical
-Reject winning strategy from the decoded initial index. -/
+/-- A positional winning strategy for Reject in the finite game induces a history-dependent
+winning strategy from the decoded initial position. -/
 theorem finite_reject_implies_semantic_history
     (E : Listing C) (letter : S → P → Bool)
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a)
@@ -267,12 +267,5 @@ theorem finite_reject_implies_not_semantic_accept
   exact HistoricalGameDisjoint.positionalAcc_historyRej_disjoint
     (acgAcceptanceGame C (programACG decodeCoal flipCoal p))
     (decodeIndex C p E letter i0) ⟨hacc, ⟨_, hh⟩⟩
-
-#print axioms related_finite_accept_implies_semantic_accept
-#print axioms acceptFollow_spec
-#print axioms related_reject_move_sound
-#print axioms rejChoose_legal
-#print axioms finite_reject_implies_semantic_history
-#print axioms finite_reject_implies_not_semantic_accept
 
 end ACGFiniteRejectWinning

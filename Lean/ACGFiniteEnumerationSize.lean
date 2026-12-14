@@ -82,11 +82,4 @@ theorem atomCodeList_length_agents (E : Listing C) :
       (programStateList p).length * (1 + 2 * (2 ^ Fintype.card Agt)) := by
   rw [atomCodeList_length C p E, listing_coalitions_length C E]
 
-#print axioms programStateList_length
-#print axioms programSupportList_length_le_two
-#print axioms coalitionCode_card
-#print axioms listing_coalitions_length
-#print axioms atomCodeList_length
-#print axioms atomCodeList_length_agents
-
 end ACGFiniteEnumerationSize

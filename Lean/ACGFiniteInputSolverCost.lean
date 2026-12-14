@@ -61,8 +61,4 @@ theorem solveMaskTimed_input_bound
   have hp := Nat.mul_le_mul h8 h19
   exact hbase.trans (Nat.mul_le_mul_left 600 hp)
 
-#print axioms compiled_programStateCount_le_four
-#print axioms arenaVolume_compileInput_le
-#print axioms solveMaskTimed_input_bound
-
 end ACGFiniteInputSolverCost

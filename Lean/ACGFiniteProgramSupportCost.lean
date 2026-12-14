@@ -20,8 +20,8 @@ structure Prices where
   resolve : Nat
   flip : Nat
 
-/-- Countdown lookup: remaining = length rows is the proved entry invariant.
-The executable body does not call List.length. -/
+/-- The invariant `remaining = rows.length` allows lookup to count down without traversing the
+list to compute its length. -/
 def lookupTimed (i : Nat) : Nat → List (Node P CC Ref) → Option (Node P CC Ref) × Nat
   | _, [] => (none, 1)
   | 0, _ :: _ => (none, 1)
@@ -65,8 +65,8 @@ theorem programNodeTimed_bound (p : Program P CC) (q : ProgramState p) :
   simp only [programNodeTimed]
   omega
 
-/-- emit makes at most five schema nodes and at most one complement query.
-The budget 12 includes reference negations and bounded constructor work. -/
+/-- `emit` builds at most five schema nodes and requests at most one complement. The twelve
+units of fixed work include negations of references and constructor operations. -/
 def programSchemaTimed (kFlip : Nat) (flip : CC → CC)
     (p : Program P CC) (q : ProgramState p) : Schema P CC Ref × Nat :=
   let n := programNodeTimed p q
@@ -150,8 +150,8 @@ theorem supportBudget_emit_le [DecidableEq CC] [DecidableEq Q]
 section ProgramSupports
 variable {Agt : Type} [Fintype Agt]
 
-/-- All three results are shared: emitted schema, evaluated transition and
-candidate/pruning output. No call to programSupportList in the algorithm. -/
+/-- The computation shares the emitted schema, the evaluated transition and the result of
+candidate generation and pruning. -/
 def programSupportTimed (c : Prices) (p : Program P (CoalitionCode Agt))
     (q : ProgramState p) (letter : P → Bool) :
     List (Finset (ACGFiniteEnumeration.ExecAtom p)) × Nat :=
@@ -193,19 +193,5 @@ theorem programSupportTimed_bound (c : Prices) (p : Program P (CoalitionCode Agt
   omega
 
 end ProgramSupports
-
-#print axioms lookupTimed_value
-#print axioms lookupTimed_bound
-#print axioms programNodeTimed_value
-#print axioms programNodeTimed_bound
-#print axioms programSchemaTimed_value
-#print axioms programSchemaTimed_bound
-#print axioms evaluateTimed_value
-#print axioms evaluateTimed_bound
-#print axioms candidateBudget_emit_le
-#print axioms pruneBudget_mono
-#print axioms supportBudget_emit_le
-#print axioms programSupportTimed_value
-#print axioms programSupportTimed_bound
 
 end ACGFiniteProgramSupportCost

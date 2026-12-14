@@ -342,15 +342,6 @@ theorem acgE_bot_iff {P Agt S Q : Type} (C : CGS P Agt S)
     acgE C M .botPos pos ↔ pos = .botPos := by
   cases pos <;> simp [acgE]
 
-#print axioms acg_box_coverage_iff
-#print axioms acg_diamond_coverage_iff_counterMove
-#print axioms acg_diamond_quantifier_duality
-#print axioms acg_accepts_top_by_run
-#print axioms acg_rejects_bot_by_run
-#print axioms acg_positional_implies_history
-#print axioms acg_box_response_iff
-#print axioms acg_diamond_response_iff
-
 /-! ### Extracting and grafting finite families of runs -/
 
 namespace ACGRunOps
@@ -523,7 +514,7 @@ theorem accepting_child {P Agt S Q : Type}
     acceptingACGRun A (child r i hi) :=
   buchi_child (fun x : Q × S => A.B x.1) r i hi ha
 
-/-- Each actual child of an accepting run starts an accepting sub-run. -/
+/-- Every child of an accepting run roots an accepting subtree. -/
 theorem child_accepts {P Agt S Q : Type} (C : CGS P Agt S)
     (A : ACG (P → Prop) Agt Q) (q : Q) (s : S) (r : ACGRun Q S)
     (hv : validACGRunFrom C A q s r) (ha : acceptingACGRun A r)
@@ -612,12 +603,6 @@ theorem accepts_graft {P Agt S Q : Type} (C : CGS P Agt S)
   ⟨graft (q, s) n rs, valid_graft C A q s n rs hv hroot,
     buchi_graft (fun x : Q × S => A.B x.1) (q, s) n rs ha⟩
 
-#print axioms buchi_child
-#print axioms buchi_graft
-#print axioms child_accepts
-#print axioms acceptance_root_condition
-#print axioms accepts_graft
-
 /-- Assemble finitely many accepted configurations without exposing their witness trees. -/
 theorem accepts_finite_family {P Agt S Q : Type} (C : CGS P Agt S)
     (A : ACG (P → Prop) Agt Q) (q : Q) (s : S)
@@ -688,10 +673,6 @@ theorem accepts_or_iff {P Agt S Q : Type} (C : CGS P Agt S)
       rw [hd]
       exact Or.inr ⟨0, rfl⟩
 
-#print axioms accepts_silent_iff
-#print axioms accepts_and_iff
-#print axioms accepts_or_iff
-
 /-- Full acceptance for a box transition, using finite local response enumeration. -/
 theorem accepts_box_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     (A : ACG (P → Prop) Agt Q) (q p : Q) (s : S) (coal : Agt → Prop)
@@ -738,9 +719,6 @@ theorem accepts_diamond_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     rw [hd]
     intro nu
     exact ⟨mu nu, e nu, by simp only [Equiv.symm_apply_apply]⟩
-
-#print axioms accepts_box_iff
-#print axioms accepts_diamond_iff
 
 end ACGRunOps
 
@@ -876,7 +854,7 @@ theorem state_round_iff_coverage {P Agt S Q : Type}
     | diaChoice _ _ _ _ => exact False.elim hv
     | botPos => exact False.elim hv
 
-/-- Every real run node supplies a legal local game plan returning only to its children or top. -/
+/-- At each run node, a legal round leads to a child of that node or to the accepting sink. -/
 theorem valid_run_node_round {P Agt S Q : Type}
     (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q) (q : Q) (s : S)
     (r : ACGRun Q S) (hv : validACGRunFrom C M q s r)
@@ -982,14 +960,6 @@ theorem state_sampling_buchi_iff {P Agt S Q : Type}
   have h := buchi_sampling_iff (acgBuchiSet M) rho times ht hvisits
   change buchiCondition (acgBuchiSet M) rho ↔ _
   simpa only [buchiCondition, hsample, acgBuchiSet] using h
-
-#print axioms atom_round_iff_coverage
-#print axioms state_round_iff_coverage
-#print axioms valid_run_node_round
-#print axioms top_play_wins
-#print axioms bot_play_loses
-#print axioms buchi_sampling_iff
-#print axioms state_sampling_buchi_iff
 
 end ACGRunGame
 
@@ -1231,15 +1201,6 @@ theorem runStrategy_avoids_bot {P Agt S Q : Type} (C : CGS P Agt S)
   rw [he] at hs
   exact hs
 
-#print axioms advance_child
-#print axioms safe_acc_move
-#print axioms safe_rej_move
-#print axioms runStrategy_valid
-#print axioms runStrategy_invariant
-#print axioms runStrategy_nextSafe
-#print axioms runStrategy_state_arrival
-#print axioms runStrategy_avoids_bot
-
 end ACGRunGame
 
 namespace ACGRunGame
@@ -1400,12 +1361,6 @@ theorem run_implies_history {P Agt S Q : Type} (C : CGS P Agt S)
   obtain ⟨r, hv, ha⟩ := h
   exact ⟨runStrategy C M q s r hv, runStrategy_wins C M q s r hv ha⟩
 
-#print axioms phase_drop
-#print axioms nonsink_future_state
-#print axioms trace_stays_between_states
-#print axioms runStrategy_wins
-#print axioms run_implies_history
-
 end ACGRunGame
 
 namespace ACGHistoryRun
@@ -1417,7 +1372,7 @@ theorem bot_not_winning {P Agt S Q : Type} (C : CGS P Agt S)
   obtain ⟨rho, hz, hc⟩ := GameHistory.consistent_play_exists (acgArena C M) sigma .botPos hw.1
   exact ACGRunGame.bot_play_loses C M rho hc.1 0 hz (hw.2 rho ⟨hz, hc⟩)
 
-/-- The actual model chosen by the strategy, with its actual residual strategy. -/
+/-- The model selected by the strategy and the continuation after that choice. -/
 theorem winning_state_model {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (q : Q) (s : S)
     (sigma : HistoryStrategy (ACGGamePos C Q))
@@ -1525,12 +1480,6 @@ theorem history_acceptance_root_condition {P Agt S Q : Type} (C : CGS P Agt S)
   obtain ⟨H, xs, _, hd, hc⟩ := winning_state_finite_model C M q s sigma hw
   exact evalPosBool_mono (fun a ha =>
     winning_atom_coverage C M s a _ (hc a ha).2) _ hd
-
-#print axioms bot_not_winning
-#print axioms winning_state_model
-#print axioms winning_state_finite_model
-#print axioms winning_atom_coverage
-#print axioms history_acceptance_root_condition
 
 end ACGHistoryRun
 
@@ -1708,11 +1657,6 @@ theorem state_round_support {P Agt S Q : Type} (C : CGS P Agt S)
     obtain ⟨mu, hmu⟩ := hc nu
     exact ⟨mu, lift _ hmu⟩
 
-#print axioms reachable_not_bot
-#print axioms winning_atom_segments
-#print axioms round_progress
-#print axioms state_round_support
-
 end ACGHistoryRun
 
 namespace ACGHistoryRun
@@ -1827,17 +1771,13 @@ theorem child_family_exists {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp hz
   exact ⟨i, hi⟩
 
-/-- A fixed choice at every reachable node; all choices concern one sigma. -/
+/-- Choose a family of children at each reachable node under the fixed strategy `sigma`. -/
 noncomputable def chosenChildFamily {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (sigma : HistoryStrategy (ACGGamePos C Q))
     (start : ACGGamePos C Q)
     (hw : HistoryWinningStrategyAcc (acgAcceptanceGame C M) sigma start)
     (x : StateHistory C M sigma start) : ChildFamily C M sigma x :=
   Classical.choice (child_family_exists C M sigma start hw x)
-
-#print axioms atom_finite_labels
-#print axioms transition_finite_labels
-#print axioms child_family_exists
 
 end ACGHistoryRun
 
@@ -1878,8 +1818,6 @@ theorem unfoldedRun_valid {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     _ (family x).coverage
   intro z hz
   exact (FiniteUnfold.child_labels arity next label initial node x hx z).mpr hz
-
-#print axioms unfoldedRun_valid
 
 end ACGHistoryRun
 
@@ -1975,11 +1913,6 @@ theorem BranchHistory.prefix_extension {P Agt S Q : Type} [Finite Agt] {C : CGS 
       historyPlayConsistent (acgArena C M) (acgArena C M).V_acc sigma rho ∧
       (List.range (R.node n).history.length).map rho = (R.node n).history :=
   (R.node n).reachable.infinite_extension hw.1
-
-#print axioms branch_history_exists
-#print axioms BranchHistory.length_bounds
-#print axioms BranchHistory.histories_nested
-#print axioms BranchHistory.prefix_extension
 
 end ACGHistoryRun
 
@@ -2126,12 +2059,6 @@ theorem history_iff_run {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     AcceptsCGSByHistoryFrom C M q s ↔ AcceptsCGSByRunFrom C M q s :=
   ⟨history_implies_run C M q s, ACGRunGame.run_implies_history C M q s⟩
 
-#print axioms BranchHistory.common_play
-#print axioms BranchHistory.buchi
-#print axioms unfoldedRun_accepting
-#print axioms history_implies_run
-#print axioms history_iff_run
-
 end ACGHistoryRun
 
 /-- A positional winning strategy induces an accepting run. -/
@@ -2151,9 +2078,6 @@ theorem acg_accepts_of_progress_certificate {P Agt S Q : Type}
     (h : c.region (.statePos M.q0 C.s0)) : AcceptsCGS C M :=
   c.winning_region (.statePos M.q0 C.s0) h
 
-#print axioms acg_positional_implies_run_from
-#print axioms acg_accepts_of_progress_certificate
-
 /-- Finite automaton states and agents give finitely many strategic atoms. -/
 theorem finite_strategic_atoms {Q Agt : Type} [Finite Q] [Finite Agt] :
     Finite (StrategicAtom Q Agt) := by
@@ -2166,9 +2090,8 @@ theorem finite_strategic_atoms {Q Agt : Type} [Finite Q] [Finite Agt] :
   intro a b h
   cases a <;> cases b <;> simp_all [code]
 
-/-- The acceptance arena is finitely branching even when the CGS has
-infinitely many states. Full model predicates are finite in number because
-the strategic-atom type is finite; the predicates are not replaced. -/
+/-- For finitely many agents and automaton states, the strategic atoms form a finite type. There
+are therefore only finitely many model predicates, even if the CGS state space is infinite. -/
 theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
     (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q) :
     (acgArena C M).FinitelyBranching := by
@@ -2280,11 +2203,8 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
     intro w hw
     exact ⟨(), ((acgE_bot_iff C M w).mp hw).symm⟩
 
-#print axioms finite_strategic_atoms
-#print axioms acg_arena_finitely_branching
-
-/-- Historical and positional acceptance coincide for finite-state ACGs
-with finite agents, without requiring a finite CGS state space. -/
+/-- History-dependent and positional acceptance coincide for finite-state ACGs with finitely
+many agents, even on infinite CGSs. -/
 theorem acg_history_iff_positional_from {P Agt S Q : Type}
     [Finite Agt] [Finite Q] (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q)
     (q : Q) (s : S) :
@@ -2302,6 +2222,3 @@ theorem acg_positional_iff_run_from {P Agt S Q : Type}
       AcceptsCGSByRunFrom C M q s :=
   (acg_history_iff_positional_from C M q s).symm.trans
     (ACGHistoryRun.history_iff_run C M q s)
-
-#print axioms acg_history_iff_positional_from
-#print axioms acg_positional_iff_run_from

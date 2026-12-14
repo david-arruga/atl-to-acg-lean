@@ -13,7 +13,7 @@ open ACGFinitePreparationPrimitives
 
 variable {X : Type} [DecidableEq X]
 
-/-- kUnion prices one actual Finset union. All list construction is charged. -/
+/-- `kUnion` prices one `Finset` union. The counter also includes list construction. -/
 def candidateTimed (kUnion : Nat) : PosBool X → List (Finset X) × Nat
   | .top => ([∅], 3)
   | .bot => ([], 1)
@@ -62,8 +62,8 @@ theorem candidateTimed_bound (kUnion : Nat) (f : PosBool X) :
         candidateTimed_value, candidateList_length]
       omega
 
-/-- Each query performs at most two subset checks and one implication test.
-Charging both subset checks is a safe overcharge on a false antecedent. -/
+/-- The upper bound charges two subset tests and one implication test per query, even when a
+false antecedent makes the second subset test unnecessary. -/
 def minimalTestTimed (kSubset : Nat) (xs : List (Finset X)) (H : Finset X) : Bool × Nat :=
   allTimed (2 * kSubset + 2) (fun K => decide (K ⊆ H → H ⊆ K)) xs
 
@@ -124,13 +124,5 @@ example : (minimalSupportTimed 1 1 (.or (.var 0) (.var 0) : PosBool Nat)).1 =
 example : (minimalSupportTimed 1 1 (.or .top (.var 0) : PosBool Nat)).1 = [∅] := by decide
 example : (minimalSupportTimed 1 1 (.and (.var 0) (.var 0) : PosBool Nat)).1 = [{0}] := by decide
 example : minimalSupportTimed 1 1 (.bot : PosBool Nat) = ([], 3) := by decide
-
-#print axioms candidateTimed_value
-#print axioms candidateTimed_bound
-#print axioms pruneOrderedTimed_value
-#print axioms pruneOrderedTimed_bound
-#print axioms minimalSupportTimed_value
-#print axioms minimalSupportTimed_bound
-#print axioms minimalSupportTimed_mem_iff
 
 end ACGFiniteSupportPreparationCost

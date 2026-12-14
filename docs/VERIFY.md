@@ -9,9 +9,7 @@ Run all commands from the extracted package root, beside `lakefile.toml`.
 `lean-toolchain` selects Lean 4.33.1. `lake-manifest.json` fixes the public
 dependencies. Preserve these files when reproducing this version.
 
-The package does not require its original Git history, remote branches, an old
-release or any private access token. Internet access is needed to obtain the
-public Lean toolchain, dependencies and optional mathlib cache.
+Lake downloads the public dependencies. No separate project checkout is required.
 
 ## Inspect the package
 
@@ -31,18 +29,24 @@ lake exe cache get
 python3 -B scripts/verify_claims.py --scope all
 ```
 
-The build checks the mathematical sources and their imports. The inspection
-checks 17 selected declarations (12 for compilation and five finite-decision/cost declarations); every required report must occur
-exactly once and use only `propext`, `Classical.choice` and `Quot.sound`.
-Missing reports, `sorryAx`, project-specific axioms and native-evaluation axioms
-are rejected. Source hashes and actual public dependency revisions are checked.
-The script writes logs and a structured report and returns a nonzero exit code
-on failure. Existing non-fatal linter warnings do not indicate missing proofs.
+The full build checks all 72 library modules. Inspection runs separately:
 
-The CI workflow extracts a source archive into a fresh directory without `.git`,
-checks that package and runs these proof commands there. It uses no private
-dependency credential or project build cache. Public dependency caches may be
-used; downloading a cache is not itself proof verification.
+| Entry point | Axiom reports |
+|---|---:|
+| [Compilation](../Lean/Verification/Compilation.lean) | 12 |
+| [Finite decision and cost](../Lean/Verification/FiniteDecision.lean) | 5 |
+| [Supporting declarations](../Lean/Verification/Library.lean) | 854 |
+
+For the first entry alone, use `--scope compiler`. The full inventory has 871
+distinct names. The [supporting list](LIBRARY_AXIOMS.json) is disjoint from
+the two main lists. Each name must produce exactly one report, with dependencies
+drawn from `propext`, `Classical.choice` and `Quot.sound`. Unexpected axioms,
+including `sorryAx`, cause failure. The checker records source hashes, dependency
+revisions, logs and a structured report. The power plant reductions illustrate
+four transitions; they are separate from the axiom checks.
+
+CI runs these commands on a source archive without the Git history or local
+build products. It may reuse cached public dependencies.
 
 ## Interpretation
 
@@ -51,7 +55,3 @@ definitions and hypotheses. The inspected dependencies are transitive, but this
 is not an individual report for every declaration in the entire dependency tree.
 The [result contract](RESULTS.md) distinguishes semantic correctness, representation
 assumptions and source-operation counts from physical runtime and other claims.
-
-If the package check fails, inspect the reported file or dependency difference.
-Do not weaken the allowlist or regenerate hashes merely to conceal a failure.
-Intentional mathematical changes require their own review and verification.

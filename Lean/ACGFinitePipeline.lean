@@ -75,8 +75,4 @@ theorem atl_initial_index_exists
   exact ⟨i0, hi0,
     atl_solveMask_initial_iff_models C f E letter hletter i0 hi0⟩
 
-#print axioms solveMask_initial_state_iff_accepts
-#print axioms atl_solveMask_initial_iff_models
-#print axioms atl_initial_index_exists
-
 end ACGFinitePipeline

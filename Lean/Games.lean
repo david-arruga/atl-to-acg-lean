@@ -252,8 +252,9 @@ def illegalJump : GamePlay Bool
 theorem illegalJump_buchi : buchiCondition target illegalJump :=
   fun n => ⟨n + 1, Nat.le_succ n, rfl⟩
 
-/-- A two-vertex arena refutes the stronger determinacy statement. -/
-theorem old_determinacy_statement_false :
+/-- Without the legality and consistency conditions on plays, even two isolated self-loops
+refute the proposed determinacy property. -/
+theorem determinacy_without_play_consistency_false :
     ¬ (WinningRegionAcc (buchiGame loopArena target) false ∨
       ∃ tau : MemorylessStrategy Bool,
         validMemorylessStrategy loopArena loopArena.V_rej tau ∧
@@ -265,15 +266,6 @@ theorem old_determinacy_statement_false :
   · exact hall illegalJump rfl illegalJump_buchi
 
 end GamesRegression
-
-#print axioms pairedPlay_consistent
-#print axioms consistent_play_exists_acc
-#print axioms consistent_play_exists_rej
-#print axioms winningRegions_disjoint
-#print axioms positional_win_is_history_win_acc
-#print axioms positional_win_is_history_win_rej
-#print axioms GamesRegression.old_determinacy_statement_false
-
 
 /- A strategy with explicit memory, reconstructed from the observed game history. -/
 namespace GameMemory
@@ -344,13 +336,7 @@ theorem invariant {V X : Type} (A : Arena V)
       exact hacc _ _ ih ha
     · exact hrej _ _ _ ih hr (hcons.1 n)
 
-#print axioms scan_play_prefix
-#print axioms strategy_on_play
-#print axioms strategy_valid
-#print axioms invariant
-
 end GameMemory
-
 
 namespace GameHistory
 
@@ -482,7 +468,8 @@ theorem buildPrefix_history {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
     rw [List.range_succ, List.map_append, ih]
     rfl
 
-/-- Legal historical strategies always have a compatible infinite play, even on infinite arenas. -/
+/-- Legal history-dependent strategies admit a compatible infinite play, even on infinite
+arenas. -/
 theorem consistent_play_exists {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
     (start : V) (hl : validHistoryStrategy A A.V_acc sigma) :
     ∃ rho, rho 0 = start ∧ historyPlayConsistent A A.V_acc sigma rho := by
@@ -498,14 +485,7 @@ theorem consistent_play_exists {V : Type} (A : Arena V) (sigma : HistoryStrategy
     change next A sigma (buildPrefix A sigma start n).1 (builtPlay A sigma start n) = _
     rw [next, if_pos ho, buildPrefix_history]
 
-#print axioms prepend_buchi_iff
-#print axioms prepend_consistent
-#print axioms winning_after_edge
-#print axioms winning_after_history
-#print axioms consistent_play_exists
-
 end GameHistory
-
 
 namespace GameHistory
 
@@ -541,11 +521,7 @@ theorem Segment.append {V : Type} {A : Arena V} {sigma : HistoryStrategy V}
     apply ih
     simpa only [List.append_assoc, List.singleton_append] using ht
 
-#print axioms Segment.reach
-#print axioms Segment.append
-
 end GameHistory
-
 
 namespace GameHistory
 
@@ -618,14 +594,7 @@ theorem Reach.infinite_extension {V : Type} {A : Arena V} {sigma : HistoryStrate
   rw [heq] at hfull
   exact ⟨prependList h rho, hfull.1, hfull.2, prependList_prefix h rho⟩
 
-#print axioms prependList_prefix
-#print axioms prependList_buchi_iff
-#print axioms Reach.to_segment
-#print axioms Segment.prepend_consistent
-#print axioms Reach.infinite_extension
-
 end GameHistory
-
 
 namespace GameHistory
 
@@ -695,12 +664,7 @@ theorem coherent_limit {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
       hmatch (k + 1) k hk, hpref (k + 1) k (Nat.le_of_lt hk)]
     exact (hcons (k + 1)).2 k ho
 
-#print axioms map_prefix_agree
-#print axioms range_tail
-#print axioms coherent_limit
-
 end GameHistory
-
 
 /- Natural-valued progress certificates for positional Büchi strategies.
 Existence of a certificate is a separate mathematical obligation. -/
@@ -792,15 +756,7 @@ theorem Certificate.winning_region {V : Type} {A : Arena V} {F : V → Prop}
     WinningRegionAcc (buchiGame A F) start :=
   ⟨c.strategy, c.wins start hs⟩
 
-#print axioms buchi_of_descent
-#print axioms Certificate.strategy_spec
-#print axioms Certificate.strategy_valid
-#print axioms Certificate.invariant
-#print axioms Certificate.wins
-#print axioms Certificate.winning_region
-
 end BuchiProgress
-
 
 /-- Local finiteness of successors; this does not assert a finite vertex set. -/
 def Arena.FinitelyBranching {V : Type} (A : Arena V) : Prop :=
@@ -818,12 +774,9 @@ theorem finite_subtype_of_cover {I V : Type} [Finite I] (P : V → Prop)
   apply Subtype.ext
   exact (hs v).symm.trans ((congrArg f h).trans (hs w))
 
-#print axioms finite_subtype_of_cover
-
-
 namespace BuchiProgress
 
-/-- Positions with some historical Büchi winning strategy. -/
+/-- Positions from which a history-dependent strategy wins the Büchi game. -/
 def HistoricalRegion {V : Type} (A : Arena V) (F : V → Prop) (v : V) : Prop :=
   ∃ sigma, HistoryWinningStrategyAcc (buchiGame A F) sigma v
 
@@ -920,13 +873,7 @@ noncomputable def certificateOfStages {V : Type} (A : Arena V) (W F : V → Prop
       · have hle := minimal w (stage_region (hall w he)) n (hall w he)
         omega
 
-#print axioms stage_mono
-#print axioms historical_acc_closed
-#print axioms historical_rej_closed
-#print axioms certificateOfStages
-
 end BuchiProgress
-
 
 namespace BuchiProgress
 
@@ -1050,8 +997,8 @@ theorem outside_play {V : Type} {A : Arena V} {F : V → Prop}
     exact (node n).outside ⟨0, ⟨
       ⟨GameHistory.afterHistory sigma (node n).history, (node n).winning⟩, hF⟩⟩
 
-/-- Historical Büchi victory enters a finite reachability stage on a
-finitely branching arena, even if the vertex type is infinite. -/
+/-- In a finitely branching arena, a history-dependent Büchi win implies membership in a finite
+reachability stage, even for an infinite vertex type. -/
 theorem historical_has_stage {V : Type} (A : Arena V) (F : V → Prop)
     (hf : A.FinitelyBranching) (v : V) (hw : HistoricalRegion A F v) :
     ∃ n, Stage A (HistoricalRegion A F) F n v := by
@@ -1087,14 +1034,5 @@ theorem historical_iff_positional {V : Type} (A : Arena V) (F : V → Prop)
   · rintro ⟨sigma, hs⟩
     exact ⟨historyOfMemoryless sigma,
       positional_win_is_history_win_acc (buchiGame A F) sigma v hs⟩
-
-#print axioms successors_stage_bound
-#print axioms outside_successor
-#print axioms OutsideNode.next_spec
-#print axioms outside_play
-#print axioms historical_has_stage
-#print axioms historicalCertificate
-#print axioms historical_implies_positional
-#print axioms historical_iff_positional
 
 end BuchiProgress

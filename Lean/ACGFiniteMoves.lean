@@ -252,16 +252,4 @@ example : (coalitionMoves tiny (flipCoal coalLeft) .s0).card = 2 := by decide
 
 end Regression
 
-#print axioms decode_encode_local
-#print axioms encode_decode_local
-#print axioms decode_encode_coalition
-#print axioms encode_decode_coalition
-#print axioms decode_encode_complement
-#print axioms encode_decode_complement
-#print axioms coalitionMoves_semantic_exact
-#print axioms complementMoves_semantic_exact
-#print axioms combineCodes_eq_combineMoves
-#print axioms mem_responseStates_iff
-#print axioms mem_diamondResponseStates_iff
-
 end ACGFiniteMoves

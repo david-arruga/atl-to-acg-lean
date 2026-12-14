@@ -60,9 +60,8 @@ def programSupportList [Fintype Agt] (q : Q p) (letter : P → Bool) :
       H ∈ programSupports flipCoal p q letter := by
   exact mem_minimalSupportList_iff _ _
 
-/-- Explicit execution-order contract for a finite CGS. Completeness is the
-important semantic requirement; no ordering of the mathematical state type is
-assumed. -/
+/-- The listing must cover the finite CGS. Its order is supplied explicitly rather than derived
+from an order on states. -/
 structure Listing [Fintype Agt] [DecidableEq Agt] where
   states : List S
   states_nodup : states.Nodup
@@ -305,12 +304,5 @@ theorem successors_mem_vertexList [Fintype S]
       simp only [successors, Finset.mem_singleton] at hw
       subst w
       exact bot_mem_vertexList C p E letter
-
-#print axioms mem_minimalSupportList_iff
-#print axioms mem_programStateList
-#print axioms mem_programSupportList_iff
-#print axioms mem_atomCodeList
-#print axioms vertexList_nodup
-#print axioms successors_mem_vertexList
 
 end ACGFiniteEnumeration

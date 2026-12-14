@@ -227,16 +227,4 @@ theorem runTimed_value (d : Data n) (i : Bool) (fuel : Nat) (s : State n) :
       rcases pair with ⟨w, tail⟩
       simp [runTimed, popTimed_value, hp, ih, advanceTimed_value, run]
 
-#print axioms reverseTimed_value
-#print axioms reverseTimed_cost
-#print axioms popTimed_value
-#print axioms popTimed_potential
-#print axioms decrementTimed_value
-#print axioms markTimed_value
-#print axioms selectTimed_value
-#print axioms selectTimed_bounds
-#print axioms pushListTimed_value
-#print axioms advanceTimed_value
-#print axioms advanceTimed_potential
-#print axioms runTimed_value
 end BuchiSolver.Worklist.QueueCost

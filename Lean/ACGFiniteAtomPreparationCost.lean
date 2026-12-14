@@ -85,12 +85,4 @@ theorem atomCodeTimed_bound (E : Listing C) :
   simp only [atomCodeTimed, atomBudget]
   nlinarith
 
-#print axioms programStatesTimed_value
-#print axioms programStatesTimed_bound
-#print axioms atomBlockTimed_value
-#print axioms atomBlockTimed_length
-#print axioms atomBlockTimed_bound
-#print axioms atomCodeTimed_value
-#print axioms atomCodeTimed_bound
-
 end ACGFiniteAtomPreparationCost

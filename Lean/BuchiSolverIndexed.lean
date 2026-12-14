@@ -48,7 +48,7 @@ theorem maskEmpty_spec (x : Vector Bool n) :
     rw [h] at hm
     exact Finset.notMem_empty v hm
 
-/-- One actual removal layer, with both attractors in the current subarena. -/
+/-- Compute one removal layer using two attractors in the active subarena. -/
 def removalMask (a : Adjacency n) (buchi active : Vector Bool n) : Vector Bool n :=
   let good := attractorMask a active (maskAnd buchi active) true
   let bad := maskDiff active good
@@ -212,15 +212,4 @@ example : solveMask AdjacencyRegression.empty #v[] = #v[] := by decide
 
 end Regression
 
-#print axioms maskSet_maskDiff
-#print axioms emptyScan_spec
-#print axioms maskEmpty_spec
-#print axioms removalMask_correct
-#print axioms reducedMask_total
-#print axioms reducedMask_closed
-#print axioms eliminate_value_congr
-#print axioms eliminateMask_spec
-#print axioms solveMask_correct
-#print axioms solveMask_finishes
-#print axioms solveMask_regions
 end BuchiSolver.Indexed

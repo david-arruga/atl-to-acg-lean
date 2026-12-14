@@ -86,8 +86,8 @@ theorem supports_coverage [DecidableEq C] [DecidableEq Q]
   rw [← evaluate_correct coal resolve letter d, eval_map, eval_iff_minimalSupport]
   rfl
 
-/-- Exact semantic minimality needs faithful coalition codes. This theorem is
-proof-only: equality on Prop-valued strategic atoms is not an execution oracle. -/
+/-- Faithful coalition codes preserve minimality. The proof compares semantic atoms without
+requiring an executable equality test on predicates. -/
 theorem supports_decoded_exact [DecidableEq C] [DecidableEq Q]
     [DecidableEq (StrategicAtom Q Agt)] (coal : C → Agt → Prop)
     (hc : Function.Injective coal) (resolve : R → Q) (letter : P → Bool)
@@ -205,16 +205,4 @@ example : programSupports Bool.not literalProgram (initialState literalProgram)
 
 end Regression
 
-#print axioms Atom.decode_injective
-#print axioms literalValue_correct
-#print axioms evaluate_correct
-#print axioms supports_exact
-#print axioms supports_coverage
-#print axioms supports_decoded_exact
-#print axioms decodeCoal_injective
-#print axioms boolean_supports_decoded_exact
-#print axioms emit_shape_bounds
-#print axioms emit_supports_bounds
-#print axioms programSupports_coverage
-#print axioms programSupports_bounds
 end ACGExecutableTransition

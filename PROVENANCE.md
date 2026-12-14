@@ -3,11 +3,12 @@
 Author: David Arruga.
 
 The original distribution (v1.0.0) used the Lean sources from revision
-`45482bc7fa381fa1ef2ad2ae1986d911c66dbe14`. The current edition revises the
-English module documentation and comments. The definitions, statements, proofs
-and executable code are unchanged from v1.0.0.
-The source revision identifies provenance; it is not fetched or required to build
-this package. The package can be verified without its original Git history.
+`45482bc7fa381fa1ef2ad2ae1986d911c66dbe14`. The current edition groups inspection commands in
+`Lean/Verification/` and revises the English documentation. The plant example
+uses `simulatePlantStep`; the two-loop counterexample is named
+`GamesRegression.determinacy_without_play_consistency_false`. These two auxiliary
+identifiers have changed. The definitions, theorem statements and proofs retain
+their mathematical content. The build does not fetch the original revision.
 
 `provenance/source-manifest.json` records SHA-256 hashes for the supplied Lean
 files and build configurations. The package checker verifies their integrity,

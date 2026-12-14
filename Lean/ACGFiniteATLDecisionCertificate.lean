@@ -51,7 +51,4 @@ theorem atl_timed_solver_certificate
   · simpa [encodedProgram] using
       solveMaskTimed_atl_bound C f E letter
 
-#print axioms atl_solveMaskTimed_iff_models
-#print axioms atl_timed_solver_certificate
-
 end ACGFiniteATLDecisionCertificate

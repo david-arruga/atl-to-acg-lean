@@ -155,14 +155,4 @@ theorem indexed_edge_sound (E : Listing C) (letter : S → P → Bool)
   apply successor_sound C p letter hletter
   exact (mem_toArena_succ C p E letter i j).1 hij
 
-#print axioms vertexAt_mem
-#print axioms mem_succRow
-#print axioms succRow_nodup
-#print axioms succRow_nonempty
-#print axioms adjacency_owner
-#print axioms mem_toArena_succ
-#print axioms indexed_owner_correct
-#print axioms indexed_buchi_correct
-#print axioms indexed_edge_sound
-
 end ACGFiniteAdjacency

@@ -33,7 +33,7 @@ theorem maskDiffTimed_value (x y : Vector Bool n) :
 theorem maskDiffTimed_cost (x y : Vector Bool n) :
     (maskDiffTimed x y).2 = 1 + 5 * n := maskDiffWork_eq n
 
-/-- Price list case, indexed read and test; honor the short circuit. -/
+/-- Charge the list case, indexed read and test only up to the first successful lookup. -/
 def emptyScanTimed (x : Vector Bool n) : List (Fin n) → Bool × Nat
   | [] => (true, 1)
   | v :: vs =>
@@ -244,19 +244,4 @@ example : (solveMaskTimed AdjacencyRegression.empty #v[]).2 ≤ 65 := by decide
 example : (maskEmptyTimed (#v[true, false, false] : Vector Bool 3)).2 = 7 := by decide
 example : (maskEmptyTimed (#v[false, false, false] : Vector Bool 3)).2 = 14 := by decide
 
-#print axioms maskDiffTimed_value
-#print axioms maskDiffTimed_cost
-#print axioms emptyScanTimed_value
-#print axioms emptyScanTimed_bound
-#print axioms maskEmptyTimed_value
-#print axioms maskEmptyTimed_bound
-#print axioms removalMaskTimed_value
-#print axioms removalMaskTimed_bound
-#print axioms eliminateMaskTimed_value
-#print axioms eliminateMaskTimed_bound
-#print axioms solveMaskTimed_value
-#print axioms solveMaskTimed_bound
-#print axioms vertices_le_edges
-#print axioms solveMaskTimed_nm
-#print axioms solveMaskTimed_spec
 end BuchiSolver.Indexed.Cost

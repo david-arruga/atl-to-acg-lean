@@ -284,7 +284,7 @@ theorem mem_attractor_iff_stage (G : FiniteArena n) (K U : Finset (Fin n))
   · rintro ⟨t, ht⟩
     exact stage_subset_attractor G K U i hU t ht
 
-/-- Every non-target attractor vertex has a lower-rank predecessor witness. -/
+/-- A vertex entering at rank `t + 1` belongs to the controllable predecessor of stage `t`. -/
 theorem ranked_predecessor (G : FiniteArena n) (K U : Finset (Fin n))
     (i : Bool) (hU : U ⊆ K) (v : Fin n)
     (hv : v ∈ attractor G K i U) (hnot : v ∉ U) :
@@ -440,8 +440,8 @@ theorem terminal_attractor (G : FiniteArena n) (B K : Finset (Fin n))
     rw [hR] at hr
     exact Finset.notMem_empty v hr
 
-/-- Reference elimination, with certified structural invariants and termination.
-The proof of Reject victory in removed layers is a separate obligation. -/
+/-- The reference elimination preserves the subarena invariants and terminates. The correctness
+proof combines Reject strategies on the removed layers. -/
 def eliminate (G : FiniteArena n) (B K : Finset (Fin n))
     (hK : TotalOn G K) (hC : RejectClosed G K) :
     {W : Finset (Fin n) // W ⊆ K ∧ TotalOn G W ∧ RejectClosed G W ∧
@@ -515,18 +515,4 @@ theorem retained_subset_winning (G : FiniteArena n) (B : Finset (Fin n))
   obtain ⟨sigma, hs⟩ := retained_wins G B
   exact ⟨sigma, hs v hv⟩
 
-#print axioms reduced_rejectClosed
-#print axioms reduction_decreases
-#print axioms retained_invariants
-#print axioms retained_wins
-#print axioms retained_subset_winning
-
-#print axioms mem_attractor_iff_stage
-#print axioms reachability_policy
-#print axioms reaches_target
-
-#print axioms complement_total
-#print axioms avoidance_forever
-#print axioms attractor_correct
-#print axioms remaining_decreases
 end BuchiSolver

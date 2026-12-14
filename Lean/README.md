@@ -2,10 +2,9 @@
 
 [Project home](../README.md) · [Conceptual tour](../docs/READING_GUIDE.md) · [Results](../docs/RESULTS.md) · [Verify](../docs/VERIFY.md)
 
-This directory contains **all 74 project Lean files**: 72 library modules and two
-inspection entry points. The package source directory is configured in the root
-`lakefile.toml`; files retain their original logical module names and contents.
-Run build commands from the repository root.
+The library contains 72 modules. Three inspection files in
+`Verification/` print theorem signatures, sample evaluations and axiom dependencies.
+Run the commands in [the verification guide](../docs/VERIFY.md) from the repository root.
 
 ## Start with the central contribution
 
@@ -32,7 +31,7 @@ contain the input-only counter bound and fixed-model growth corollary.
 five additional advertised declarations. These extend rather than replace the
 semantic compilation theorem.
 
-No project module is supplied only in a chat or in another branch. External
-imports are the version-pinned Lean/mathlib dependencies. The hypotheses and
-limits in [RESULTS.md](../docs/RESULTS.md) still matter; this directory is not a
-verified parser, Python certificate, peak-memory theorem or optimized O(NT) route.
+[Verification/Library.lean](Verification/Library.lean) contains the power plant
+examples and 854 further axiom queries. These checks are independent of the
+choice of examples. See [the results inventory](../docs/RESULTS.md) for the
+hypotheses and scope of each theorem family.

@@ -83,8 +83,7 @@ theorem supportVertexList_length_le (E : Listing C) (letter : S → P → Bool) 
   intro q hq
   simpa using programSupportList_length_le_two (p := p) q (letter s)
 
-/-- Atom-position contribution of the current generic arena. This is where the
-full Boolean-coalition factor enters. -/
+/-- Atom vertices account for the full factor of Boolean coalitions. -/
 theorem atomVertexList_length_le (E : Listing C) :
     (atomVertexList C p E).length ≤
       modelStateCount C E *
@@ -235,9 +234,7 @@ theorem vertexList_length_le_moveVolume (E : Listing C) (letter : S → P → Bo
   have h6 := Nat.add_le_add_right h5 2
   exact hv.trans h6
 
-/-- Agent-count-explicit form of the solver-facing vertex bound.  The only
-agent-universe dependence of the current generic enumeration is now visible as
-`2 ^ Fintype.card Agt`. -/
+/-- The factor `2 ^ Fintype.card Agt` counts the coalition masks in the expanded arena. -/
 theorem vertexList_length_le_agents (E : Listing C) (letter : S → P → Bool) :
     (vertexList C p E letter).length ≤
       moveVolume C E * programStateCount p +
@@ -291,18 +288,5 @@ theorem vertexList_length_le_eight
   change (vertexList C p E letter).length ≤
     8 * ((q * cc) * t) + 2
   omega
-
-#print axioms vertexList_length_le_eight
-
-#print axioms vertexList_length_le_agents
-
-#print axioms stateVertexList_length_le
-#print axioms supportVertexList_length_le
-#print axioms atomVertexList_length_le
-#print axioms boxVertexList_length_le
-#print axioms diaVertexList_length_le
-#print axioms rawVertexList_length_le
-#print axioms vertexList_length_le
-#print axioms vertexList_length_le_moveVolume
 
 end ACGFiniteVertexSize

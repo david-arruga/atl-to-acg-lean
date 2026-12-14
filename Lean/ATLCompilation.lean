@@ -9,7 +9,8 @@ at every starting state.
 -/
 namespace ATLCompilation
 
-/-- true means an outer negation; strategic operands remain normalized positively. -/
+/-- A `true` polarity represents outer negation. Strategic operands retain their positive
+normalization. -/
 inductive Form (P Agt : Type)
   | truth : Bool → Form P Agt
   | lit : Bool → P → Form P Agt
@@ -35,7 +36,7 @@ def Holds {P Agt S : Type} (C : CGS P Agt S) (s : S) : Form P Agt → Prop
       (∃ F : Strategy C A, ∀ path, out_paths C A s F path →
         ∃ i, Holds C (path i) g ∧ ∀ j, j < i → Holds C (path j) f)
 
-/-- Polarity recursion eliminates Boolean negations, never exchanges coalitions. -/
+/-- Polarity recursion eliminates Boolean negations without exchanging coalitions. -/
 def normalize {P Agt : Type} : ATLForm P Agt → Bool → Form P Agt
   | .top, b => .truth (!b)
   | .bot, b => .truth b
@@ -201,12 +202,6 @@ theorem normalize_neg_or_bot {P Agt : Type} :
     normalize (ATLForm.neg (ATLForm.or (.bot : ATLForm P Agt) .bot)) false =
       .conj (.truth true) (.truth true) := rfl
 
-#print axioms normalize_correct
-#print axioms negate_correct
-#print axioms negate_involutive
-#print axioms normalize_size_le
-#print axioms input_candidates_bound
-
 -- Finite closure and indexed compilation.
 
 theorem negate_mem_candidates {P Agt : Type} (f : Form P Agt) :
@@ -231,7 +226,7 @@ theorem candidates_until_polarity {P Agt : Type} (b : Bool)
       q ∈ closureCandidates (.until b A f g) := by
   cases b <;> simp [closureCandidates, negate, or_comm, or_left_comm, or_assoc]
 
-/-- Every candidate's entire candidate list stays inside the original list. -/
+/-- The candidates of any listed formula also belong to the list. -/
 theorem candidates_trans {P Agt : Type} (f q r : Form P Agt)
     (hq : q ∈ closureCandidates f) (hr : r ∈ closureCandidates q) :
     r ∈ closureCandidates f := by
@@ -436,7 +431,8 @@ theorem finite_delta_labels {P Agt : Type} (f : Form P Agt)
 theorem finite_buchi_label {P Agt : Type} (f : Form P Agt) (i : CandidateIndex f) :
     (finiteAutomaton f).B i ↔ buchiSpec (candidateLabel f i) := Iff.rfl
 
-/-- Mathematical finite compiler. Classical indexing is not an efficient algorithm. -/
+/-- The finite compiler uses classical indexing. The executable compiler uses occurrence
+indices. -/
 noncomputable def compile {P Agt : Type} (f : ATLForm P Agt) : Output P Agt where
   stateCount := (closureCandidates (normalize f false)).length
   automaton := finiteAutomaton (normalize f false)
@@ -445,13 +441,7 @@ theorem compile_linear_states {P Agt : Type} :
     LinearStates (@compile P Agt) :=
   ⟨4, fun f => input_candidates_bound f⟩
 
-#print axioms candidates_trans
-#print axioms delta_targets_closed
-#print axioms finite_initial_label
-#print axioms finite_delta_labels
-#print axioms compile_linear_states
-
--- First correctness layer: complete base cases and local Boolean/next semantics.
+-- Constants, literals and local semantics of Boolean operators and next.
 
 /-- Eliminating the selected positive model is justified by monotonicity. -/
 theorem covered_model_iff {Q Agt : Type}
@@ -626,18 +616,6 @@ theorem compile_neg_prop_correct {P Agt : Type} (p : P) :
     Correct (.neg (.prop p) : ATLForm P Agt) (compile (.neg (.prop p))) :=
   compile_correct_of_base (.neg (.prop p)) True.intro
 
-#print axioms covered_model_iff
-#print axioms local_next_positive
-#print axioms local_next_negative
-#print axioms finite_local_step
-#print axioms finite_base_acceptance
-#print axioms compile_correct_of_base
-#print axioms compile_top_correct
-#print axioms compile_bot_correct
-#print axioms compile_prop_correct
-#print axioms compile_neg_prop_correct
-
-
 -- Global Boolean and next acceptance on the indexed automaton.
 
 theorem finite_conj_acceptance {P Agt S : Type} (C : CGS P Agt S)
@@ -730,12 +708,6 @@ theorem finite_next_correct_step {P Agt S : Type} [Finite Agt] (C : CGS P Agt S)
     _ ↔ LocalStep C s (candidateLabel root i) := hlocal
     _ ↔ Holds C s (.next b A f) := by rw [hi]; exact local_next C s b A f
 
-#print axioms finite_conj_acceptance
-#print axioms finite_disj_acceptance
-#print axioms finite_next_root_iff
-#print axioms finite_next_correct_step
-
-
 theorem allTargets_map {Q R Agt : Type} (K : R → Prop) (m : Q → R)
     (d : PosBool (StrategicAtom Q Agt)) :
     AllTargets K (mapPosBool (mapAtom m) d) ↔ AllTargets (fun q => K (m q)) d := by
@@ -788,10 +760,6 @@ theorem compile_ax_prop_correct {P Agt : Type} (A : Agt → Prop) (p : P) :
 theorem compile_neg_ax_prop_correct {P Agt : Type} (A : Agt → Prop) (p : P) :
     Correct (.neg (.ax A (.prop p)) : ATLForm P Agt) (compile (.neg (.ax A (.prop p)))) :=
   compile_correct_of_next_base (.neg (.ax A (.prop p))) true A (.lit false p) rfl True.intro
-
-#print axioms finite_next_base_correct
-#print axioms compile_ax_prop_correct
-#print axioms compile_neg_ax_prop_correct
 
 -- Complete correctness for the Boolean/next fragment.
 
@@ -874,8 +842,8 @@ theorem nextFragment_local_iff {P Agt S : Type}
   | globally b A f => exact False.elim hf
   | «until» b A f g => exact False.elim hf
 
-/-- Correctness at any indexed fragment state, even inside a larger automaton.
-No target-correctness hypotheses remain: strong induction discharges them. -/
+/-- Strong induction establishes correctness at any indexed state of the fragment, even inside a
+larger automaton. -/
 theorem finite_nextFragment_correct {P Agt S : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt) (i : CandidateIndex root) (s : S)
     (hf : NextFragment (candidateLabel root i)) :
@@ -910,7 +878,7 @@ theorem finite_nextFragment_correct {P Agt S : Type} [Finite Agt]
           (hlocal.trans (nextFragment_local_iff C t (candidateLabel root j) hj)))
   exact aux (nodeCount (candidateLabel root i)) i s rfl hf
 
-/-- Source syntax supported by the complete theorem below. Negation is unrestricted. -/
+/-- Formulas of the Boolean and next fragment may contain unrestricted negation. -/
 def NextOnly {P Agt : Type} : ATLForm P Agt → Prop
   | .top | .bot | .prop _ => True
   | .neg f | .ax _ f => NextOnly f
@@ -943,13 +911,6 @@ theorem compile_nextOnly_correct {P Agt : Type} (f : ATLForm P Agt)
   rw [finite_initial_label] at h
   exact h.trans (by simpa only [signedTruth, Bool.false_eq_true, ↓reduceIte] using
     normalize_correct C f false s)
-
-#print axioms negate_nodeCount
-#print axioms nextFragment_targets_decrease
-#print axioms finite_nextFragment_correct
-#print axioms normalize_nextOnly
-#print axioms compile_nextOnly_correct
-
 
 -- Temporal foundations: strategy continuations and necessary progress.
 
@@ -1091,17 +1052,6 @@ theorem accepting_branch_neg_globally_progress {P Agt S : Type}
     ∃ m, n ≤ m ∧ candidateLabel root (r.label (branch m)).1 ≠ .globally true A f :=
   accepting_branch_leaves_rejecting_formula root (.globally true A f)
     (by simp [buchiSpec]) r hr branch hb n
-
-#print axioms pathUntil_prepend_iff
-#print axioms globally_strategy_after
-#print axioms until_strategy_after
-#print axioms globally_positive_step
-#print axioms until_positive_step
-#print axioms globally_positive_to_local
-#print axioms until_positive_to_local
-#print axioms accepting_branch_until_progress
-#print axioms accepting_branch_neg_globally_progress
-
 
 -- Composition of a first move with history-dependent successor strategies.
 
@@ -1246,14 +1196,6 @@ theorem local_until_positive {P Agt S : Type} (C : CGS P Agt S)
   rw [local_next_positive]
   exact (until_positive_unfold C s A f g).symm
 
-#print axioms spliceStrategy_initial
-#print axioms out_paths_splice_tail
-#print axioms globally_positive_unfold
-#print axioms until_positive_unfold
-#print axioms local_globally_positive
-#print axioms local_until_positive
-
-
 theorem local_globally_negative {P Agt S : Type} (C : CGS P Agt S)
     (s : S) (A : Agt → Prop) (f : Form P Agt) :
     LocalStep C s (.globally true A f) ↔ Holds C s (.globally true A f) := by
@@ -1305,12 +1247,6 @@ theorem finite_local_step_correct {P Agt S : Type} (C : CGS P Agt S)
   have h := finite_local_step C root i s
   rw [covered_model_iff] at h
   exact h.trans (local_step_correct C s (candidateLabel root i))
-
-#print axioms local_globally_negative
-#print axioms local_until_negative
-#print axioms local_step_correct
-#print axioms finite_local_step_correct
-
 
 -- Well-founded induction on rejecting continuations of an accepting run.
 
@@ -1397,8 +1333,8 @@ theorem neg_globally_child_is_rejecting {P Agt S : Type}
   refine ⟨hedge, ?_⟩
   simp only [hl, buchiSpec, not_false_eq_true]
 
-/-- Usable induction principle: every recursive call follows a rejecting child.
-The property may carry semantic obligations and strategy-construction data. -/
+/-- Each recursive call follows a rejecting child. The induction predicate may carry both
+semantic obligations and strategy data. -/
 theorem accepting_run_rejecting_induction {P Agt S : Type}
     (root : Form P Agt) (r : ACGRun (CandidateIndex root) S)
     (hr : acceptingACGRun (finiteAutomaton root) r)
@@ -1414,14 +1350,6 @@ theorem accepting_run_rejecting_induction {P Agt S : Type}
     induction hacc with
     | intro node hchildren ih => exact step node ih
   exact aux _ (accepting_run_rejecting_accessible root r hr)
-
-#print axioms inaccessible_has_predecessor
-#print axioms buchi_rejecting_root_accessible
-#print axioms accepting_run_rejecting_accessible
-#print axioms until_child_is_rejecting
-#print axioms neg_globally_child_is_rejecting
-#print axioms accepting_run_rejecting_induction
-
 
 -- Soundness of positive until, using Büchi-founded continuation induction.
 
@@ -1461,8 +1389,8 @@ theorem run_child_accepts_at {P Agt S Q : Type} (C : CGS P Agt S)
   have h := run_node_accepts C A (node ++ [k]) r q s hv ha hk
   simpa only [hl] using h
 
-/-- The temporal soundness step needs only soundness, not completeness, of operands.
-The self-reference is discharged by accessibility, not assumed as an IH. -/
+/-- Only soundness of the operands is needed. Accessibility justifies recursion on the
+continuing until obligation. -/
 theorem finite_until_sound {P Agt S : Type} (C : CGS P Agt S)
     (root : Form P Agt) (i : CandidateIndex root) (s : S)
     (A : Agt → Prop) (f g : Form P Agt)
@@ -1555,13 +1483,6 @@ theorem compile_until_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (normalize f false) (normalize g false)
     (finite_initial_label _) (normalize_nextOnly f false hf) (normalize_nextOnly g false hg) ha
   exact (normalize_correct C (.au A f g) false s).mp h
-
-#print axioms run_nodes_prefix
-#print axioms run_node_accepts
-#print axioms finite_until_sound
-#print axioms finite_until_nextFragment_sound
-#print axioms compile_until_nextOnly_sound
-
 
 -- Constructing accepting until runs from a well-founded progress certificate.
 
@@ -1694,12 +1615,6 @@ theorem finite_until_nextFragment_complete_of_progress
   · intro j t hj ht
     apply (finite_nextFragment_correct C root j t (by rw [hj]; exact hg)).mpr
     simpa only [hj] using ht
-
-#print axioms finite_until_root_iff
-#print axioms finite_until_complete_of_progress
-#print axioms until_holds_of_progress
-#print axioms finite_until_nextFragment_complete_of_progress
-
 
 -- Deriving progress from the original history-dependent winning strategy.
 
@@ -1864,14 +1779,6 @@ theorem compile_until_nextOnly_correct {P Agt : Type} (A : Agt → Prop)
     (normalize_nextOnly f false hf) (normalize_nextOnly g false hg)
   exact h.trans (normalize_correct C (.au A f g) false s)
 
-#print axioms residual_strategies_out
-#print axioms until_positions_progress
-#print axioms until_position_accessible
-#print axioms finite_until_complete
-#print axioms finite_until_nextFragment_correct
-#print axioms compile_until_nextOnly_correct
-
-
 -- Soundness of positive globally by a preserved semantic invariant.
 
 /-- A state-based choice is used inside the history-strategy type.
@@ -1995,15 +1902,6 @@ theorem compile_globally_nextOnly_sound {P Agt S : Type} (C : CGS P Agt S)
     (finite_initial_label _) (normalize_nextOnly f false hf) ha
   exact (normalize_correct C (.ag A f) false s).mp h
 
-#print axioms preservingStrategy_step
-#print axioms preservingStrategy_invariant
-#print axioms globally_of_invariant
-#print axioms finite_globally_acceptance_step
-#print axioms finite_globally_sound
-#print axioms finite_globally_nextFragment_sound
-#print axioms compile_globally_nextOnly_sound
-
-
 -- Persistent unfolding: an accepting spine with accepting side runs.
 namespace PersistentRun
 
@@ -2100,8 +1998,8 @@ theorem succ_child_labels {X L : Type} (p : Plan X L) (x : X)
   funext z
   simp only [runChildLabels, List.cons_append, tree, nodes, label, dif_pos k.isLt]
 
-/-- A finite-horizon induction proves Büchi for every infinite branch.
-At each spine node we either enter an accepting side run or keep a good spine label. -/
+/-- Induction on finite prefixes shows that an infinite branch either enters an accepting side
+run or continues along the accepting spine. -/
 theorem buchi {X L : Type} (p : Plan X L) (F : L → Prop)
     (hlabel : ∀ x, F (p.label x))
     (hside : ∀ x, ACGRunOps.Buchi F (p.side x)) (x : X) :
@@ -2188,13 +2086,7 @@ theorem valid {P Agt S Q X : Type} (C : CGS P Agt S)
         rw [succ_child_labels]
         simpa only [tree, label, dif_pos idx.isLt] using hc a ha
 
-#print axioms nodes_parent
-#print axioms nodes_sibling
-#print axioms buchi
-#print axioms valid
-
 end PersistentRun
-
 
 /-- Completeness of positive G via a persistent run, with operand completeness explicit. -/
 theorem finite_globally_complete {P Agt S : Type} [Finite Agt]
@@ -2307,11 +2199,6 @@ theorem compile_globally_nextOnly_correct {P Agt : Type}
     (finite_initial_label _) (normalize_nextOnly f false hf)
   exact h.trans (normalize_correct C (.ag A f) false s)
 
-#print axioms finite_globally_complete
-#print axioms finite_globally_nextFragment_correct
-#print axioms compile_globally_nextOnly_correct
-
-
 -- Soundness of negated globally: every received move has a suitable response.
 
 /-- The induction hypothesis concerns the normalized negation of the operand.
@@ -2407,12 +2294,6 @@ theorem finite_globally_polarities_disjoint {P Agt S : Type} [Finite Agt]
   have hpos := finite_globally_nextFragment_sound C root i s A f hi hf hp
   have hneg := finite_neg_globally_nextFragment_sound C root j s A f hj hf hn
   exact hneg hpos
-
-#print axioms finite_neg_globally_sound
-#print axioms finite_neg_globally_nextFragment_sound
-#print axioms compile_neg_globally_nextOnly_sound
-#print axioms finite_globally_polarities_disjoint
-
 
 -- Completeness of negative G from an invariant of nonacceptance.
 
@@ -2545,13 +2426,6 @@ theorem finite_globally_acceptance_complement {P Agt S : Type} [Finite Agt]
     finite_globally_nextFragment_correct C root positive s A f hp hf]
   rfl
 
-#print axioms finite_neg_globally_root_iff
-#print axioms finite_neg_globally_complete
-#print axioms finite_neg_globally_nextFragment_correct
-#print axioms compile_neg_globally_nextOnly_correct
-#print axioms finite_globally_acceptance_complement
-
-
 -- Soundness of negative until, tested against a winning positive-until strategy.
 
 theorem finite_neg_until_acceptance_step {P Agt S : Type} (C : CGS P Agt S)
@@ -2665,13 +2539,6 @@ theorem finite_until_polarities_disjoint {P Agt S : Type} [Finite Agt]
   rintro ⟨ha, hb⟩
   exact (finite_neg_until_nextFragment_sound C root negative s A f g hn hf hg hb)
     (finite_until_nextFragment_sound C root positive s A f g hp hf hg ha)
-
-#print axioms finite_neg_until_acceptance_step
-#print axioms finite_neg_until_sound
-#print axioms finite_neg_until_nextFragment_sound
-#print axioms compile_neg_until_nextOnly_sound
-#print axioms finite_until_polarities_disjoint
-
 
 -- Persistent unfolding with exits to already accepting executions.
 namespace PersistentExit
@@ -2951,14 +2818,7 @@ theorem valid {P Agt S Q X : Type} (C : CGS P Agt S)
           rw [succ_child_labels p x hs]
           simpa only [tree, label, if_neg hs, dif_pos idx.isLt] using hc a ha
 
-#print axioms nodes_parent
-#print axioms nodes_sibling
-#print axioms tree_stop
-#print axioms buchi
-#print axioms valid
-
 end PersistentExit
-
 
 /-- Both negated operands can discharge negative U immediately. -/
 theorem finite_neg_until_halt {P Agt S : Type} (C : CGS P Agt S)
@@ -3145,12 +3005,6 @@ theorem compile_neg_until_nextOnly_correct {P Agt : Type}
     (normalize_nextOnly f false hf) (normalize_nextOnly g false hg)
   exact h.trans (normalize_correct C (.neg (.au A f g)) false s)
 
-#print axioms finite_neg_until_halt
-#print axioms finite_neg_until_complete
-#print axioms finite_neg_until_nextFragment_correct
-#print axioms compile_neg_until_nextOnly_correct
-
-
 /-- Only the outer constructor is restricted; operands may contain arbitrary temporal nesting. -/
 def NonTemporalRoot {P Agt : Type} : Form P Agt → Prop
   | .globally _ _ _ | .until _ _ _ _ => False
@@ -3201,7 +3055,6 @@ theorem finite_nonTemporalRoot_iff {P Agt S : Type} [Finite Agt]
   | next b A f => exact finite_next_root_iff C root i s b A f hi
   | globally b A f => simp [hi, NonTemporalRoot] at hf
   | «until» b A f g => simp [hi, NonTemporalRoot] at hf
-
 
 theorem finite_nonTemporal_correct_of_smaller {P Agt S : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt) (i : CandidateIndex root) (s : S)
@@ -3303,22 +3156,11 @@ theorem compile_correct {P Agt : Type} (f : ATLForm P Agt) :
   exact h.trans (by simpa only [signedTruth, Bool.false_eq_true, ↓reduceIte] using
     normalize_correct C f false s)
 
-#print axioms nonTemporalRoot_targets_decrease
-#print axioms finite_nonTemporalRoot_iff
-#print axioms finite_nonTemporal_correct_of_smaller
-#print axioms finite_correct
-#print axioms compile_correct
-
-
-/-- Satisfaction of any ATL formula yields a history-winning acceptance-game strategy.
-The full equivalence with historical game acceptance is stated below. -/
+/-- Satisfaction yields a history-dependent winning strategy in the acceptance game. -/
 theorem compile_history_complete {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) (h : models C s f) :
     AcceptsCGSByHistoryFrom C (compile f).automaton (compile f).automaton.q0 s :=
   ACGRunGame.run_implies_history C _ _ _ ((compile_correct f S C hscope s).mpr h)
-
-#print axioms compile_history_complete
-
 
 /-- ATL satisfaction agrees with acceptance by a history-dependent winning strategy. -/
 theorem compile_history_correct {P Agt S : Type} (f : ATLForm P Agt)
@@ -3329,11 +3171,7 @@ theorem compile_history_correct {P Agt S : Type} (f : ATLForm P Agt)
   exact (ACGHistoryRun.history_iff_run C (compile f).automaton
     (compile f).automaton.q0 s).trans (compile_correct f S C hscope s)
 
-#print axioms compile_history_correct
-
-
-/-- Soundness for the positional acceptance game, at any CGS state.
-Completeness for positional strategies is a separate obligation. -/
+/-- From any CGS state, positional acceptance implies satisfaction. -/
 theorem compile_positional_sound {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S)
     (h : WinningRegionAcc (acgAcceptanceGame C (compile f).automaton)
@@ -3349,12 +3187,8 @@ theorem compile_positional_sound_initial {P Agt S : Type} (f : ATLForm P Agt)
     (h : AcceptsCGS C (compile f).automaton) : models C C.s0 f :=
   compile_positional_sound f C hscope C.s0 h
 
-#print axioms compile_positional_sound
-#print axioms compile_positional_sound_initial
-
-
-/-- Full ATL correctness for the original positional acceptance-game notion,
-at any starting state. The CGS state space may be infinite. -/
+/-- Positional acceptance and satisfaction coincide at every starting state, even when the CGS
+state space is infinite. -/
 theorem compile_positional_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     WinningRegionAcc (acgAcceptanceGame C (compile f).automaton)
@@ -3369,11 +3203,6 @@ theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) :
     AcceptsCGS C (compile f).automaton ↔ models C C.s0 f :=
   compile_positional_correct f C hscope C.s0
-
-#print axioms compile_positional_correct
-#print axioms compile_accepts_iff
-
-
 
 /- Declarative closure independent of the enumeration of candidate states. -/
 def ChildrenIn {P Agt : Type} (K : Form P Agt → Prop) : Form P Agt → Prop
@@ -3498,7 +3327,7 @@ theorem declarativeClosure_iff_candidates {P Agt : Type} (root q : Form P Agt) :
   · intro h K hK hr
     exact candidates_subset_of_closed K hK root hr q h
 
-/-- The actual state type of the formula-labelled presentation. -/
+/-- State type of the formula-labelled automaton. -/
 abbrev FormulaState {P Agt : Type} (root : Form P Agt) :=
   {q : Form P Agt // DeclarativeClosure root q}
 
@@ -3521,14 +3350,6 @@ theorem formulaState_finite {P Agt : Type} (root : Form P Agt) :
   intro q hq
   exact ⟨memberIndex root q ((declarativeClosure_iff_candidates root q).mp hq),
     memberIndex_label root q _⟩
-
-#print axioms candidates_closed
-#print axioms candidates_subset_of_closed
-#print axioms declarativeClosure_iff_candidates
-#print axioms formulaProjection_surjective
-#print axioms formulaState_finite
-
-
 
 theorem declarativeClosure_root {P Agt : Type} (root : Form P Agt) :
     DeclarativeClosure root root :=
@@ -3589,13 +3410,6 @@ theorem formulaAutomaton_buchi {P Agt : Type} (root : Form P Agt)
     (i : CandidateIndex root) :
     (finiteAutomaton root).B i ↔
       (formulaAutomaton root).B (formulaProjection root i) := Iff.rfl
-
-#print axioms formulaProjection_stateIndex
-#print axioms formulaAutomaton_initial
-#print axioms formulaAutomaton_transition
-#print axioms formulaAutomaton_buchi
-
-
 
 /- Global transport of runs under a transition-preserving state map. -/
 def relabelRun {Q R S : Type} (m : Q → R) (r : ACGRun Q S) : ACGRun R S where
@@ -3681,13 +3495,6 @@ theorem indexed_run_implies_formula_run {P Agt S : Type} (C : CGS P Agt S)
   accepts_map C _ _ (formulaProjection root) (formulaAutomaton_transition root)
     (fun q hq => (formulaAutomaton_buchi root q).mp hq) i s h
 
-#print axioms relabelRun_valid
-#print axioms relabelRun_accepting
-#print axioms accepts_map
-#print axioms indexed_run_implies_formula_run
-
-
-
 /-- A fixed representative for each formula state. The compiled transitions
 already use this representative for every destination formula. -/
 noncomputable def formulaEmbedding {P Agt : Type} (root : Form P Agt)
@@ -3746,8 +3553,8 @@ theorem formulaEmbedding_buchi {P Agt : Type} (root : Form P Agt)
   change buchiSpec q.val ↔ buchiSpec (candidateLabel root (formulaEmbedding root q))
   rw [formulaEmbedding_label]
 
-/-- Reverse transport keeps the entire tree. No claim is made for an arbitrary
-surjective map: formulaEmbedding_transition is the additional crucial fact. -/
+/-- Reverse transport preserves the whole run tree because the representative map preserves both
+transitions and Büchi membership. -/
 theorem formula_run_implies_indexed_run {P Agt S : Type} (C : CGS P Agt S)
     (root : Form P Agt) (q : FormulaState root) (s : S)
     (h : AcceptsCGSByRunFrom C (formulaAutomaton root) q s) :
@@ -3811,15 +3618,5 @@ theorem formula_compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
   exact (acg_positional_iff_run_from C (formulaAutomaton (normalize f false))
     (formulaAutomaton (normalize f false)).q0 C.s0).trans
       (formula_compile_run_correct f C hscope C.s0)
-
-#print axioms formulaProjection_embedding
-#print axioms formulaEmbedding_initial
-#print axioms formulaEmbedding_transition
-#print axioms formulaEmbedding_buchi
-#print axioms formula_run_implies_indexed_run
-#print axioms formula_indexed_run_iff
-#print axioms formulaAutomaton_correct
-#print axioms formula_compile_run_correct
-#print axioms formula_compile_accepts_iff
 
 end ATLCompilation

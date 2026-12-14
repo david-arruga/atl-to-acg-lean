@@ -256,18 +256,4 @@ example (c : Prices) : runJobTimed C p c (.top : RowJob C p) =
 example (c : Prices) : runJobTimed C p c (.bot : RowJob C p) =
     (([Vertex.bot] : List (Vertex C p)), 8) := by rfl
 
-#print axioms filterSinkTimed_value
-#print axioms filterSinkTimed_bound
-#print axioms responseSinkTimed_value
-#print axioms responseSinkTimed_bound
-#print axioms rawJobTimed_value
-#print axioms rawJobValue_length_le
-#print axioms rawJobTimed_bound
-#print axioms runJobTimed_value
-#print axioms runJobTimed_bound
-#print axioms rawJobValue_jobOf
-#print axioms runJobTimed_jobOf
-#print axioms runJobTimed_mem_iff
-#print axioms runJobTimed_nodup
-
 end ACGFiniteDirectRowCost

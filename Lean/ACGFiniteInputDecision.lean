@@ -32,8 +32,8 @@ def compileInputProgramTimed {P CC : Type} (f : Input P CC) : Program P CC × Na
   simp only [compileInputProgramTimed, normalizeTimed_value, buildTimed_value,
     compileInput, compileProgram]
 
-/-- Front-end record-operation bound. This stage retains a Program; it is not
-the separate materialized-table compiler, whose emission cost remains distinct. -/
+/-- Cost of building the symbolic program. Emitting a materialized transition table is a
+separate operation. -/
 theorem compileInputProgramTimed_bound {P CC : Type} (f : Input P CC) :
     (compileInputProgramTimed f).2 ≤ 4 * inputNodeCount f + 1 := by
   have hs := normalizeInput_size f false
@@ -69,8 +69,8 @@ def decideInputTimed (f : Input P (CoalitionCode Agt)) (k : Nat)
       (runProgramTimed C (compileInput f) k prep a row E letter).1 := by
   simp only [decideInputTimed, compileInputProgramTimed_value]
 
-/-- Specification-side budget; compileInput occurs here to describe the sizes
-of the canonical result, not as an uncharged second compilation in the body. -/
+/-- The budget refers to `compileInput` to specify the size of the result. The procedure
+compiles the input once. -/
 def inputDecisionBudget (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool) : Nat :=
@@ -126,14 +126,5 @@ theorem atl_decision_certificate (f : ATLForm P Agt) (k : Nat)
 
 example : (compileInputProgramTimed (.prop 0 : Input Nat Unit)).2 = 4 := by decide
 example : (compileInputProgramTimed (.neg (.prop 0) : Input Nat Unit)).2 = 5 := by decide
-
-#print axioms compileInputProgramTimed_value
-#print axioms compileInputProgramTimed_bound
-#print axioms compileInputProgramTimed_linear
-#print axioms decideInputTimed_value
-#print axioms decideInputTimed_bound
-#print axioms decideInputTimed_iff_models
-#print axioms input_decision_certificate
-#print axioms atl_decision_certificate
 
 end ACGFiniteInputDecision

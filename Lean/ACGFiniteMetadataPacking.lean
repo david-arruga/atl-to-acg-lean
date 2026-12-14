@@ -125,15 +125,4 @@ theorem packVectorsTimed_succ_roundtrip {n : Nat}
     (packVectorsTimed C p vs (rows.map (List.map Fin.val)) hvs hrs hv).1.succ.toList = rows := by
   rw [packVectorsTimed_succ, finRowsTimed_roundtrip]
 
-#print axioms buchiBitTimed_value
-#print axioms buchiBitTimed_bound
-#print axioms buchiListTimed_value
-#print axioms buchiListTimed_bound
-#print axioms packVectorsTimed_owner
-#print axioms packVectorsTimed_buchi
-#print axioms packVectorsTimed_succ
-#print axioms packVectorsTimed_succ_values
-#print axioms packVectorsTimed_bound
-#print axioms packVectorsTimed_succ_roundtrip
-
 end ACGFiniteMetadataPacking

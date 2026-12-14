@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Reading guide](READING_GUIDE.md) · [Results](RESULTS.md) · [Verification](VERIFY.md)
 
-The library contains 72 proof modules and two inspection entry points.
+The library contains 72 proof modules and three inspection entry points.
 [MODULE_INDEX.md](MODULE_INDEX.md) lists every source file and its direct imports.
 
 ## Mathematical route: the central ATL-to-ACG theorem
@@ -32,7 +32,7 @@ a reading order; the [module index](MODULE_INDEX.md) gives actual direct imports
 | Generic Büchi solver | [BuchiSolver](../Lean/BuchiSolver.lean), [BuchiSolverCorrectness](../Lean/BuchiSolverCorrectness.lean), [BuchiAttractorIndexed](../Lean/BuchiAttractorIndexed.lean), [BuchiSolverIndexed](../Lean/BuchiSolverIndexed.lean) | Attractors, elimination, indexed execution and winning regions. |
 | Direct adjacency | [ACGFiniteDirectSuccessors](../Lean/ACGFiniteDirectSuccessors.lean), [ACGFiniteDirectAdjacency](../Lean/ACGFiniteDirectAdjacency.lean), [ACGFiniteDirectSolver](../Lean/ACGFiniteDirectSolver.lean) | An alternative row construction linked to the same game and answer. |
 | Global construction and packing | [ACGFiniteGlobalRowsCost](../Lean/ACGFiniteGlobalRowsCost.lean), [ACGFiniteMetadataPacking](../Lean/ACGFiniteMetadataPacking.lean), [ACGFinitePackedArena](../Lean/ACGFinitePackedArena.lean) | Generated rows, indices, owners, Büchi mask and complete solver input. |
-| Complete decision | [ACGFiniteProgramDecision](../Lean/ACGFiniteProgramDecision.lean), **[ACGFiniteInputDecision](../Lean/ACGFiniteInputDecision.lean)** | Actual composition and the answer/counter certificate. |
+| Complete decision | [ACGFiniteProgramDecision](../Lean/ACGFiniteProgramDecision.lean), **[ACGFiniteInputDecision](../Lean/ACGFiniteInputDecision.lean)** | Composition of the decision procedure and its cost certificate. |
 | Input-only cost bound | [ACGFiniteExplicitDecisionBound](../Lean/ACGFiniteExplicitDecisionBound.lean), [ACGFiniteDecisionPolynomialGrowth](../Lean/ACGFiniteDecisionPolynomialGrowth.lean) | Elimination of generated-object parameters and the fixed-CGS cubic corollary. |
 | Concrete regressions | [ACGFiniteGlobalRowsRegression](../Lean/ACGFiniteGlobalRowsRegression.lean), [ACGFinitePackedArenaRegression](../Lean/ACGFinitePackedArenaRegression.lean), [ACGFiniteInputDecisionRegression](../Lean/ACGFiniteInputDecisionRegression.lean) | Small checked examples; not substitutes for universal proofs. |
 

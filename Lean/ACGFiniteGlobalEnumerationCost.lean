@@ -52,7 +52,7 @@ theorem supportFamilyTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (supportStateBudget (programSupportBudget prep p.store.next) qs.length)
     (2 * qs.length) E.states (fun s _ => supportStateTimed_bounds C p prep letter qs s)
 
--- Nested products deliberately retain their construction overhead at each level.
+-- Each nested product contributes its own construction cost.
 def choiceLeafBudget (a : AccessPrices) (M : Nat) : Nat :=
   2 + a.moveQuery + a.flipQuery + 4 * M
 def choiceProgramBudget (a : AccessPrices) (M c : Nat) : Nat :=
@@ -104,7 +104,7 @@ theorem choiceFamilyTimed_bounds (a : AccessPrices) (E : Listing C) (dual : Bool
     (moveVolume C E * E.coalitions.length * qs.length) E.states
     (fun s _ => choiceStateTimed_bounds C p a E dual qs s)
 
-/-- Upper input length to final vertex deduplication, not deduplicated output size. -/
+/-- Upper bound on the number of vertices before deduplication. -/
 def rawSizeUpper (q atoms M c s : Nat) : Nat :=
   q * s + (2 * q) * s + atoms * s + (M * c * q) * s + (M * c * q) * s + 2
 
@@ -175,16 +175,5 @@ theorem prepareVerticesTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
   simp only [prepareVerticesTimed, programStatesTimed_value, atomsFromStatesTimed_value,
     vertexBudget]
   omega
-
-#print axioms supportLeafTimed_bounds
-#print axioms supportStateTimed_bounds
-#print axioms supportFamilyTimed_bounds
-#print axioms choiceLeafTimed_bounds
-#print axioms choiceProgramTimed_bounds
-#print axioms choiceStateTimed_bounds
-#print axioms choiceFamilyTimed_bounds
-#print axioms rawFamiliesTimed_bounds
-#print axioms atomsFromStatesTimed_bound
-#print axioms prepareVerticesTimed_bound
 
 end ACGFiniteGlobalEnumerationCost

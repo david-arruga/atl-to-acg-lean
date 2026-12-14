@@ -65,8 +65,8 @@ theorem filterWithTimed_bound (f : α → Bool × Nat) (k : Nat) (xs : List α)
       simp only [filterWithTimed, List.length_cons, Nat.mul_add, Nat.mul_one]
       omega
 
-/-- All entries are visited, including after a false predicate. The charge k
-is for a predicate query. This is intentionally not a short-circuit algorithm. -/
+/-- The traversal visits every entry even after a false result. Each predicate query costs `k`.
+-/
 def allTimed (k : Nat) (test : α → Bool) : List α → Bool × Nat
   | [] => (true, 1)
   | x :: xs =>
@@ -125,16 +125,5 @@ theorem finRangeTimed_cost (n : Nat) : (finRangeTimed n).2 = 1 + 3 * n :=
 example : (finRangeTimed 3).1.map Fin.val = [0, 1, 2] := by decide
 example : (finRangeTimed 3).2 = 10 := by decide
 example : allTimed 2 (fun n : Nat => n < 2) [0, 3, 1] = (false, 16) := by decide
-
-#print axioms flatMapTimed_value
-#print axioms flatMapTimed_bound
-#print axioms filterWithTimed_value
-#print axioms filterWithTimed_bound
-#print axioms allTimed_value
-#print axioms allTimed_cost
-#print axioms rangeAccTimed_value
-#print axioms rangeAccTimed_cost
-#print axioms finRangeTimed_value
-#print axioms finRangeTimed_cost
 
 end ACGFinitePreparationPrimitives

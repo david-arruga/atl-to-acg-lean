@@ -18,8 +18,8 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- Prepare every job constructor; atoms are a shared cache, not regenerated.
-State supports are actually computed. Every strategic input-list query is charged. -/
+/-- Prepare the row jobs using a shared atom cache. The counter includes computing state
+supports and querying move lists. -/
 def prepareJobTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (E : Listing C) (letter : S → P → Bool)
     (atoms : List (ACGFiniteEnumeration.ExecAtom p)) : Vertex C p → RowJob C p × Nat
@@ -102,8 +102,8 @@ theorem prepareJobsTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (fun v _ => prepareJobTimed_bound C p prep a E letter atoms v)
   simpa only [prepareJobsTimed, chargeSum_constant, jobsPreparationBudget] using h
 
-/-- Proof-only reindexing of the source order. The executable code simply walks
-its vertex list; it does not build this finRange or repeatedly call vertexAt. -/
+/-- Reindex the source order for the proof. The executable traversal visits the vertex list
+directly. -/
 theorem canonical_jobs_eq_native (E : Listing C) (letter : S → P → Bool) :
     rowJobs C p E letter (List.finRange (ArenaSize C p E letter)) =
       (vertexList C p E letter).map (jobOf C p E letter) := by
@@ -200,16 +200,5 @@ example (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (E : Listing C) (letter : S → P →Bool) (atoms : List (ACGFiniteEnumeration.ExecAtom p))
     (s : S) (H : Finset (ACGFiniteEnumeration.ExecAtom p)) :
     prepareJobTimed C p prep a E letter atoms (.support (s, H)) = (.support s H atoms, 2) := by rfl
-
-#print axioms prepareJobTimed_value
-#print axioms prepareJobTimed_bound
-#print axioms prepareJobsTimed_value
-#print axioms prepareJobsTimed_bound
-#print axioms canonical_jobs_eq_native
-#print axioms prepareIndexedRowsTimed_vertices
-#print axioms prepareIndexedRowsTimed_rows
-#print axioms prepareIndexedRowsTimed_bound
-#print axioms prepareIndexedRowsTimed_valid
-#print axioms global_rows_certificate
 
 end ACGFiniteGlobalRowsCost

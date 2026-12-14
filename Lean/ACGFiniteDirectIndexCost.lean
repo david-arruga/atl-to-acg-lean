@@ -204,18 +204,4 @@ theorem initial_lookup_bound
       1 + (k + 3) * ArenaSize C p E letter :=
   ListIndex.idxOfTimed_bound k _ _
 
-#print axioms ListIndex.idxOfTimed_value
-#print axioms ListIndex.idxOfTimed_bound
-#print axioms ListIndex.mapIndicesTimed_value
-#print axioms ListIndex.mapIndicesTimed_bound
-#print axioms ListIndex.indexRowsTimed_value
-#print axioms ListIndex.indexRowsTimed_bound
-#print axioms reindex_row_value
-#print axioms reindex_row_indices_valid
-#print axioms structuralRows_mass
-#print axioms reindex_all_value
-#print axioms reindex_all_bound
-#print axioms initial_lookup_value
-#print axioms initial_lookup_bound
-
 end ACGFiniteDirectIndexCost

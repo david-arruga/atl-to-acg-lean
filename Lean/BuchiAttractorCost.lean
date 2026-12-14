@@ -12,7 +12,7 @@ namespace BuchiSolver.Worklist.QueueCost
 open scoped BigOperators
 variable {n : Nat}
 
-/-- Ghost total of bucket lengths, not an executable preprocessing step. -/
+/-- Sum of bucket lengths used in the amortized analysis. -/
 def bucketMass (b : Vector (List (Fin n)) n) : Nat :=
   ∑ w : Fin n, b[w.val].length
 
@@ -81,8 +81,8 @@ theorem prepareAdjacency_mass (a : Adjacency n) (active : Vector Bool n) :
     bucketMass (prepareAdjacency a active).pred ≤ AdjacencyCost.edgeCount a :=
   predecessorRows_mass a active (List.finRange n)
 
-/-- Bound valid for any fuel and every state satisfying the invariant.
-Queue emptiness/correctness still follows from the separate run_spec theorem. -/
+/-- The bound holds for every fuel value and every state satisfying the invariant. The separate
+theorem `run_spec` establishes correctness and queue exhaustion. -/
 theorem runTimed_bound (G : FiniteArena n) (K U : Finset (Fin n)) (i : Bool)
     (d : Data n) (hd : d.Realizes G K) (hU : U ⊆ K) (fuel : Nat)
     (s : State n) (P : Finset (Fin n)) (h : Inv G K U i s P) :
@@ -174,8 +174,8 @@ theorem attractorMaskTimed_value (a : Adjacency n) (active target : Vector Bool 
   simp only [attractorMaskTimed, AdjacencyCost.prepareAdjacencyTimed_value,
     maskAndTimed_value, initialMaskTimed_value, runTimed_value, attractorMask]
 
-/-- Complete linear abstract bound from already indexed adjacency and masks.
-M counts original edges, not just induced-subarena edges. No backend claim. -/
+/-- The attractor cost is linear in the vertex count and the original edge count `M`, including
+edges outside the active subarena. -/
 theorem attractorMaskTimed_linear (a : Adjacency n) (active target : Vector Bool n)
     (i : Bool) (hK : TotalOn a.toArena (maskSet active)) :
     (attractorMaskTimed a active target i).2 ≤
@@ -215,21 +215,9 @@ example : (attractorMaskTimed AdjacencyRegression.split #v[true, true, false]
 example : (attractorMaskTimed AdjacencyRegression.split #v[true, true, true]
     #v[false, true, false] false).2 ≤ 345 := by decide
 example : (attractorMaskTimed AdjacencyRegression.empty #v[] #v[] true).2 ≤ 20 := by decide
--- Force a FIFO reversal rather than only testing a front-list pop.
+-- This case exercises a reversal of the rear list.
 example : (popTimed (⟨[], [2, 1, 0]⟩ : Queue Nat)).1 =
     some (0, ⟨[1, 2], []⟩) := by rfl
 example : (popTimed (⟨[], [2, 1, 0]⟩ : Queue Nat)).2 = 10 := by decide
 
-#print axioms pendingMass_insert
-#print axioms bucketMass_set
-#print axioms scatterPred_mass
-#print axioms predecessorRows_mass
-#print axioms prepareAdjacency_mass
-#print axioms runTimed_bound
-#print axioms runMaskTimed_bound
-#print axioms initialMaskTimed_value
-#print axioms initialMaskTimed_bound
-#print axioms attractorMaskTimed_value
-#print axioms attractorMaskTimed_linear
-#print axioms attractorMaskTimed_spec
 end BuchiSolver.Worklist.QueueCost

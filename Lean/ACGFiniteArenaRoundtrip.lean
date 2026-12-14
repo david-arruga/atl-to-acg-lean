@@ -166,6 +166,4 @@ theorem successor_complete_nonstate
       subst z
       exact ⟨Vertex.bot, by simp [successors], rfl⟩
 
-#print axioms successor_complete_nonstate
-
 end ACGFiniteArenaRoundtrip
