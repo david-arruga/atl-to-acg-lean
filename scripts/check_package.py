@@ -44,6 +44,8 @@ def check_sources(root: Path, record: dict) -> int:
 def check_dependencies(root: Path, record: dict, used: bool = False) -> int:
     lock = json.loads((root / 'lake-manifest.json').read_text())
     config = tomllib.loads((root / 'lakefile.toml').read_text())
+    if config.get('name') != 'ATL_LEAN' or lock.get('name') != config['name']:
+        raise ValueError('Unexpected root Lake package name')
     if lock['packagesDir'] != '.lake/packages':
         raise ValueError('Unexpected public package directory')
     packages = lock['packages']
