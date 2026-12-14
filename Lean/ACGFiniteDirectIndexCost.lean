@@ -1,22 +1,10 @@
 import ACGFiniteDirectSolver
 
 /-!
-Cost of REINDEXING PREPARED structural successor rows.
+# Cost of indexing prepared rows
 
-The executable functions below receive an already materialized vertex list
-and rows. They actually perform each linear lookup and construct the output
-index lists. Erasing the counters gives the indices used by directSuccRow.
-
-The parameter k prices ONE Boolean equality query in an ABSTRACT operation
-model. A list case, list constructor and natural increment have unit prices.
-No constant-time implementation of equality on the structured Vertex type
-is claimed. No bit complexity, backend allocation/GC or physical runtime is
-certified. Proof attachment and Fin bounds are erased by the representation.
-
-Preparing vertexList, structural successor rows (including their dedup),
-source-position lookups, owner/Buchi vectors and vector packaging are NOT
-charged here. They are distinct remaining construction obligations. This
-module is not a complete arena-construction or model-checker cost theorem.
+Each target is located by a linear search in the supplied vertex list. The budget counts
+these lookups and the resulting index lists; row generation is charged separately.
 -/
 namespace ACGFiniteDirectIndexCost
 
@@ -108,7 +96,7 @@ theorem indexRowsTimed_bound (k : Nat) (vertices : List α) (rows : List (List �
       Nat.add_mul xs.length (rowMass xss) (4 + (k + 3) * vertices.length)]
     omega
 
--- Kernel-checked computation examples, not asymptotic evidence by sampling.
+-- Examples of index lookup and row construction.
 example : idxOfTimed 1 (7 : Nat) [] = (0, 1) := by decide
 example : idxOfTimed 1 (7 : Nat) [7, 7] = (0, 3) := by decide
 example : idxOfTimed 1 (9 : Nat) [1, 2, 3] = (3, 13) := by decide
@@ -127,7 +115,7 @@ variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- Exact value bridge: the timed output is the existing direct row's indices. -/
+/-- The timed traversal returns the indices of the direct successor row. -/
 theorem reindex_row_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
@@ -150,8 +138,8 @@ theorem reindex_row_indices_valid
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
   exact v.isLt
 
-/-- Proof-level description of the prepared structural rows. Their generation
-is deliberately outside indexRowsTimed's input boundary. -/
+/-- Structural rows supplied to `indexRowsTimed`. Their generation is accounted for
+separately. -/
 def structuralRows
     (E : Listing C) (letter : S → P → Bool)
     (is : List (VertexIndex C p E letter)) : List (List (Vertex C p)) :=
@@ -170,7 +158,7 @@ theorem structuralRows_mass
       Vector.getElem_ofFn, directSuccRow, List.length_map, List.length_attach] using
       congrArg ((successorList C p E letter (vertexAt C p E letter i)).length + ·) ih
 
-/-- Values of ALL reindexed rows match the direct adjacency, in source order. -/
+/-- Values of all reindexed rows match the direct adjacency, in source order. -/
 theorem reindex_all_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool)
     (is : List (VertexIndex C p E letter)) :
@@ -184,7 +172,7 @@ theorem reindex_all_value
   exact (ListIndex.mapIndicesTimed_value k _ _).symm.trans
     (reindex_row_value C p k E letter i)
 
-/-- Prepared-row reindexing cost, expressed using the SAME n,m as the verified
+/-- Prepared-row reindexing cost, expressed using the same n,m as the verified
 solver input. This is O(n + (1+k)*n*m) for nonempty n, not a full arena bound. -/
 theorem reindex_all_bound
     (k : Nat) (E : Listing C) (letter : S → P → Bool) :
@@ -203,7 +191,7 @@ theorem reindex_all_bound
   simpa only [structuralRows, List.length_map, List.length_finRange,
     direct_edgeCount_eq] using h
 
-/-- The actual initial lookup is also instrumented; it is not free. -/
+/-- Cost of looking up the initial configuration. -/
 theorem initial_lookup_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool) :
     (ListIndex.idxOfTimed k (initialVertex C p) (vertexList C p E letter)).1 =

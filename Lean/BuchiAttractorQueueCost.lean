@@ -3,16 +3,11 @@ import BuchiAttractorAdjacencyCost
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
-Explicit abstract work of the EXISTING FIFO loop.
+# Amortized queue operations
 
-Indexed reads/writes, bounded comparisons, natural arithmetic, and elementary
-list/record operations have unit budgets. Branch budgets below are explicit
-conservative constants, not measured machine instructions. Reverse traversals
-are charged linearly, then amortized by twice the rear-list length.
-
-The instrumented routines erase to the production routines. Their own cost
-bookkeeping is not the work being measured. Backend copying, allocation in
-bytes, stack/GC and bit-complexity remain outside this abstract model.
+The operation model charges indexed reads and writes, bounded comparisons, arithmetic and
+elementary list and record operations. A potential of twice the rear-list length pays for
+reversal. Instrumentation erases to the queue algorithm.
 -/
 namespace BuchiSolver.Worklist.QueueCost
 
@@ -209,7 +204,7 @@ theorem advanceTimed_potential (d : Data n) (i : Bool) (s : State n) (w : Fin n)
   rw [hq]
   omega
 
-/-- Work instrumentation follows the same fuel and same actual states. -/
+/-- Instrumentation preserves the fuel and sequence of queue states. -/
 def runTimed (d : Data n) (i : Bool) : Nat → State n → State n × Nat
   | 0, s => (s, 1)
   | fuel + 1, s =>

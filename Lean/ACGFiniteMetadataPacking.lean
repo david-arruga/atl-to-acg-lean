@@ -1,14 +1,10 @@
 import ACGFiniteVectorPackingCost
 
 /-!
-Owner/Buchi computation and packing of three actual vectors. The Buchi test
-on a state includes the instrumented store-node lookup; it is not priced as a
-constant oracle. Other bounded constructor tests have an abstract charge 2.
-The list-to-array builders and all Nat-to-Fin traversals are charged.
+# Packing owners and Büchi labels
 
-The dimension and index bounds are proofs, not unverified input assertions.
-The vectors consume the supplied lists. No call to the reference adjacency,
-vertex enumeration, or Vector.ofFn is made by these executable functions.
+The state acceptance test includes the store lookup. The resulting vectors supply the
+indexed solver with its arena data.
 -/
 namespace ACGFiniteMetadataPacking
 

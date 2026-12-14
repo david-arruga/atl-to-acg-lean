@@ -268,12 +268,12 @@ The case proofs and assembly are in [ATLCompilation.lean](../Lean/ATLCompilation
 |---|---|
 | Meaning of normalization and normalized negation | `normalize_correct`, `negate_correct` |
 | Boolean and next cases | `finite_truth_acceptance`, `finite_lit_acceptance`, `finite_conj_acceptance`, `finite_disj_acceptance`, `finite_next_correct_step` |
-| Positive globally | [`finite_globally_sound`](../Lean/ATLCompilation.lean#L1942), [`finite_globally_complete`](../Lean/ATLCompilation.lean#L2193) |
-| Positive until | [`finite_until_sound`](../Lean/ATLCompilation.lean#L1459), [`finite_until_complete`](../Lean/ATLCompilation.lean#L1814) |
-| Negative globally | [`finite_neg_globally_sound`](../Lean/ATLCompilation.lean#L2312), [`finite_neg_globally_complete`](../Lean/ATLCompilation.lean#L2458) |
-| Negative until | [`finite_neg_until_sound`](../Lean/ATLCompilation.lean#L2570), [`finite_neg_until_complete`](../Lean/ATLCompilation.lean#L2981) |
-| Assemble the normalized-form cases | [`finite_correct`](../Lean/ATLCompilation.lean#L3223) |
-| Return to arbitrary ATL input | [`compile_correct`](../Lean/ATLCompilation.lean#L3285), using normalization correctness |
+| Positive globally | [`finite_globally_sound`](../Lean/ATLCompilation.lean#L1949), [`finite_globally_complete`](../Lean/ATLCompilation.lean#L2200) |
+| Positive until | [`finite_until_sound`](../Lean/ATLCompilation.lean#L1466), [`finite_until_complete`](../Lean/ATLCompilation.lean#L1821) |
+| Negative globally | [`finite_neg_globally_sound`](../Lean/ATLCompilation.lean#L2319), [`finite_neg_globally_complete`](../Lean/ATLCompilation.lean#L2465) |
+| Negative until | [`finite_neg_until_sound`](../Lean/ATLCompilation.lean#L2577), [`finite_neg_until_complete`](../Lean/ATLCompilation.lean#L2988) |
+| Assemble the normalized-form cases | [`finite_correct`](../Lean/ATLCompilation.lean#L3230) |
+| Return to arbitrary ATL input | [`compile_correct`](../Lean/ATLCompilation.lean#L3294), using normalization correctness |
 | Relate runs to the acceptance-game formulation | `compile_history_correct`, `compile_positional_correct`, `compile_accepts_iff` |
 
 Follow a selected case rather than reading thousands of lines in file order. An exact [results inventory](RESULTS.md) and [module map](PROJECT_MAP.md) provide the technical continuation of this conceptual route.
@@ -289,9 +289,9 @@ theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     AcceptsCGS C (compile f).automaton ↔ models C C.s0 f
 ```
 
-`P`, `Agt` and `S` are the types of proposition names, agents and system states. The quantifiers range over formulas and compatible CGSs, not over an example chosen in advance. `(compile f).automaton` is the constructed automaton; `↔` states both implications. See [the declaration](../Lean/ATLCompilation.lean#L3362).
+`P`, `Agt` and `S` are the types of proposition names, agents and system states. The quantifiers range over formulas and compatible CGSs, not over an example chosen in advance. `(compile f).automaton` is the constructed automaton; `↔` states both implications. See [the declaration](../Lean/ATLCompilation.lean#L3368).
 
-`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract `Correct`, proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3285), additionally makes the quantification over arbitrary starting states explicit.
+`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract `Correct`, proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3294), additionally makes the quantification over arbitrary starting states explicit.
 
 The finite automaton does not make the input CGS finite. Local move sizes may vary across system states; do not silently impose one global action bound merely because each local set is finite. State-history strategies are not replaced by observation-history strategies.
 

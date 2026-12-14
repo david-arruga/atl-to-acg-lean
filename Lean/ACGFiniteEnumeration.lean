@@ -1,20 +1,10 @@
 import ACGFiniteArena
 
 /-!
-Executable list enumeration for the concrete finite ACG × CGS arena.
+# Enumerating the acceptance game
 
-A mathematical `Fintype` packages a finite set, but turning an unordered
-`Finset` into an execution order is not the representation used here. The
-solver-facing layer instead receives an explicit complete listing of CGS
-states, coalition codes and local coalition-move codes. This keeps the
-numbering data executable and exposes, rather than hides, the representation
-contract needed by the later `Fin n` indexing step.
-
-The list deliberately enumerates the same closed vertex universe as
-`ACGFiniteArena.vertices`, including locally well-typed atoms and move choices
-that need not be reachable from a compiled transition. This module still does
-NOT construct `BuchiSolver.Worklist.Adjacency n` and does NOT prove whole-game
-winning-region equivalence with the reduced/full semantic acceptance game.
+Explicit listings order the states, coalition masks and moves. The canonical vertex list is
+obtained by concatenating the vertex families and removing duplicates.
 -/
 namespace ACGFiniteEnumeration
 
@@ -204,7 +194,7 @@ def rawVertexList (E : Listing C) (letter : S → P → Bool) : List (Vertex C p
     atomVertexList C p E ++ boxVertexList C p E ++ diaVertexList C p E ++
     [.top, .bot]
 
-/-- Canonical duplicate-free list used by the future `Fin n` layer. -/
+/-- The duplicate-free vertex list underlying the `Fin n` indices. -/
 def vertexList (E : Listing C) (letter : S → P → Bool) : List (Vertex C p) :=
   (rawVertexList C p E letter).dedup
 
@@ -260,8 +250,7 @@ theorem vertexList_nodup (E : Listing C) (letter : S → P → Bool) :
     (vertexList C p E letter).Nodup := by
   exact List.nodup_dedup _
 
-/-- Every locally generated successor has an executable list index waiting for
-it. This is the list-level closure theorem used by the future adjacency rows. -/
+/-- Every locally generated successor occurs in the vertex list and therefore has an index. -/
 theorem successors_mem_vertexList [Fintype S]
     (E : Listing C) (letter : S → P → Bool)
     {v w : Vertex C p} (hw : w ∈ successors C p letter v) :

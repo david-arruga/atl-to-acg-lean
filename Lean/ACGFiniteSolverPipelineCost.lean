@@ -2,12 +2,10 @@ import ACGFiniteEdgeFamilies
 import BuchiSolverIndexedCost
 
 /-!
-Composition of the concrete finite-arena size bounds with the already verified
-abstract-operation cost of the indexed Büchi solver.
+# Büchi solver cost on the generated game
 
-This file concerns the solver once the adjacency and Büchi vector have been
-materialized.  It does NOT charge for constructing `vertexList`, `succRow`,
-`adjacency`, labels, or the ATL front end.
+The vertex and edge bounds control the indexed solver's work once the adjacency and Büchi
+mask are available. Construction costs are accounted for separately.
 -/
 namespace ACGFiniteSolverPipelineCost
 
@@ -32,7 +30,7 @@ theorem arenaSize_pos (E : Listing C) (letter : S → P → Bool) :
   exact List.length_pos_iff_exists_mem.mpr
     ⟨(Vertex.top : Vertex C p), top_mem_vertexList C p E letter⟩
 
-/-- Concrete solver-cost composition for the actual adjacency used by the
+/-- Concrete solver-cost composition for the adjacency used by the
 end-to-end correctness theorem. -/
 theorem solveMaskTimed_arena_bound
     (E : Listing C) (letter : S → P → Bool) :

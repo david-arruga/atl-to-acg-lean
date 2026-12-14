@@ -1,16 +1,10 @@
 import ACGFinitePackedArena
 
 /-!
-A complete decision run from Program + Listing + Boolean letter.
+# Deciding acceptance of a compiled program
 
-The vertex/row constructor runs ONCE. Its vertex list is shared by packing
-and the instrumented initial lookup; the solver consumes the computed package.
-No reference vertexList, initialIndex or adjacency is evaluated by the wrapper.
-Those objects occur only in its specifications and erased proofs.
-
-This module does not compile an Input or construct/parse Listing. All costs
-retain the explicit abstract-query/record model of the existing components,
-including their representation factors; they are not physical runtime bounds.
+Arena packing and initial lookup share the generated vertex list. The solver computes the
+winning mask, whose initial bit determines the answer.
 -/
 namespace ACGFiniteProgramDecision
 
@@ -38,8 +32,7 @@ theorem attachInitial_eq (d : Sigma SolverInput) (j : Nat) (h : j < d.1)
   subst j
   rfl
 
-/-- One solver execution and one in-bounds read of its actual output vector.
-There is no optional/default answer for malformed or missing positions. -/
+/-- Solve the game and read the winning mask at the certified initial index. -/
 def solveInitialTimed (d : Sigma PointedInput) : Bool × Nat :=
   let r := Cost.solveMaskTimed d.2.input.arena d.2.input.buchi
   (r.1[d.2.initial.val], r.2 + 1)
@@ -48,9 +41,8 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- Pack and locate the start using the SAME supplied vertex list. The two
-canonical equalities are proved by the caller, not new semantic assumptions.
-Four record-operation units cover initial-vertex construction and attachment. -/
+/-- Packing and initial lookup use the same vertex list, with its canonical order certified
+by the caller. -/
 def pointKnownTimed (k : Nat) (E : Listing C) (letter : S → P → Bool)
     (vs : List (Vertex C p)) (rows : List (List Nat))
     (hv : vs = vertexList C p E letter) (hr : rows = canonicalRows C p E letter) :
@@ -119,8 +111,8 @@ def preparePointedTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (prepareIndexedRowsTimed_vertices C p k prep a row E letter)
     (prepareIndexedRowsTimed_rows C p k prep a row E letter)
 
-/-- The old arena budget plus initial lookup and attachment, not a second
-arena-construction cost. This function is a proof-side specification only. -/
+/-- Add the initial lookup and attachment costs to the arena budget. The specification refers
+to the same arena construction. -/
 def pointedBudget (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) : Nat :=
@@ -185,7 +177,7 @@ theorem runProgramTimed_bound (k : Nat)
   simp only [runProgramTimed, preparePointedTimed_value, programDecisionBudget]
   omega
 
-/-- Generic semantic correctness for the same actually executed decision. -/
+/-- The decision bit is true exactly when the program automaton accepts the game structure. -/
 theorem runProgramTimed_iff_accepts (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)
@@ -195,8 +187,8 @@ theorem runProgramTimed_iff_accepts (k : Nat)
   rw [runProgramTimed_value, direct_solveMask_bit_eq]
   exact solveMask_initialIndex_iff_accepts C p E letter hletter
 
-/-- Logical ATL specialization; the abstract encodeCoal bridge is still
-noncomputable. The executable definition above takes a concrete Program. -/
+/-- Logical specialization via the noncomputable coalition encoder. The executable interface
+takes a concrete program. -/
 theorem atl_program_decision_certificate (f : ATLForm P Agt) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)

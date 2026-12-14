@@ -2,11 +2,16 @@ import ATL
 import Mathlib.Data.Fintype.Defs
 import Mathlib.Data.Finset.Lattice.Fold
 
+/-!
+# Alternating automata and acceptance conditions
+
+Positive Boolean transitions describe branching obligations. Büchi and co-Büchi conditions
+constrain the infinite branches of a run.
+-/
+
 open Classical
 
--- =====================================================================
--- 1. FÓRMULAS BOOLEANAS POSITIVAS Y SUS DOS OPERACIONES DUALES
--- =====================================================================
+/-! ### Positive Boolean formulas and duality -/
 
 inductive PosBool (X : Type)
   | top : PosBool X
@@ -22,7 +27,7 @@ def evalPosBool {X : Type} (Y : X → Prop) : PosBool X → Prop
   | .and f g => evalPosBool Y f ∧ evalPosBool Y g
   | .or f g => evalPosBool Y f ∨ evalPosBool Y g
 
-/-- Dual estructural: conserva los nombres de los átomos. -/
+/-- Structural duality preserves atom names. -/
 def dualPosBool {X : Type} : PosBool X → PosBool X
   | .top => .bot
   | .bot => .top
@@ -63,7 +68,7 @@ theorem evalPosBool_dual {X : Type} (Y : X → Prop) (f : PosBool X) :
       rw [ihf, ihg]
       exact not_or.symm
 
-/-- Renombrado de átomos, sin introducir negación booleana en la sintaxis. -/
+/-- Rename atoms without introducing negation into the Boolean syntax. -/
 def mapPosBool {X Y : Type} (iota : X → Y) : PosBool X → PosBool Y
   | .top => .top
   | .bot => .bot
@@ -71,7 +76,7 @@ def mapPosBool {X Y : Type} (iota : X → Y) : PosBool X → PosBool Y
   | .and f g => .and (mapPosBool iota f) (mapPosBool iota g)
   | .or f g => .or (mapPosBool iota f) (mapPosBool iota g)
 
-/-- Dual con nombres de estados transformados; no coincide con el dual estructural. -/
+/-- Duality with renaming also transforms the destination states. -/
 def dualWithAtoms {X : Type} (iota : X → X) (f : PosBool X) : PosBool X :=
   mapPosBool iota (dualPosBool f)
 
@@ -93,25 +98,23 @@ theorem evalPosBool_dualWithAtoms {X : Type} (Y : X → Prop)
       rw [ihf, ihg]
       exact not_or.symm
 
--- =====================================================================
--- 2. RECURRENCIA BÜCHI Y CO-BÜCHI
--- =====================================================================
+/-! ### Büchi and co-Büchi objectives -/
 
 abbrev Word (Alphabet : Type) := Nat → Alphabet
 
-/-- Estados que aparecen arbitrariamente tarde. -/
+/-- States occurring arbitrarily late in a sequence. -/
 def Inf {Q : Type} (pi : Nat → Q) : Q → Prop :=
   fun q => ∀ n, ∃ m, n ≤ m ∧ pi m = q
 
-/-- Recurrencia de F: válida también sobre conjuntos infinitos de vértices. -/
+/-- Infinitely many visits to `F`, also for infinite vertex sets. -/
 def buchiCondition {Q : Type} (F : Q → Prop) (pi : Nat → Q) : Prop :=
   ∀ n, ∃ m, n ≤ m ∧ F (pi m)
 
-/-- Permanencia eventual en el conjunto bueno C. -/
+/-- Eventual permanence in the set `C`. -/
 def cobuchiCondition {Q : Type} (C : Q → Prop) (pi : Nat → Q) : Prop :=
   ∃ n, ∀ m, n ≤ m → C (pi m)
 
-/-- Formulación mediante un estado recurrente: equivalente a Büchi si Q es finito. -/
+/-- Recurrence of a single accepting state, equivalent to Büchi acceptance for finite `Q`. -/
 def recurrentStateBuchi {Q : Type} (F : Q → Prop) (pi : Nat → Q) : Prop :=
   ∃ q, Inf pi q ∧ F q
 
@@ -122,7 +125,7 @@ theorem buchi_of_recurrent_state {Q : Type} {F : Q → Prop} {pi : Nat → Q}
   obtain ⟨m, hnm, heq⟩ := hq n
   exact ⟨m, hnm, by rw [heq]; exact hF⟩
 
-/-- La hipótesis finita justifica la notación Inf empleada para estados de autómata. -/
+/-- Finiteness justifies the characterization of Büchi acceptance by recurrent states. -/
 theorem buchi_iff_recurrentState_of_fintype {Q : Type} [Fintype Q]
     (F : Q → Prop) (pi : Nat → Q) :
     buchiCondition F pi ↔ recurrentStateBuchi F pi := by
@@ -163,7 +166,8 @@ theorem cobuchi_iff_Inf_of_fintype {Q : Type} [Fintype Q]
   rw [cobuchi_iff_not_buchi_complement, buchi_iff_recurrentState_of_fintype]
   simp only [recurrentStateBuchi, not_exists, not_and, not_not]
 
-/-- Contraejemplo a omitir la finitud: visitar estados nuevos aceptantes sí es Büchi. -/
+/-- On an infinite state space a run may visit only fresh accepting states and still satisfy
+Büchi. -/
 theorem buchi_distinct_accepting :
     buchiCondition (fun _ : Nat => True) (fun n => n) :=
   fun n => ⟨n, Nat.le_refl n, True.intro⟩
@@ -175,12 +179,10 @@ theorem no_recurrent_state_in_nat_sequence :
   change m = q at heq
   omega
 
--- =====================================================================
--- 3. DOMINIO DE EJECUCIÓN Y RAMAS REALES
--- =====================================================================
+/-! ### Run domains and branches -/
 
-/-- Árbol con raíz y dominio explícito; puede tener hojas.
-Las etiquetas fuera del dominio son irrelevantes para la semántica. -/
+/-- A rooted tree with explicit domain and possible leaves. Labels outside the domain have no
+semantic effect. -/
 structure RunTree (Label : Type) where
   nodes : List Nat → Prop
   root : nodes []
@@ -212,11 +214,9 @@ theorem singletonRun_no_branch {Label : Type} (q : Label)
   rw [hi, h.1] at hx
   simp at hx
 
--- =====================================================================
--- 4. AUTÓMATAS ALTERNANTES SOBRE PALABRAS
--- =====================================================================
+/-! ### Alternating word automata -/
 
-/-- Datos de transición; IsFinite delimita los autómatas finitos de la tesis. -/
+/-- Transition data for a word automaton. The predicate `IsFinite` restricts the state space. -/
 structure ABW (Alphabet Q : Type) where
   q0 : Q
   delta : Q → Alphabet → PosBool Q
@@ -237,7 +237,7 @@ def ABWLanguage {Alphabet Q : Type} (A : ABW Alphabet Q) (w : Word Alphabet) : P
   ∃ r : ABWRun Q, validABWRun A w r ∧
     ∀ branch, RunBranch r branch → buchiCondition A.F (fun n => r.label (branch n))
 
-/-- Top admite terminar en la raíz, incluso si no hay ningún estado Büchi. -/
+/-- A true transition allows termination at the root even when the Büchi set is empty. -/
 theorem ABW_accepts_if_initial_top {Alphabet Q : Type}
     (A : ABW Alphabet Q) (w : Word Alphabet) (htop : A.delta A.q0 (w 0) = .top) :
     ABWLanguage A w := by
@@ -261,9 +261,7 @@ theorem ABW_rejects_if_initial_bot {Alphabet Q : Type}
   rw [hbot] at h
   exact h
 
--- =====================================================================
--- 5. AUTÓMATAS ALTERNANTES SOBRE ÁRBOLES COMPLETOS K-ARIOS
--- =====================================================================
+/-! ### Alternating automata on full trees -/
 
 structure ABT (Alphabet Q : Type) (k : Nat) where
   q0 : Q
@@ -277,7 +275,7 @@ abbrev TreeNode (k : Nat) := List (Fin k)
 abbrev InputTree (Alphabet : Type) (k : Nat) := TreeNode k → Alphabet
 abbrev ABTRun (Q : Type) (k : Nat) := RunTree (TreeNode k × Q)
 
-/-- Los índices de hijos de la ejecución y las direcciones de entrada son distintos. -/
+/-- Child indices in a run need not coincide with directions in the input tree. -/
 def validABTRun {Alphabet Q : Type} {k : Nat} (A : ABT Alphabet Q k)
     (tree : InputTree Alphabet k) (r : ABTRun Q k) : Prop :=
   r.label [] = ([], A.q0) ∧
@@ -295,18 +293,16 @@ def ABTLanguage {Alphabet Q : Type} {k : Nat} (A : ABT Alphabet Q k)
     ∀ branch, RunBranch r branch →
       buchiCondition A.B (fun n => (r.label (branch n)).2)
 
--- =====================================================================
--- 6. NO VACUIDAD Y COMPROBACIÓN UNIVERSAL DE TRAZAS
--- =====================================================================
+/-! ### Nonemptiness and universal trace checking -/
 
-/-- No vacuidad del lenguaje de palabras; no es por sí sola satisfactibilidad ATL. -/
+/-- Nonemptiness of the word language, distinct from ATL satisfiability. -/
 def Satisfiable {Alphabet Q : Type} (A : ABW Alphabet Q) : Prop :=
   ∃ w : Word Alphabet, ABWLanguage A w
 
 def LegalCGSPath {P Agt S : Type} (C : CGS P Agt S) (s : S) (lambda : Path S) : Prop :=
   lambda 0 = s ∧ ∀ n, IsSuccessor C (lambda n) (lambda (n + 1))
 
-/-- Comprobación universal de trazas legales por un ABW, no aceptación ATL por un ACG. -/
+/-- Universal acceptance of legal traces by a word automaton, distinct from ACG acceptance. -/
 def ModelChecks {P Agt S Q : Type} (C : CGS P Agt S) (s : S)
     (A : ABW (P → Prop) Q) : Prop :=
   ∀ lambda : Path S, LegalCGSPath C s lambda →
@@ -327,7 +323,6 @@ theorem out_paths_legal {P Agt S : Type} (C : CGS P Agt S) (A : Agt → Prop)
 
 #print axioms evalPosBool_mono
 #print axioms no_recurrent_state_in_nat_sequence
-
 
 /-- Every satisfying positive model has a finite submodel.
 The original model itself need not be finite. -/
@@ -357,7 +352,6 @@ theorem evalPosBool_finite_support {X : Type} (H : X → Prop) (f : PosBool X)
       exact ⟨xs, hs, Or.inr he⟩
 
 #print axioms evalPosBool_finite_support
-
 
 /- Unfold an arbitrary finitely branching system into a Nat-indexed run tree. -/
 namespace FiniteUnfold
@@ -441,7 +435,6 @@ theorem child_labels {X L : Type} (arity : X → Nat) (next : (x : X) → Fin (a
 #print axioms child_labels
 
 end FiniteUnfold
-
 
 namespace FiniteUnfold
 

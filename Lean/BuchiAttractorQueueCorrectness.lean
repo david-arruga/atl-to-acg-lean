@@ -1,12 +1,10 @@
 import BuchiAttractorQueue
 
 /-!
-Functional refinement of the FIFO/counter attractor to the verified
-fixed-point attractor. Processed vertices are ghost proof data: they
-are NOT recomputed or stored by the executable loop.
+# Equivalence of queue and fixed-point attractors
 
-TotalOn is the same total-subarena requirement as the thesis algorithm.
-No time bound or correctness of the whole model-checker is asserted here.
+The proof records which vertices have been processed. The executable state needs only the
+queue, marks and counters. Correctness assumes totality of the active subarena.
 -/
 namespace BuchiSolver.Worklist
 
@@ -120,7 +118,7 @@ private theorem nodup_append_of_separate {α : Type} (xs ys : List α)
       · exact hsep x List.mem_cons_self hm
     · exact ih hh.2 (fun v hv => hsep v (List.mem_cons_of_mem _ hv))
 
-/-- Preserve the invariant using ONLY the predecessor list of the popped vertex.
+/-- Preserve the invariant using only the predecessor list of the popped vertex.
 The semantic proof refers to processed P, not all currently marked vertices. -/
 theorem advance_inv (G : FiniteArena n) (K U P : Finset (Fin n)) (i : Bool)
     (d : Data n) (hd : d.Realizes G K) (hU : U ⊆ K)
@@ -260,7 +258,7 @@ theorem processed_card_lt (P : Finset (Fin n)) (w : Fin n) (hw : w ∉ P) :
   have hc : (insert w P).card = P.card + 1 := by simp [hw]
   omega
 
-/-- n minus the number already processed bounds ALL remaining dequeues.
+/-- n minus the number already processed bounds all remaining dequeues.
 In particular the zero-fuel branch cannot leave pending work on valid input. -/
 theorem run_spec (G : FiniteArena n) (K U : Finset (Fin n)) (i : Bool)
     (d : Data n) (hd : d.Realizes G K) (hU : U ⊆ K) (fuel : Nat)
@@ -302,7 +300,7 @@ theorem attractorPrepared_correct (G : FiniteArena n) (K U : Finset (Fin n))
   exact (run_spec G K U i d hd hU n (initial d U) ∅
     (initial_inv G K U i d hd hK hU) (by simp)).2
 
-/-- Functional equality for every current TOTAL subarena, including empty K.
+/-- Functional equality for every current total subarena, including empty K.
 Out-of-K targets are intersected away by both executable implementations. -/
 theorem attractorQueue_correct (G : FiniteArena n) (K : Finset (Fin n))
     (i : Bool) (U : Finset (Fin n)) (hK : TotalOn G K) :
@@ -345,7 +343,7 @@ def emptyArena : FiniteArena 0 where
   succ := Fin.elim0
   total v := Fin.elim0 v
 
--- Opponent waits for BOTH successors; player needs only ONE.
+-- Opponent waits for both successors; player needs only one.
 example : attractorQueue splitArena Finset.univ true {1} = {1} := by decide
 example : attractorQueue splitArena Finset.univ false {1} = {0, 1} := by decide
 example : attractorQueue splitArena Finset.univ true {1, 2} = Finset.univ := by decide

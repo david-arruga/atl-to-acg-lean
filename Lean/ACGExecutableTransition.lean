@@ -2,14 +2,10 @@ import ATLExecutable
 import ACGMinimalSupports
 
 /-!
-Executable transition instantiation and exact minimal supports for the finite
-ACG arena. References are resolved BEFORE supports are compared, so aliases of
-the same destination do not masquerade as distinct obligations. Coalition codes
-remain explicit; injectivity of their semantic decoding is proved for the
-compiler's Boolean membership codes, not imposed as an unproved input condition.
+# Executable transitions and minimal supports
 
-This module does not yet enumerate strategic moves or construct the whole arena.
-Local support reduction is distinguished from transport of winning strategies.
+Resolve destinations before comparing supports: two references may denote the same state.
+Faithful decoding of coalition codes then preserves minimality.
 -/
 namespace ACGExecutableTransition
 
@@ -53,7 +49,7 @@ def evaluate (resolve : R → Q) (letter : P → Bool) :
   | .conj f g => .and (evaluate resolve letter f) (evaluate resolve letter g)
   | .disj f g => .or (evaluate resolve letter f) (evaluate resolve letter g)
 
-/-- Equality to the EXISTING semantic evaluator, not a newly invented semantics. -/
+/-- The executable evaluator agrees with the semantic transition function. -/
 theorem evaluate_correct (coal : C → Agt → Prop) (resolve : R → Q)
     (letter : P → Bool) (d : Schema P C R) :
     mapPosBool (Atom.decode coal) (evaluate resolve letter d) =
@@ -116,7 +112,7 @@ theorem supports_decoded_exact [DecidableEq C] [DecidableEq Q]
     rw [evaluate_correct coal resolve letter d] at hs
     exact hs
 
-/-- The actual Boolean coalition interface has faithful decoding. -/
+/-- Boolean coalition codes decode injectively. -/
 theorem decodeCoal_injective : Function.Injective (@decodeCoal Agt) := by
   intro A B h
   funext a
@@ -124,8 +120,8 @@ theorem decodeCoal_injective : Function.Injective (@decodeCoal Agt) := by
   change (A a = true) = (B a = true) at ha
   cases hA : A a <;> cases hB : B a <;> simp_all
 
-/-- No external injectivity hypothesis for the compiler's native coalition codes.
-The target resolver may identify references: resolution already happened first. -/
+/-- Native coalition codes decode faithfully even when target resolution identifies
+references. -/
 theorem boolean_supports_decoded_exact [Fintype Agt] [DecidableEq Q]
     [DecidableEq (StrategicAtom Q Agt)] (resolve : R → Q) (letter : P → Bool)
     (d : Schema P (CoalitionCode Agt) R) (K : Finset (StrategicAtom Q Agt)) :
@@ -159,7 +155,7 @@ theorem emit_supports_bounds [DecidableEq C] [DecidableEq Q]
   exact ⟨(minimalSupports_card_le _).trans hb.1,
     fun H hH => (minimalSupports_support_card_le _ H hH).trans hb.2⟩
 
-/-- Direct entry point for the EXISTING occurrence-based compiled program. -/
+/-- Instantiate a transition of the occurrence-indexed program. -/
 def programSupports [DecidableEq C] (flip : C → C) (p : Program P C)
     (q : ProgramState p) (letter : P → Bool) : Finset (Finset (Atom C (ProgramState p))) :=
   supports (resolveRef p) letter (programSchema flip p q)

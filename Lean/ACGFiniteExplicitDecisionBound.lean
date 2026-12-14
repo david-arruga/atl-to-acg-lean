@@ -3,16 +3,11 @@ import ACGFiniteInputSolverCost
 import Mathlib.Tactic.GCongr
 
 /-!
-Closed, input-parameter polynomial for the SAME decideInputTimed execution.
-This is a proof-only upper bound on its already verified abstract counter;
-no executable definition, semantic assumption or previous theorem is changed.
+# An input-size bound for finite model checking
 
-N = coded formula node count; M = total joint-move volume of the supplied CGS;
-c = supplied coalition-list length; s = state-list length. All other arguments
-are the explicit abstract query/record prices of the existing implementation.
-The final polynomial has no generated rows, supports, vertices or edge sets as
-arguments. This conservative envelope is not a tight lower bound, a backend
-runtime certificate, or the complexity of the thesis's reduced representation.
+The polynomial bounds the counter returned by `decideInputTimed`. Its parameters are formula
+size `N`, joint-move volume `M`, coalition count `c`, state count `s` and the primitive
+operation prices. The bound concerns the expanded arena representation.
 -/
 namespace ACGFiniteExplicitDecisionBound
 
@@ -24,8 +19,7 @@ open ACGFiniteGlobalRowsCost ACGFinitePreparedRowsCost ACGFinitePackedArena
 open ACGFiniteProgramDecision ACGFiniteInputDecision ACGFiniteRowBudgetEnvelope
 open ACGFiniteProgramSupportCost BuchiSolver.Worklist
 
-/-- Exact polynomial rewriting of the existing vertexBudget, NOT an additional
-hypothesis about its value. L counts entries before global deduplication. -/
+/-- Polynomial form of `vertexBudget`, with `L` counting entries before global deduplication. -/
 def vertexPolynomial (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (r M c s : Nat) : Nat :=
   let q := 2 * r
@@ -113,8 +107,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- The only newly bounded data-dependent summand is the already accounted-for
-jobsBudget. Everything else is algebraic normalization of the previous bound. -/
+/-- Bound the job costs and collect the remaining terms of the program decision budget. -/
 theorem programDecisionBudget_le_polynomial (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool) :
@@ -174,7 +167,8 @@ theorem listing_states_card (E : Listing C) : E.states.length = Fintype.card S :
     E.states.length = E.states.toFinset.card := (List.toFinset_card_of_nodup E.states_nodup).symm
     _ = Fintype.card S := by rw [hset, Finset.card_univ]
 
-/-- Agent/state counts are exposed; no fixed-agent assumption is introduced. -/
+/-- The returned decision agrees with ATL satisfaction and its counter is bounded by the
+input polynomial, including the full coalition count. -/
 theorem input_polynomial_certificate (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)

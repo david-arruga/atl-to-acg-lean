@@ -1,14 +1,10 @@
 import ACGFiniteEnumeration
 
 /-!
-Move-volume accounting for the finite CGS representation.
+# Counting joint actions
 
-The thesis uses `d_s` for the number of complete joint decisions at a CGS state
-`s` and `T = sum_s d_s`. The executable arena, however, stores coalition and
-complementary move codes separately. This module bridges those two views.
-
-No new semantic assumption is introduced. The existing `CGS.num_moves_pos`
-field supplies a legal zero-based default code for every local move set.
+For each state the product of the coalition and complementary move counts equals the number
+of joint actions. Summing these counts over states gives the transition volume `T`.
 -/
 namespace ACGFiniteMoveVolume
 
@@ -86,7 +82,7 @@ def coalitionComplementEquiv (A : CoalitionCode Agt) (s : S) :
   right_inv := merge_restrict C A s
 
 /-- `0` is a valid zero-based local code because every CGS local move set is
-nonempty by the existing `num_moves_pos` field. -/
+nonempty by the `num_moves_pos` field. -/
 def defaultLocalCode (a : Agt) (s : S) : LocalMoveCode C a s :=
   ⟨0, lt_of_lt_of_le Nat.zero_lt_one (C.num_moves_pos a s)⟩
 
@@ -139,7 +135,7 @@ theorem coalition_card_le_joint (A : CoalitionCode Agt) (s : S) :
   exact Fintype.card_le_of_injective (extendCoalitionCode C A s)
     (extendCoalitionCode_injective C A s)
 
-/-- Thesis `d_s`: number of complete joint decisions at `s`. -/
+/-- Number of complete joint decisions at state `s`. -/
 def jointMoveCount (s : S) : Nat :=
   Fintype.card (JointMoveCode C s)
 
@@ -188,8 +184,7 @@ theorem listing_moves_pair_eq_joint [DecidableEq S]
     listing_moves_length C E (flipCoal A) s]
   exact coalitionMoveCount_pair C A s
 
-/-- Thesis move volume `T`, expressed over the explicit duplicate-free complete
-state listing used by the executable finite input. -/
+/-- Total joint-move volume `T` over the duplicate-free state listing. -/
 def moveVolume [DecidableEq S] (E : Listing C) : Nat :=
   (E.states.map (jointMoveCount C)).sum
 

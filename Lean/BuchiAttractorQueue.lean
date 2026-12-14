@@ -4,14 +4,11 @@ import Init.Data.Vector.OfFn
 import Mathlib.Data.List.FinRange
 
 /-!
-Executable FIFO/counter attractor kernel, with indexed arrays.
+# Attractor computation by predecessor propagation
 
-The preparation routine below is a simple finite scan, NOT a linear-time
-adjacency builder. Functional correctness and preparation cost are separate.
-The core processes only the predecessor list of each dequeued vertex.
-It decrements counters even for already marked vertices (an irrelevant
-extra update compared with the thesis); marking/enqueueing is still once.
-The counter invariant therefore holds for ALL vertices of the subarena.
+Each vertex enters the queue at most once. Processing a vertex decrements the counters of
+all its predecessors, including marked ones, so the counter invariant holds throughout the
+active subarena. The reference preparation scans vertex pairs.
 -/
 namespace BuchiSolver.Worklist
 
@@ -101,7 +98,7 @@ structure Data.Realizes (d : Data n) (G : FiniteArena n)
   degree : ∀ v : Fin n, d.degree[v.val] = (G.succ v ∩ K).card
 
 /-- Materialize all tables once. This deliberately simple adapter scans
-finite vertex pairs; NO linear preparation bound is claimed. -/
+finite vertex pairs; no linear preparation bound is claimed. -/
 def prepare (G : FiniteArena n) (K : Finset (Fin n)) : Data n where
   owner := Vector.ofFn G.owner
   pred := Vector.ofFn fun w => (vertices K).filter
@@ -219,7 +216,7 @@ def run (d : Data n) (i : Bool) : Nat → State n → State n
 def attractorPrepared (d : Data n) (i : Bool) (U : Finset (Fin n)) :
     Finset (Fin n) := marked (run d i n (initial d U))
 
-/-- Effective adapter from the existing arena; targets outside K are ignored,
+/-- Effective adapter from the arena; targets outside K are ignored,
 exactly as in BuchiSolver.attractor. Its contract requires TotalOn G K. -/
 def attractorQueue (G : FiniteArena n) (K : Finset (Fin n)) (i : Bool)
     (U : Finset (Fin n)) : Finset (Fin n) :=

@@ -1,11 +1,10 @@
 import ACGFiniteGlobalEnumeration
 
 /-!
-Construction cost of the global vertex list and its shared atom cache.
-The polynomial below is deliberately conservative; in particular a single
-move list is bounded by the full joint-move volume. These bounds are for the
-instrumented implementation and the explicitly priced Listing queries, NOT
-for the old uninstrumented constructor or machine runtime.
+# Cost of vertex enumeration
+
+The bound includes construction of the shared atom list and deduplication of the combined
+vertex list. It bounds each local move list by the total joint-move volume.
 -/
 namespace ACGFiniteGlobalEnumerationCost
 
@@ -18,7 +17,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
-/-- A state transition has at most two LIST entries, even before deduplication. -/
+/-- A state transition has at most two list entries, even before deduplication. -/
 theorem supportLeafTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (letter : S → P → Bool) (s : S) (q : ProgramState p) :
     (supportLeafTimed C p prep letter s q).2 ≤ programSupportBudget prep p.store.next + 10 ∧
@@ -105,7 +104,7 @@ theorem choiceFamilyTimed_bounds (a : AccessPrices) (E : Listing C) (dual : Bool
     (moveVolume C E * E.coalitions.length * qs.length) E.states
     (fun s _ => choiceStateTimed_bounds C p a E dual qs s)
 
-/-- Upper INPUT length to final vertex deduplication, not deduplicated output size. -/
+/-- Upper input length to final vertex deduplication, not deduplicated output size. -/
 def rawSizeUpper (q atoms M c s : Nat) : Nat :=
   q * s + (2 * q) * s + atoms * s + (M * c * q) * s + (M * c * q) * s + 2
 
@@ -145,7 +144,8 @@ theorem atomsFromStatesTimed_bound (E : Listing C) (qs : List (ProgramState p)) 
     (fun q _ => atomBlockTimed_bound p E.coalitions q)
     (fun q _ => Nat.le_of_eq (atomBlockTimed_length p E.coalitions q))
 
-/-- q = two polarities per stored pair; atoms = the FULL coalition universe. -/
+/-- There are two signed states per stored pair; the atom list ranges over all coalition
+masks. -/
 def vertexBudget (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (r M c s : Nat) : Nat :=
   let q := 2 * r
@@ -154,7 +154,7 @@ def vertexBudget (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     rawBudget (programSupportBudget prep r) a q atoms M c s +
     dedupBudget a.vertexEq (rawSizeUpper q atoms M c s) + 3
 
-/-- No new semantic assumptions: the move bound is derived from Listing and CGS. -/
+/-- The move bound follows from the listing and the CGS action counts. -/
 theorem prepareVerticesTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool) :
     (prepareVerticesTimed C p prep a E letter).2 ≤

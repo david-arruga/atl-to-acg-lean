@@ -21,10 +21,10 @@ This is soundness AND completeness, not only well-typed transitions or successfu
 |---|---|---|
 | `ATLCompilation.normalize_correct` | Normalization preserves the signed meaning of the input. | [ATLCompilation.lean](../Lean/ATLCompilation.lean) |
 | `ATLCompilation.finite_correct` | Run acceptance from an indexed candidate equals the truth of its formula label. This assembles the Boolean and temporal cases. | [ATLCompilation.lean](../Lean/ATLCompilation.lean) |
-| `ATLCompilation.compile_correct` | The run-based compilation contract for every ATL formula. | [Final assembly](../Lean/ATLCompilation.lean#L3285) |
-| `ATLCompilation.compile_accepts_iff` | The same compilation theorem at the model's initial state using `AcceptsCGS`. | [Acceptance statement](../Lean/ATLCompilation.lean#L3362) |
-| `ATLCompilation.formula_compile_run_correct` | Correctness of the formula-labelled presentation, at any starting state. | [Formula-labelled result](../Lean/ATLCompilation.lean#L3787) |
-| `ATLCompilation.formula_compile_accepts_iff` | Its initial-state `AcceptsCGS` counterpart. | [ATLCompilation.lean](../Lean/ATLCompilation.lean#L3799) |
+| `ATLCompilation.compile_correct` | The run-based compilation contract for every ATL formula. | [Final assembly](../Lean/ATLCompilation.lean#L3294) |
+| `ATLCompilation.compile_accepts_iff` | The same compilation theorem at the model's initial state using `AcceptsCGS`. | [Acceptance statement](../Lean/ATLCompilation.lean#L3368) |
+| `ATLCompilation.formula_compile_run_correct` | Correctness of the formula-labelled presentation, at any starting state. | [Formula-labelled result](../Lean/ATLCompilation.lean#L3793) |
+| `ATLCompilation.formula_compile_accepts_iff` | Its initial-state `AcceptsCGS` counterpart. | [ATLCompilation.lean](../Lean/ATLCompilation.lean#L3806) |
 
 The `InThesisScope` hypotheses are finite proposition and agent types, with a nonempty agent type. The `CGS` data already supplies positive finite local move counts and a total deterministic transition on legal joint moves. Its state type **need not be finite**. Strategies use state histories. See [CGS.lean](../Lean/CGS.lean) and [ATL.lean](../Lean/ATL.lean); the printed signatures, not this abbreviation, are authoritative.
 
@@ -60,7 +60,7 @@ The finite decision function uses `compileInputProgramTimed`, which keeps the `P
 | `ACGFiniteExplicitDecisionBound.input_polynomial_certificate` | Correct answer and counter ≤ F(N,T,2^a,s;π). |
 | `ACGFiniteExplicitDecisionBound.atl_polynomial_certificate` | Logical ATL specialization of that certificate. |
 | `ACGFiniteDecisionPolynomialGrowth.inputPolynomial_coefficients` | Exact nonnegative coefficients in N, with degree at most three. |
-| `ACGFiniteDecisionPolynomialGrowth.fixed_cgs_cubic_certificate` | For a fixed CGS, listing and prices, counter ≤ F(1,T,2^g,s;π)N³. |
+| `ACGFiniteDecisionPolynomialGrowth.fixed_cgs_cubic_certificate` | For a fixed CGS, listing and prices, counter ≤ F(1,T,2^a,s;π)N³. |
 
 Here T is the sum of all complete joint-move profiles over model states, a the agent count, s the state count, and π the explicit operation prices. Several profiles leading to one successor still count separately in T. The full formula for F and its evidence are in [the definition](../Lean/ACGFiniteExplicitDecisionBound.lean).
 

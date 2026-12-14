@@ -1,16 +1,10 @@
 import ACGFiniteGlobalEnumerationCost
 
 /-!
-From a compiled Program and explicit Listing to canonical vertices and indexed
-successor rows. No completed vertex list, source-index list, RowJob list or
-successor row is an input. One generated atom cache is passed to every support
-job. Sources are processed by a native list traversal: no hidden vertexAt lookup
-or uncharged finRange is used in the executable pipeline.
+# Building the vertex list and adjacency rows
 
-Move queries retain the explicit abstract AccessPrices contract; construction
-of the supplied Listing and its machine implementation is NOT certified here.
-Owner/Buchi vectors, vector packaging and execution of the solver are the next
-interface, not silently included in this result. The output is still lists.
+Starting from a compiled program, a CGS listing and Boolean labels, the construction
+prepares the local jobs, generates structural successors and indexes their destinations.
 -/
 namespace ACGFiniteGlobalRowsCost
 
@@ -127,7 +121,7 @@ structure IndexedRows where
   vertices : List (Vertex C p)
   rows : List (List Nat)
 
-/-- All four stages really execute; intermediate computed data are shared. -/
+/-- The four stages share the intermediate lists used to construct the output rows. -/
 def prepareIndexedRowsTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) : IndexedRows C p × Nat :=
@@ -142,7 +136,7 @@ def prepareIndexedRowsTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices
     (prepareIndexedRowsTimed C p k prep a row E letter).1.vertices = vertexList C p E letter := by
   simp [prepareIndexedRowsTimed]
 
-/-- Exact source and target order agrees with the already verified direct arena. -/
+/-- The source and target orders agree with the direct arena. -/
 theorem prepareIndexedRowsTimed_rows (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) :
@@ -185,7 +179,7 @@ theorem prepareIndexedRowsTimed_valid (k : Nat) (prep : ACGFiniteProgramSupportC
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
   exact v.isLt
 
-/-- Result and cost for the SAME composed execution and inputs. -/
+/-- The composed row construction returns the specified rows within its operation budget. -/
 theorem global_rows_certificate (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) :

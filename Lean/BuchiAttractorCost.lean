@@ -1,16 +1,11 @@
 import BuchiAttractorQueueCost
 
 /-!
-Amortized abstract work of the complete indexed attractor.
+# Amortized cost of the indexed attractor
 
-Every queue head is new by the existing semantic invariant. A ghost sum of
-unprocessed predecessor-row lengths pays for edge scans; twice the FIFO rear
-length pays for reversals. Neither ghost sum is computed by the algorithm.
-
-Preparation, indexed target intersection, queue initialization and returning
-the Boolean result vector are charged. Converting the result to a Finset,
-constructing adjacency input/masks, the full Büchi elimination and backend
-machine costs are NOT included. The old Finset entry points are unchanged.
+The lengths of unprocessed predecessor rows pay for edge scans, and twice the rear queue
+length pays for reversals. These quantities occur only in the proof. The bound includes
+preparation, target intersection, queue initialization and output projection.
 -/
 namespace BuchiSolver.Worklist.QueueCost
 
@@ -126,8 +121,8 @@ theorem runMaskTimed_bound (G : FiniteArena n) (K : Finset (Fin n))
     (initialMask d target) ∅ hi
   simpa [pendingMass, bucketMass, initialMask] using hb
 
-/-- The n-cell ofFn traversal: two indexed reads, and, and output write.
-This recurrence is the abstract traversal budget, not backend timing. -/
+/-- Each cell of the intersection mask costs two reads, a Boolean conjunction
+and a write. The traversal has one additional unit of fixed cost. -/
 def maskAndWork : Nat → Nat
   | 0 => 1
   | k + 1 => maskAndWork k + 4
@@ -164,8 +159,8 @@ theorem initialMaskTimed_bound (d : Data n) (target : Vector Bool n) :
   simp only [initialMaskTimed]
   omega
 
-/-- Work of the COMPLETE indexed operation, including preparation and output
-projection (one unit). Returning the existing flags does not convert a Finset. -/
+/-- Work of the complete indexed operation, including preparation and output
+projection (one unit). Returning the flags does not convert a Finset. -/
 def attractorMaskTimed (a : Adjacency n) (active target : Vector Bool n)
     (i : Bool) : Vector Bool n × Nat :=
   let d := AdjacencyCost.prepareAdjacencyTimed a active
@@ -179,7 +174,7 @@ theorem attractorMaskTimed_value (a : Adjacency n) (active target : Vector Bool 
   simp only [attractorMaskTimed, AdjacencyCost.prepareAdjacencyTimed_value,
     maskAndTimed_value, initialMaskTimed_value, runTimed_value, attractorMask]
 
-/-- Complete linear ABSTRACT bound from already indexed adjacency and masks.
+/-- Complete linear abstract bound from already indexed adjacency and masks.
 M counts original edges, not just induced-subarena edges. No backend claim. -/
 theorem attractorMaskTimed_linear (a : Adjacency n) (active target : Vector Bool n)
     (i : Bool) (hK : TotalOn a.toArena (maskSet active)) :
@@ -210,7 +205,7 @@ theorem attractorMaskTimed_spec (a : Adjacency n) (active target : Vector Bool n
     exact attractorMask_correct a active target i hK
   · exact attractorMaskTimed_linear a active target i hK
 
--- Concrete checks supplement, not replace, the universal theorems.
+-- Sample evaluations of the indexed attractor.
 example : (attractorMaskTimed AdjacencyRegression.split #v[true, true, true]
     #v[false, true, false] false).1 = #v[true, true, true] := by decide
 example : (attractorMaskTimed AdjacencyRegression.split #v[true, true, false]

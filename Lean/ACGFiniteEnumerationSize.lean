@@ -2,14 +2,10 @@ import ACGFiniteEnumeration
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
-Size facts for the current generic solver-facing arena enumeration.
+# Lengths of the vertex-family lists
 
-The current `Listing` contract is intentionally complete for *all* Boolean
-coalition codes. These theorems make the resulting agent-count factor explicit
-before any thesis-level arena-construction complexity claim is composed.
-
-This module is a size/accounting result. It does not claim a runtime bound for
-`vertexList`, adjacency construction, or the whole model-checking pipeline.
+Each stored pair supplies two signed program states. The coalition list contains all Boolean
+masks, so its cardinality depends exponentially on the number of agents.
 -/
 namespace ACGFiniteEnumerationSize
 

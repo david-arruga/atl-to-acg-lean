@@ -1,9 +1,12 @@
 import ATLCompilation
 
-/-! Executable local transition emission for the occurrence-based compiler.
-Only interpretation into the Prop-valued mathematical specification is
-noncomputable. This module does not yet allocate a whole automaton or prove
-a runtime bound. Coalition codes and references are parameters. -/
+/-!
+# An occurrence-indexed ATL compiler
+
+Each occurrence receives a pair of signed references. The symbolic program represents local
+transitions without enumerating valuations. Run transport connects the executable
+representation to the formula-labelled automaton.
+-/
 namespace ATLExecutable
 open ATLCompilation
 
@@ -213,7 +216,7 @@ def pushNode {P C : Type} (s : Store P C) (n : Node P C Ref)
   root_bound := Nat.lt_succ_self _
   grows := Nat.le_succ _
 
-/-- Retain the historical auxiliary next pair for a temporal obligation.
+/-- Allocate the auxiliary next pair required by the closure of a temporal formula.
 If the stored obligation is negative, flip its reference to point to
 the positive globally/until formula required by the closure. -/
 def addAuxiliary {P C : Type} {lower : Nat}
@@ -276,7 +279,7 @@ theorem build_counter_exact {P C : Type} (f : Syntax P C) (s : Store P C) :
     (build f s).store.rows.length = (build f s).store.next :=
   (build f s).store.size_ok
 
-/-- Executable examples include historical auxiliary pairs and negative G. -/
+/-- For a negated globally formula, the auxiliary next node refers to the positive formula. -/
 example : (build (Syntax.globally true true (.lit false 0))
     (emptyStore Nat Bool)).store.next = 3 := rfl
 
@@ -311,7 +314,7 @@ theorem temporalCount_le_size {P C : Type} (f : Syntax P C) :
     temporalCount f ≤ syntaxSize f := by
   induction f <;> simp_all [temporalCount, syntaxSize] <;> omega
 
-/-- Exact number of pair records allocated, including historical next pairs. -/
+/-- Exact number of pair records allocated, including auxiliary next pairs. -/
 theorem build_count {P C : Type} (f : Syntax P C) (s : Store P C) :
     (build f s).store.next = s.next + syntaxSize f + temporalCount f := by
   induction f generalizing s <;>
@@ -404,8 +407,7 @@ theorem pushNode_label_dual {P C Agt : Type} (coal : C → Agt → Prop)
   rw [storeLabel_negRef, pushNode_label_root,
     dualNode_meaning coal _ (storeLabel_negRef coal _)]
 
-/-- The local emitter's semantic contract is now discharged for an actual
-allocation, rather than assumed for an abstract labelling. -/
+/-- The local emitter satisfies its semantic specification on allocated nodes. -/
 theorem pushNode_emit_correct {P C Agt : Type}
     (coal : C → Agt → Prop) (flip : C → C)
     (hflip : ∀ A, coal (flip A) = complement (coal A))
@@ -598,8 +600,7 @@ theorem build_wellFormed {P C : Type} (f : Syntax P C) (s : Store P C)
       exact addAuxiliary_wellFormed _ _ _
         (pushNode_wellFormed _ _ _ (ihg _ (ihf s hs)))
 
-/-- Lookup in the current newest-first list representation. No constant-time
-claim is made for this function; indexed output remains a separate step. -/
+/-- Lookup in the newest-first row list. Access time depends on the position of the row. -/
 def lookupRow {P C : Type} : List (Node P C Ref) → Nat → Option (Node P C Ref)
   | [], _ => none
   | n :: rows, i => if i = rows.length then some n else lookupRow rows i
@@ -664,7 +665,7 @@ theorem lookupRow_meaning {P C Agt : Type} (coal : C → Agt → Prop)
         exact (meaning_agrees_below coal _ _ rows.length
           (fun r hr => signedLabel_cons_old coal m rows r hr) n hn').symm
 
-/-- Select the actual node for either polarity of an allocated pair. -/
+/-- Select a node by its allocated pair and polarity. -/
 def signedNode {P C : Type} (negative : Bool) (n : Node P C Ref) : Node P C Ref :=
   if negative then dualNode n else n
 
@@ -729,8 +730,7 @@ theorem lookupRow_exists {P C : Type} (rows : List (Node P C Ref)) (i : Nat)
         obtain ⟨n, hn⟩ := ih hb
         exact ⟨n, by simp [lookupRow, he, hn]⟩
 
-/-- Executable total lookup. The harmless default is proved unreachable on
-valid indices, so it is not an assumption about missing states. -/
+/-- Total lookup with a default branch that is unreachable at valid indices. -/
 def baseNode {P C : Type} (s : Store P C) (i : Nat) : Node P C Ref :=
   (lookupRow s.rows i).getD (.truth false)
 
@@ -960,15 +960,14 @@ theorem programACG_finite {P C : Type} (p : Program P C) :
 #print axioms programACG_finite
 
 
-/-- Unrestricted formula-labelled presentation of the existing transition
-rules. This is an intermediate run-transport target, not a claim that its
-state type is finite or that its language has already been certified. -/
+/-- A formula-labelled presentation for transporting runs, without restricting the state type
+to the finite closure. -/
 noncomputable def ruleACG (P Agt : Type) : ACG (P → Prop) Agt (Form P Agt) where
   q0 := .truth false
   delta := deltaSpec
   B := buchiSpec
 
-/-- Project an actual accepting occurrence-labelled run to a formula-labelled
+/-- Project a accepting occurrence-labelled run to a formula-labelled
 run. No injectivity of programLabel and no finite CGS state space are needed.
 The run tree, including every infinite branch, is preserved by relabelRun. -/
 theorem program_run_projects {P C Agt S : Type}
@@ -1086,7 +1085,7 @@ theorem closed_until_aux {P Agt : Type} (K : Form P Agt → Prop)
     exact (hK.until_next A f g hp).1
 
 /-- The allocator introduces only formulas forced by the declarative closure
-rules, including both signs and the historical G/U auxiliary next pairs. -/
+rules, including both signs and the auxiliary next pairs for globally and until. -/
 theorem build_labelsIn {P C Agt : Type} (coal : C → Agt → Prop)
     (K : Form P Agt → Prop) (hK : ClosureRules K)
     (f : Syntax P C) (s : Store P C) (hs : LabelsIn coal K s)
@@ -1170,7 +1169,7 @@ theorem compiled_label_in_closure {P C Agt : Type} (coal : C → Agt → Prop)
 #print axioms build_labelsIn
 #print axioms compiled_label_in_closure
 
-/-- The compiled occurrence labels now land in the thesis's finite closure. -/
+/-- Every compiled occurrence label lies in the finite formula closure. -/
 def compiledProjection {P C Agt : Type} (coal : C → Agt → Prop)
     (f : Syntax P C) (q : ProgramState (compileProgram f)) :
     FormulaState (syntaxMeaning coal f) :=
@@ -1214,8 +1213,8 @@ theorem compiled_run_to_closure {P C Agt S : Type}
     (compiledProjection_transition coal flip hflip f)
     (fun i hi => (programACG_buchi coal flip (compileProgram f) i).mp hi) q s h
 
-/-- Soundness of the new occurrence constructor follows from the already
-verified finite formula automaton, without changing ATL semantics. -/
+/-- Soundness of the occurrence-indexed construction follows by projection to the finite
+formula automaton. -/
 theorem compiled_run_sound {P C Agt S : Type} [Finite Agt]
     (coal : C → Agt → Prop) (flip : C → C)
     (hflip : ∀ A, coal (flip A) = complement (coal A))
@@ -1425,7 +1424,7 @@ def normalizeInput {P C : Type} : Input P C → Bool → Syntax P C
   | .ag A f, b => .globally b A (normalizeInput f false)
   | .au A f g, b => .until b A (normalizeInput f false) (normalizeInput g false)
 
-/-- Exact agreement with the normalizer whose ATL semantics is already proved. -/
+/-- The coded normalizer agrees with normalization of the decoded input. -/
 theorem normalizeInput_meaning {P C Agt : Type} (coal : C → Agt → Prop)
     (f : Input P C) (b : Bool) :
     syntaxMeaning coal (normalizeInput f b) = normalize (inputMeaning coal f) b := by
@@ -1475,14 +1474,13 @@ theorem input_run_correct {P C Agt S : Type} [Finite Agt]
   rw [compiled_run_correct coal flip hflip, normalizeInput_meaning, normalize_correct]
   rfl
 
-/-- Output state count, including normalization; still not a runtime theorem. -/
+/-- Output state count after normalization. -/
 theorem compileInput_linear_states {P C : Type} (f : Input P C) :
     2 * (compileInput f).store.next ≤ 4 * inputNodeCount f := by
   exact (build_linear_states (normalizeInput f false)).trans
     (Nat.mul_le_mul_left 4 (normalizeInput_size f false))
 
-/-- Boolean membership codes. This interface is executable; it is not yet a
-word-packed implementation or a constant-time cost claim. -/
+/-- Coalitions represented by Boolean membership functions. -/
 abbrev CoalitionCode (Agt : Type) := Agt → Bool
 
 def decodeCoal {Agt : Type} (A : CoalitionCode Agt) : Agt → Prop :=

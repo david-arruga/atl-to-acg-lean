@@ -1,9 +1,10 @@
 import ACGFiniteGlobalRowsCost
 
 /-!
-Kernel-checked concrete regressions for the complete new vertex/row pipeline.
-One state, one agent, one local action, both coalition masks. No solver is
-executed here and these examples do not replace the generic correctness proofs.
+# An example of vertex and row enumeration
+
+A single state and a single legal action suffice to exercise both coalitions of a one-agent
+system.
 -/
 namespace ACGFiniteGlobalRowsRegression
 

@@ -1,10 +1,10 @@
 import ACGFiniteInputDecision
 
 /-!
-Proof-only elimination of the generated-row sum from the total cost budget.
-No executable function, semantic hypothesis or previous bound is changed.
-The envelope deliberately retains pre-deduplication input widths; a scan of
-the full atom universe cannot be charged only for its surviving atoms.
+# Uniform bounds on row generation
+
+Replace the sum of individual job costs by a bound in terms of local width and the number of
+source vertices.
 -/
 namespace ACGFiniteRowBudgetEnvelope
 

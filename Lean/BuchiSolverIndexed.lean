@@ -2,16 +2,11 @@ import BuchiSolverCorrectness
 import BuchiAttractorIndexed
 
 /-!
-Indexed refinement of the finite reference Büchi elimination.
+# Indexed Büchi elimination
 
-Production uses only the adjacency input, Boolean region vectors and the
-verified FIFO attractor. Finsets and arena interpretations occur in proofs,
-not in the executable loop. The reference solver is retained unchanged.
-
-Each nonterminal round strictly reduces the active set. The n+1 round budget
-includes the terminal check, even when n deletions are needed. Its sufficiency
-is proved, not assumed. Strategies remain mathematical witnesses of the
-reference theorem; this module does not extract executable policies.
+Each nonterminal round strictly reduces the active mask. A budget of `n + 1` rounds allows
+up to `n` removals and a terminal check. The proof relates this execution to the reference
+solver.
 -/
 namespace BuchiSolver.Indexed
 
@@ -53,7 +48,7 @@ theorem maskEmpty_spec (x : Vector Bool n) :
     rw [h] at hm
     exact Finset.notMem_empty v hm
 
-/-- One actual removal layer, with BOTH attractors in the CURRENT subarena. -/
+/-- One actual removal layer, with both attractors in the current subarena. -/
 def removalMask (a : Adjacency n) (buchi active : Vector Bool n) : Vector Bool n :=
   let good := attractorMask a active (maskAnd buchi active) true
   let bad := maskDiff active good
@@ -81,7 +76,7 @@ theorem reducedMask_closed (a : Adjacency n) (buchi active : Vector Bool n)
   rw [maskSet_maskDiff, removalMask_correct a buchi active hK]
   exact reduced_rejectClosed a.toArena (maskSet buchi) (maskSet active) hC
 
-/-- Structural recursion gives an executable function on ALL masks and budgets.
+/-- Structural recursion gives an executable function on all masks and budgets.
 The correctness theorem identifies the sufficient budget on valid subarenas. -/
 def eliminateMask (a : Adjacency n) (buchi : Vector Bool n) :
     Nat → Vector Bool n → Vector Bool n
@@ -99,7 +94,7 @@ theorem eliminate_value_congr (G : FiniteArena n) (B K L : Finset (Fin n))
   subst L
   rfl
 
-/-- Exact refinement AND an actual terminal removal check at the output.
+/-- Exact refinement and a terminal removal check at the output.
 The zero-budget case is impossible under the proved cardinality bound. -/
 theorem eliminateMask_spec (a : Adjacency n) (buchi : Vector Bool n)
     (fuel : Nat) (active : Vector Bool n)
@@ -175,7 +170,7 @@ theorem solveMask_finishes (a : Adjacency n) (buchi : Vector Bool n) :
     exact rejectClosed_univ a.toArena
   exact (eliminateMask_spec a buchi (n + 1) (Vector.replicate n true) hK hC (by simp)).2
 
-/-- Both winning regions in the ORIGINAL arena, transported without reproving
+/-- Both winning regions in the original arena, transported without reproving
 strategic correctness or assuming positional determinacy. -/
 theorem solveMask_regions (a : Adjacency n) (buchi : Vector Bool n) (v : Fin n) :
     ((solveMask a buchi)[v.val] = true ↔

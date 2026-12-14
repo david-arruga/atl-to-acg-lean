@@ -2,17 +2,12 @@ import BuchiSolverIndexed
 import BuchiAttractorCost
 
 /-!
-Abstract operation cost of the COMPLETE indexed Büchi solver.
+# Cost of indexed Büchi elimination
 
-The counted program follows the production rounds, including preparation in
-both FIFO calls, mask intersection/difference, emptiness scans, initialization,
-loop control and returning the final mask. Erasure is proved equal to solveMask.
-
-Input adjacency lists and the Büchi mask are already available. Indexed reads
-and writes, Boolean/natural operations and list constructors/cases have unit
-budgets as in the attractor model. Backend copying, bit complexity, allocation
-bytes, parser/arena construction and executable strategy extraction are NOT
-covered. Cost bookkeeping is instrumentation, not the measured execution.
+Starting from the adjacency and Büchi mask, the bound includes both attractor calls per
+round, mask operations, initialization and the terminal test. Erasing instrumentation
+recovers `solveMask`. The counters measure source operations rather than allocation or bit
+complexity.
 -/
 namespace BuchiSolver.Indexed.Cost
 
@@ -38,7 +33,7 @@ theorem maskDiffTimed_value (x y : Vector Bool n) :
 theorem maskDiffTimed_cost (x y : Vector Bool n) :
     (maskDiffTimed x y).2 = 1 + 5 * n := maskDiffWork_eq n
 
-/-- Price list case, indexed read and test; honor the actual short circuit. -/
+/-- Price list case, indexed read and test; honor the short circuit. -/
 def emptyScanTimed (x : Vector Bool n) : List (Fin n) → Bool × Nat
   | [] => (true, 1)
   | v :: vs =>
@@ -81,8 +76,8 @@ theorem maskEmptyTimed_bound (x : Vector Bool n) :
   simp only [maskEmptyTimed]
   omega
 
-/-- Follow the TWO complete attractor calls and all intervening mask work.
-The first target is intersected explicitly, exactly as in production. -/
+/-- Compute the removal mask with two attractor calls. The target of the first
+call is the intersection of the Büchi set with the active vertices. -/
 def removalMaskTimed (a : Adjacency n) (buchi active : Vector Bool n) :
     Vector Bool n × Nat :=
   let t := QueueCost.maskAndTimed buchi active
@@ -108,7 +103,7 @@ theorem removalMaskTimed_bound (a : Adjacency n) (buchi active : Vector Bool n)
     QueueCost.attractorMaskTimed_value, maskDiffTimed_value]
   omega
 
-/-- Instrumented execution mirrors the actual branch and recursive call. -/
+/-- Instrumented execution mirrors the branch and recursive call. -/
 def eliminateMaskTimed (a : Adjacency n) (buchi : Vector Bool n) :
     Nat → Vector Bool n → Vector Bool n × Nat
   | 0, active => (active, 1)
@@ -171,8 +166,8 @@ theorem solveMaskTimed_value (a : Adjacency n) (buchi : Vector Bool n) :
     (solveMaskTimed a buchi).1 = solveMask a buchi := by
   simp only [solveMaskTimed, eliminateMaskTimed_value, solveMask]
 
-/-- Complete bound, including the empty arena. n and m describe the ORIGINAL
-adjacency input: induced edges are never substituted silently for m. -/
+/-- The bound uses the vertex and edge counts of the original arena throughout
+elimination. It also covers the empty arena. -/
 theorem solveMaskTimed_bound (a : Adjacency n) (buchi : Vector Bool n) :
     (solveMaskTimed a buchi).2 ≤
       n + 5 + (n + 1) * (60 + 100 * n + 82 * AdjacencyCost.edgeCount a) := by
@@ -199,7 +194,7 @@ theorem vertices_le_edges (a : Adjacency n) : n ≤ AdjacencyCost.edgeCount a :=
   simpa [AdjacencyCost.edgeCount] using hrows (List.finRange n)
 
 /-- An explicit O(n*m) witness for nonempty total input, under the same
-ABSTRACT operation model. The general bound above handles n=0 separately. -/
+abstract operation model. The general bound above handles n=0 separately. -/
 theorem solveMaskTimed_nm (a : Adjacency n) (buchi : Vector Bool n) (hn : 0 < n) :
     (solveMaskTimed a buchi).2 ≤ 600 * (n * AdjacencyCost.edgeCount a) := by
   have h := solveMaskTimed_bound a buchi
@@ -219,7 +214,7 @@ theorem solveMaskTimed_nm (a : Adjacency n) (buchi : Vector Bool n) (hn : 0 < n)
   have hs : n + 5 ≤ 6 * (n * AdjacencyCost.edgeCount a) := by omega
   omega
 
-/-- Semantic region equality and full cost concern the SAME instrumented run. -/
+/-- Semantic region equality and full cost concern the same instrumented run. -/
 theorem solveMaskTimed_spec (a : Adjacency n) (buchi : Vector Bool n) :
     maskSet (solveMaskTimed a buchi).1 = retained a.toArena (maskSet buchi) ∧
     (solveMaskTimed a buchi).2 ≤

@@ -1,15 +1,11 @@
 import BuchiSolver
 
 /-!
-Correctness of the finite reference Büchi solver.
+# Correctness of Büchi elimination
 
-The existing solver proves that Accept wins on its retained region. This
-module certifies the complementary region in the ORIGINAL arena. Earlier
-removed layers have lower ranks; within a new layer Reject first attracts
-to the deficient set and then avoids Büchi. No determinacy axiom is used.
-
-The policies and ranks below are mathematical witnesses, not an executable
-strategy extractor or a complexity analysis of the fixed-point algorithm.
+Reject attracts each removed layer to its deficient set and then avoids the Büchi set.
+Earlier layers have smaller ranks, so the strategies combine into a positional strategy on
+the entire discarded region of the original arena.
 -/
 namespace BuchiSolver
 
@@ -38,8 +34,8 @@ theorem not_buchi_of_reject_rank {V : Type} (F : V → Prop)
   have hdrop := hlt t hF
   omega
 
-/-- A certificate of Reject victory OUTSIDE the current set K.
-Accept's condition quantifies over every ORIGINAL successor. Reject's
+/-- A certificate of Reject victory outside the current set K.
+Accept's condition quantifies over every original successor. Reject's
 condition gives a legal original successor. Ranks never increase, and
 every visit to B strictly decreases the rank. -/
 structure RejectCertificate (G : FiniteArena n) (B K : Finset (Fin n)) where
@@ -49,7 +45,7 @@ structure RejectCertificate (G : FiniteArena n) (B K : Finset (Fin n)) where
   reject : ∀ v, v ∉ K → G.owner v = false →
     ∃ w, w ∈ G.succ v ∧ w ∉ K ∧ rank w ≤ rank v ∧ (v ∈ B → rank w < rank v)
 
-/-- A certificate supplies ONE globally legal positional strategy,
+/-- A certificate supplies one globally legal positional strategy,
 winning from every vertex outside K. -/
 theorem RejectCertificate.wins (G : FiniteArena n) (B K : Finset (Fin n))
     (c : RejectCertificate G B K) :
@@ -112,7 +108,7 @@ theorem deficient_rank_zero (G : FiniteArena n) (B K : Finset (Fin n))
     (Finset.mem_inter.mpr ⟨hv, deficient_subset G B K hv⟩)
   omega
 
-/-- Extend a losing certificate by ONE removal layer. A move leaving K
+/-- Extend a losing certificate by one removal layer. A move leaving K
 enters the old certified region with strictly smaller rank; such moves
 are not excluded by a hypothesis that the adversary stays inside K. -/
 theorem grow_reject_certificate (G : FiniteArena n) (B K : Finset (Fin n))
@@ -202,8 +198,7 @@ theorem grow_reject_certificate (G : FiniteArena n) (B K : Finset (Fin n))
     · obtain ⟨w, he, hw, hle, hlt⟩ := c.reject v hvK ho
       exact ⟨w, he, old_step v w hvK ⟨hw, hle, hlt⟩⟩
 
-/-- Follow the ACTUAL terminating elimination, accumulating certificates
-for its removed layers. No new solver or assumed region equality is used. -/
+/-- Accumulate certificates along the terminating elimination sequence. -/
 theorem eliminate_reject_certificate (G : FiniteArena n) (B K : Finset (Fin n))
     (hK : TotalOn G K) (hC : RejectClosed G K) (c : RejectCertificate G B K) :
     Nonempty (RejectCertificate G B (eliminate G B K hK hC).val) := by
@@ -229,7 +224,7 @@ theorem retained_reject_certificate (G : FiniteArena n) (B : Finset (Fin n)) :
   exact eliminate_reject_certificate G B Finset.univ
     (totalOn_univ G) (rejectClosed_univ G) c
 
-/-- ONE positional Reject strategy wins from all vertices discarded by the
+/-- One positional Reject strategy wins from all vertices discarded by the
 reference solver, in the original arena rather than a restricted subarena. -/
 theorem removed_wins (G : FiniteArena n) (B : Finset (Fin n)) :
     ∃ tau : MemorylessStrategy (Fin n), ∀ v, v ∉ retained G B →
@@ -265,8 +260,7 @@ theorem solver_correct (G : FiniteArena n) (B : Finset (Fin n)) (v : Fin n) :
     (v ∉ retained G B ↔ WinningRegionRej (buchiGame G.toArena (fun w => w ∈ B)) v) :=
   ⟨retained_iff_winning G B v, not_retained_iff_reject_winning G B v⟩
 
-/-- Uniform positional determinacy is DERIVED for FiniteArena n and B,
-including the empty arena. It is not assumed to prove the solver. -/
+/-- Uniform positional determinacy of finite Büchi arenas, including the empty arena. -/
 theorem finite_buchi_positional_determinacy (G : FiniteArena n)
     (B : Finset (Fin n)) : BuchiPositionalDeterminacy G.toArena (fun w => w ∈ B) := by
   obtain ⟨sigma, hs⟩ := retained_wins G B

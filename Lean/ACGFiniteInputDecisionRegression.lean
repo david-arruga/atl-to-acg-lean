@@ -2,10 +2,10 @@ import ACGFiniteInputDecision
 import ACGFiniteGlobalRowsRegression
 
 /-!
-Concrete checks of the NEW complete timed entry point, not calls to the old
-adjacency constructor with an assumed initial position. Only kernel reduction
-is used. The false letter is a structural alternative input, not a faithful
-encoding of the regression model's constant-True mathematical labeling.
+# Finite decision examples
+
+The examples exercise the complete decision procedure, including the lookup of the initial
+configuration.
 -/
 namespace ACGFiniteInputDecisionRegression
 

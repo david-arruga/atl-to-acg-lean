@@ -1,16 +1,10 @@
 import ACGFiniteArenaRoundtrip
 
 /-!
-State/model pruning for the executable ACG × CGS arena.
+# Pruning model choices
 
-At semantic state positions the acceptance game may choose an arbitrary
-Prop-valued model `L` satisfying the positive transition.  The executable arena
-keeps only exact minimal supports.  This module isolates the local pruning fact:
-every satisfying semantic model contains the decoding of one executable minimal
-support.
-
-This is a local semantic statement.  It does not by itself transport an entire
-Büchi winning strategy.
+A satisfying valuation at a compiled state contains a minimal support from the finite
+enumeration. Boolean letters must agree with the CGS labeling.
 -/
 namespace ACGFiniteStatePruning
 

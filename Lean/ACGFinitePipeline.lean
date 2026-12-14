@@ -1,14 +1,10 @@
 import ACGFiniteSolverCorrectness
 
 /-!
-Initial-state composition for the finite ATL -> ACG -> Büchi-solver pipeline.
+# From the initial game position to ATL truth
 
-This module first states correctness for any solver index known to represent the
-semantic initial state.  It then specializes the result to the encoded ATL
-front-end.  The existence theorem uses the already verified concrete vertex
-enumeration.  A separate executable lookup for the initial index can later
-replace the existential witness; it is deliberately not conflated with the
-logical correctness theorem here.
+At an index representing the program root and the initial CGS state, the solver's Boolean
+agrees with acceptance and hence with satisfaction of the input formula.
 -/
 namespace ACGFinitePipeline
 
@@ -44,7 +40,7 @@ noncomputable abbrev encodedProgram (f : ATLForm P Agt) : Program P (CoalitionCo
   compileInput (encodeInput encodeCoal f)
 
 /-- Logical end-to-end theorem at a certified concrete initial index:
-solver YES iff the original ATL formula holds in the finite CGS initial state. -/
+the solver returns true iff the original ATL formula holds in the finite CGS initial state. -/
 theorem atl_solveMask_initial_iff_models
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)
@@ -61,9 +57,7 @@ theorem atl_solveMask_initial_iff_models
     E letter hletter i0 hi0]
   simpa [encodedProgram] using (ATLExecutable.atl_encoded_accepts_iff f C)
 
-/-- The concrete vertex enumeration already contains the initial state, so a
-solver index satisfying the end-to-end theorem exists.  This is an existence
-result, not yet the executable lookup routine for that index. -/
+/-- The enumeration contains the initial configuration, so some index represents it. -/
 theorem atl_initial_index_exists
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)

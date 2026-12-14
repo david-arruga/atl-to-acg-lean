@@ -1,11 +1,10 @@
 import Games
 
 /-!
-Disjointness between a positional Accept winner and a historical Reject winner,
-plus the Reject-owned dual of the `GameMemory` validity/invariant lemmas.
+# Incompatibility of opposing winning strategies
 
-These results are generic game infrastructure used by the finite-to-semantic ACG
-transport. They do not assume positional determinacy for the semantic arena.
+Pair a positional strategy for Accept with a history-dependent strategy for Reject to obtain
+a common play. The argument does not require positional determinacy.
 -/
 namespace HistoricalGameDisjoint
 

@@ -2,14 +2,10 @@ import Automata
 import Mathlib.Data.Finset.Card
 
 /-!
-Executable enumeration of ALL inclusion-minimal satisfying supports of a
-positive Boolean transition. This is the support phase of the finite ACG arena,
-not yet its vertex/edge enumeration or a proof of equivalence of whole games.
+# Minimal supports of positive Boolean formulas
 
-Only equality of atom codes is required for execution. We do not enumerate all
-predicates over an atom universe or assume that universe finite. Candidate lists
-follow the syntax; duplicate candidates and dominated supports are then removed.
-The output-size bounds below are NOT runtime bounds for these Finset operations.
+Conjunction combines supports by union and disjunction collects alternatives. Pruning keeps
+the inclusion-minimal satisfying supports.
 -/
 namespace ACGMinimalSupports
 
@@ -22,7 +18,7 @@ def atoms : PosBool X → Finset X
   | .and f g | .or f g => atoms f ∪ atoms g
 
 /-- Syntactic disjunctive candidates. Conjunction takes all pairwise unions;
-disjunction keeps BOTH alternatives, rather than selecting one witness. -/
+disjunction keeps both alternatives, rather than selecting one witness. -/
 def candidateList : PosBool X → List (Finset X)
   | .top => [∅]
   | .bot => []
@@ -38,7 +34,7 @@ def prune (F : Finset (Finset X)) : Finset (Finset X) :=
 def minimalSupports (f : PosBool X) : Finset (Finset X) :=
   prune (candidateList f).toFinset
 
-/-- Declarative minimality among ALL finite subsets, not just our candidates. -/
+/-- Minimality among all finite subsets, including those outside the candidate list. -/
 def IsMinimalSupport (f : PosBool X) (H : Finset X) : Prop :=
   evalPosBool (fun x => x ∈ H) f ∧
     ∀ K : Finset X, K ⊆ H → evalPosBool (fun x => x ∈ K) f → H ⊆ K
@@ -155,8 +151,8 @@ theorem minimalSupports_exact (f : PosBool X) (H : Finset X) :
   · intro h
     exact (mem_minimalSupports_iff f H).mpr h.2
 
-/-- Local semantic reduction. This is NOT yet a transport of strategies in an
-infinite game: it supplies the minimal support inside the chosen valuation. -/
+/-- Every satisfying valuation contains a minimal support. This local property is used to
+transport strategies. -/
 theorem eval_iff_minimalSupport (f : PosBool X) (Y : X → Prop) :
     evalPosBool Y f ↔ ∃ H ∈ minimalSupports f, ∀ x ∈ H, Y x := by
   constructor
@@ -284,8 +280,8 @@ theorem eval_map {Y : Type} (j : X → Y) (L : Y → Prop) (f : PosBool X) :
   induction f <;> simp_all [mapPosBool, evalPosBool]
 
 omit [DecidableEq X] in
-/-- Minimality is preserved by an INJECTIVE code interpretation. Without
-injectivity only local semantic coverage, not minimality of images, is promised. -/
+/-- An injective interpretation preserves minimality. With aliases, the image of a support
+may contain redundant atoms. -/
 theorem minimalSupport_image {Y : Type} [DecidableEq Y] (j : X → Y)
     (hj : Function.Injective j) (f : PosBool X) (H : Finset X)
     (hH : IsMinimalSupport f H) : IsMinimalSupport (mapPosBool j f) (H.image j) := by

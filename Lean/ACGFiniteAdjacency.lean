@@ -2,17 +2,10 @@ import ACGFiniteEnumeration
 import BuchiAttractorAdjacency
 
 /-!
-Executable indexing of the concrete finite ACG × CGS arena.
+# Indexing the acceptance game
 
-The duplicate-free `vertexList` is used directly as the numbering source.
-An index is `Fin vertexList.length`, `vertexAt` decodes it by `List.get`, and
-successor rows are built by scanning the finite index range and retaining
-exactly the indices whose decoded vertices are local successors.
-
-This module constructs `BuchiSolver.Worklist.Adjacency n`, its Büchi mask, and
-proves indexed owner/edge/Büchi correspondence.  It does NOT yet identify the
-winning regions of this closed executable arena with those of the full
-Prop-valued semantic acceptance game, and it does NOT yet call `solveMask`.
+The duplicate-free vertex list assigns each configuration a unique index. Decoding the owner
+bits, successor rows and Büchi mask recovers their semantic interpretation.
 -/
 namespace ACGFiniteAdjacency
 
@@ -132,7 +125,7 @@ def buchiVector (E : Listing C) (letter : S → P → Bool) :
       buchiBit C p (vertexAt C p E letter i) := by
   simp [buchiVector]
 
-/-- Owner bits on indexed vertices agree with the existing semantic ACG arena. -/
+/-- Owner bits on indexed vertices agree with the semantic ACG arena. -/
 theorem indexed_owner_correct (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
     (adjacency C p E letter).toArena.owner i = true ↔
@@ -150,8 +143,8 @@ theorem indexed_buchi_correct (E : Listing C) (letter : S → P → Bool)
   rw [buchiVector_get]
   exact buchiBit_correct C p (vertexAt C p E letter i)
 
-/-- Every indexed executable edge decodes to an edge of the already-existing
-semantic ACG acceptance arena, under the Boolean-letter compatibility contract. -/
+/-- Each indexed edge decodes to a legal semantic edge when the Boolean letter agrees with
+the CGS labeling. -/
 theorem indexed_edge_sound (E : Listing C) (letter : S → P → Bool)
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a)
     {i j : VertexIndex C p E letter}

@@ -1,10 +1,10 @@
 import ACGFiniteLocalRowPreparationCost
 
 /-!
-Reusable bounds for global enumeration. All list operations below are the
-previously instrumented traversals. This module adds proofs, a flattening
-wrapper, and the representation bound needed for arbitrary move queries.
-It does not reprove arena acceptance or solver correctness.
+# List bounds for vertex enumeration
+
+Length estimates for the intermediate lists allow the traversal costs to be composed across
+vertex families.
 -/
 namespace ACGFiniteGlobalCostPrimitives
 
@@ -12,7 +12,7 @@ open ACGFiniteListCost ACGFinitePreparationPrimitives
 
 variable {X Y : Type}
 
-/-- Output length, including multiplicity, for the actual flatMap traversal. -/
+/-- Output length, including multiplicity, for the flatMap traversal. -/
 theorem flatMapTimed_length_le (f : X → List Y × Nat) (b : Nat) (xs : List X)
     (h : ∀ x ∈ xs, (f x).1.length ≤ b) :
     (flatMapTimed f xs).1.length ≤ b * xs.length := by
@@ -79,7 +79,7 @@ theorem flattenTimed_cost (xss : List (List X)) :
 
 open ATLExecutable ACGFiniteEnumeration ACGFiniteMoveVolume
 
-/-- Finite input-size bound. No new assumption about strategic moves is used. -/
+/-- The joint-move volume bounds the length of each coalition move list. -/
 theorem listing_moves_le_volume {P Agt S : Type} (C : CGS P Agt S)
     [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
     (E : Listing C) (A : CoalitionCode Agt) (s : S) :

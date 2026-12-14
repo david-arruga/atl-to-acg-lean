@@ -1,18 +1,10 @@
 import ACGFiniteMoves
 
 /-!
-Finite executable vertices and local successor enumeration for the compiled
-ACG × finite CGS acceptance arena.
+# Finite acceptance-game positions
 
-The semantic game contains arbitrary Prop-valued model vertices. Those cannot
-be enumerated. Executable model vertices therefore store one of the exact
-minimal finite supports produced by `programSupports`.
-
-This module constructs a concrete finite universe for one Boolean-labelled CGS,
-proves that executable successors stay inside it, and proves local soundness of
-every executable edge under decoding into the existing semantic `acgE`.
-It deliberately does NOT yet claim global winning-region equivalence between
-the restricted finite arena and the full semantic arena.
+Finite supports represent the model choices of the semantic game. Local successor lists
+enumerate the challenges and responses available at each position.
 -/
 namespace ACGFiniteArena
 

@@ -1,19 +1,10 @@
 import ACGFiniteMetadataPacking
 
 /-!
-Complete solver-input construction from Program + Listing + Boolean letter.
-The runtime dimension is measured on the GENERATED vertex list and returned
-with the vectors. No runtime ArenaSize/reference enumeration is needed to obtain
-that dimension. Canonical lists/adjacency appear only in specifications/proofs.
+# Packing the indexed Büchi game
 
-prepareArenaTimed returns an actual Adjacency and Buchi vector whose dimension
-is the computed size. Bounds, row totality and no duplicates are derived from
-the generated-row theorems, not checked by dropping malformed data. Packing
-consumes the computed rows and adds its counter to global preparation.
-
-The contract still excludes compiling Program, constructing/parsing Listing,
-the initial-position search and running the solver. Query and Array.push prices
-remain the explicit abstract-operation model, not physical runtime guarantees.
+The generated vertex list determines the arena dimension. The construction packs the
+successor rows, ownership data and Büchi mask for the same numbering.
 -/
 namespace ACGFinitePackedArena
 

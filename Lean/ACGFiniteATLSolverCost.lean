@@ -1,12 +1,10 @@
 import ACGFiniteInputSolverCost
 
 /-!
-Abstract-ATL specialization of the solver-only cost theorem.
+# Solver cost for ATL formulas
 
-This layer uses the classical `encodeCoal` bridge only to relate an abstract
-`ATLForm` to the already executable Boolean-coalition input interface.  It
-must not be read as a claim that arbitrary Prop-valued coalitions are directly
-computable.
+The logical specialization uses `encodeCoal` to relate abstract coalitions to Boolean codes.
+The bound starts from the prepared game.
 -/
 namespace ACGFiniteATLSolverCost
 

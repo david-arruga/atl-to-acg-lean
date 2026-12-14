@@ -1,8 +1,16 @@
 import Automata
 
+/-!
+# Strategies and winning regions
+
+The distinction between positional and history-dependent strategies matters on general
+arenas. Finite branching supplies local bounds in the Büchi progress argument.
+-/
+
 open Classical
 
-/-- Arena total, posiblemente infinita o vacía. Un vértice inicial implica no vacuidad. -/
+/-- A total arena. The vertex type may be infinite or empty; a designated initial vertex
+witnesses nonemptiness. -/
 structure Arena (V : Type) where
   V_acc : V → Prop
   V_rej : V → Prop
@@ -29,7 +37,7 @@ theorem arena_rej_of_not_acc {V : Type} (A : Arena V) (v : V)
     (h : ¬ A.V_acc v) : A.V_rej v :=
   (arena_owner_cases A v).resolve_left h
 
-/-- Totalidad dentro del subconjunto; no afirma que sea una trampa en la arena original. -/
+/-- Totality within a subset does not imply that the subset is a trap in the ambient arena. -/
 def SubArena {V : Type} (A : Arena V) (W : V → Prop) : Prop :=
   ∀ v, W v → ∃ v', W v' ∧ A.E v v'
 
@@ -63,8 +71,7 @@ def playConsistentRej {V : Type} (A : Arena V)
     (tau : MemorylessStrategy V) (rho : GamePlay V) : Prop :=
   validPlay A rho ∧ ∀ n, A.V_rej (rho n) → rho (n + 1) = tau (rho n)
 
-/-- En una estrategia histórica, h contiene los vértices anteriores a v.
-La historia completa consultada es h ++ [v]. -/
+/-- The history `h` precedes the current vertex `v`; the full history is `h ++ [v]`. -/
 def validHistoryStrategy {V : Type} (A : Arena V) (owner : V → Prop)
     (sigma : HistoryStrategy V) : Prop :=
   ∀ h v, owner v → A.E v (sigma h v)
@@ -90,7 +97,7 @@ def buchiGame {V : Type} (A : Arena V) (F : V → Prop) : Game V where
   arena := A
   win := fun rho => buchiCondition F rho
 
-/-- Victoria posicional de Accept; se conserva el nombre usado por ACG. -/
+/-- Accept has a positional winning strategy. -/
 def WinningStrategyAcc {V : Type} (G : Game V) (sigma : MemorylessStrategy V)
     (v : V) : Prop :=
   validMemorylessStrategy G.arena G.arena.V_acc sigma ∧
@@ -101,7 +108,7 @@ def WinningStrategyRej {V : Type} (G : Game V) (tau : MemorylessStrategy V)
   validMemorylessStrategy G.arena G.arena.V_rej tau ∧
   ∀ rho, rho 0 = v ∧ playConsistentRej G.arena tau rho → ¬ G.win rho
 
-/-- Región de victoria POSICIONAL, no una identificación automática con victoria histórica. -/
+/-- The winning region for positional strategies. -/
 def WinningRegionAcc {V : Type} (G : Game V) : V → Prop :=
   fun v => ∃ sigma, WinningStrategyAcc G sigma v
 
@@ -144,7 +151,7 @@ noncomputable def pairedPlay {V : Type} (A : Arena V)
   | 0 => v
   | n + 1 => pairedMove A sigma tau (pairedPlay A sigma tau v n)
 
-/-- Dos estrategias legales determinan una partida compatible con ambas. -/
+/-- Two legal strategies determine a play compatible with both. -/
 theorem pairedPlay_consistent {V : Type} (A : Arena V)
     (sigma tau : MemorylessStrategy V) (v : V)
     (hs : validMemorylessStrategy A A.V_acc sigma)
@@ -185,7 +192,7 @@ theorem consistent_play_exists_rej {V : Type} (A : Arena V)
     (pairedPlay_consistent A (defaultGameMove A) tau v
       (defaultGameMove_valid A A.V_acc) ht).2⟩
 
-/-- Exclusión de victorias simultáneas; no usa determinación ni finitud. -/
+/-- Winning regions are disjoint, independently of determinacy and finiteness. -/
 theorem winningRegions_disjoint {V : Type} (G : Game V) (v : V) :
     ¬ (WinningRegionAcc G v ∧ WinningRegionRej G v) := by
   rintro ⟨⟨sigma, hs⟩, ⟨tau, ht⟩⟩
@@ -193,9 +200,8 @@ theorem winningRegions_disjoint {V : Type} (G : Game V) (v : V) :
   exact ht.2 (pairedPlay G.arena sigma tau v) ⟨rfl, hc.2⟩
     (hs.2 (pairedPlay G.arena sigma tau v) ⟨rfl, hc.1⟩)
 
-/-- Obligación de determinación uniforme, NO un axioma ni un teorema demostrado.
-Para las arenas finitas de la tesis deberá probarse a partir de los algoritmos.
-Su uso en una arena infinita requiere una justificación correspondiente. -/
+/-- The uniform determinacy property for an arena. Its use requires a proof for the arena in
+question. -/
 def BuchiPositionalDeterminacy {V : Type} (A : Arena V) (F : V → Prop) : Prop :=
   ∃ sigma tau : MemorylessStrategy V, ∀ v,
     WinningStrategyAcc (buchiGame A F) sigma v ∨
@@ -207,7 +213,7 @@ theorem positional_coverage_of_determinacy {V : Type} (A : Arena V) (F : V → P
   obtain ⟨sigma, tau, hwin⟩ := h
   exact (hwin v).elim (fun hs => Or.inl ⟨sigma, hs⟩) (fun ht => Or.inr ⟨tau, ht⟩)
 
--- Contraejemplo al antiguo axioma: dos vértices con solo bucles propios.
+/-! ### Two isolated self-loops -/
 namespace GamesRegression
 
 def loopArena : Arena Bool where
@@ -246,7 +252,7 @@ def illegalJump : GamePlay Bool
 theorem illegalJump_buchi : buchiCondition target illegalJump :=
   fun n => ⟨n + 1, Nat.le_succ n, rfl⟩
 
-/-- El enunciado antiguo completo falla incluso en una arena finita de dos vértices. -/
+/-- A two-vertex arena refutes the stronger determinacy statement. -/
 theorem old_determinacy_statement_false :
     ¬ (WinningRegionAcc (buchiGame loopArena target) false ∨
       ∃ tau : MemorylessStrategy Bool,
@@ -316,7 +322,7 @@ theorem strategy_valid {V X : Type} (A : Arena V)
     validHistoryStrategy A A.V_acc (strategy step initial choose) :=
   fun _ v hv => hlegal _ v hv
 
-/-- An explicit memory invariant holds along EVERY compatible play. -/
+/-- An explicit memory invariant holds along every compatible play. -/
 theorem invariant {V X : Type} (A : Arena V)
     (step : X → V → V → X) (initial : X) (choose : X → V → V)
     (I : X → V → Prop) (start : V) (hstart : I initial start)
@@ -398,7 +404,7 @@ theorem prepend_consistent {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
       rw [prepend_prefix]
       exact hr.2 n hn
 
-/-- The SAME strategy, with the preceding vertex retained, wins after a compatible edge. -/
+/-- The same strategy, with the preceding vertex retained, wins after a compatible edge. -/
 theorem winning_after_edge {V : Type} (A : Arena V) (F : V → Prop)
     (sigma : HistoryStrategy V) (v w : V)
     (hw : HistoryWinningStrategyAcc (buchiGame A F) sigma v)
@@ -696,7 +702,7 @@ theorem coherent_limit {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
 end GameHistory
 
 
-/- Natural-valued progress certificates for positional Buchi strategies.
+/- Natural-valued progress certificates for positional Büchi strategies.
 Existence of a certificate is a separate mathematical obligation. -/
 namespace BuchiProgress
 
@@ -722,8 +728,8 @@ theorem buchi_of_descent {V : Type} (F : V → Prop) (rank : V → Nat)
   have impossible := bound (rank (rho n) + 1)
   omega
 
-/-- A region closed under the prescribed Accept moves and ALL Reject moves,
-with strict natural-rank descent at non-Buchi source vertices. -/
+/-- A region closed under the prescribed Accept moves and all Reject moves,
+with strict natural-rank descent at non-Büchi source vertices. -/
 structure Certificate {V : Type} (A : Arena V) (F : V → Prop) where
   region : V → Prop
   rank : V → Nat
@@ -767,7 +773,7 @@ theorem Certificate.invariant {V : Type} {A : Arena V} {F : V → Prop}
       exact (c.strategy_spec (rho n) ih ha).2.1
     · exact (c.rej_step (rho n) (rho (n + 1)) ih hr (hc.1 n)).1
 
-/-- ONE positional strategy wins from EVERY vertex of the certified region. -/
+/-- One positional strategy wins from every vertex of the certified region. -/
 theorem Certificate.wins {V : Type} {A : Arena V} {F : V → Prop}
     (c : Certificate A F) (start : V) (hs : c.region start) :
     WinningStrategyAcc (buchiGame A F) c.strategy start := by
@@ -817,7 +823,7 @@ theorem finite_subtype_of_cover {I V : Type} [Finite I] (P : V → Prop)
 
 namespace BuchiProgress
 
-/-- Positions with some historical Buchi winning strategy. -/
+/-- Positions with some historical Büchi winning strategy. -/
 def HistoricalRegion {V : Type} (A : Arena V) (F : V → Prop) (v : V) : Prop :=
   ∃ sigma, HistoryWinningStrategyAcc (buchiGame A F) sigma v
 
@@ -1017,8 +1023,7 @@ noncomputable def outsideChain {V : Type} {A : Arena V} {F : V → Prop}
   | 0 => x
   | n + 1 => (outsideChain hf x n).next hf
 
-/-- A hypothetical counterexample yields ONE infinite play of the same sigma,
-not a sequence of unrelated winning strategies. -/
+/-- A counterexample yields a single infinite play compatible with the fixed strategy. -/
 theorem outside_play {V : Type} {A : Arena V} {F : V → Prop}
     {sigma : HistoryStrategy V} (hf : A.FinitelyBranching)
     (x : OutsideNode A F sigma) (hx : x.history = []) :
@@ -1045,7 +1050,7 @@ theorem outside_play {V : Type} {A : Arena V} {F : V → Prop}
     exact (node n).outside ⟨0, ⟨
       ⟨GameHistory.afterHistory sigma (node n).history, (node n).winning⟩, hF⟩⟩
 
-/-- Historical Buchi victory enters a finite reachability stage on a
+/-- Historical Büchi victory enters a finite reachability stage on a
 finitely branching arena, even if the vertex type is infinite. -/
 theorem historical_has_stage {V : Type} (A : Arena V) (F : V → Prop)
     (hf : A.FinitelyBranching) (v : V) (hw : HistoricalRegion A F v) :

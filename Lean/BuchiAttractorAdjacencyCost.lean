@@ -1,18 +1,11 @@
 import BuchiAttractorAdjacency
 
 /-!
-An explicit ABSTRACT operation model for adjacency preparation.
+# Cost of adjacency preparation
 
-Input adjacency rows, owner vector and subarena mask are already available.
-A bounded vector read/write, a list constructor/case and natural arithmetic
-are unit-priced here. Array copying/reference counting, allocation byte
-costs, arbitrary-bit arithmetic, stack/GC and instrumentation overhead are
-NOT priced as backend running time. No graph parsing, mask construction,
-queue initialization, output Finset conversion or solver cost is included.
-
-The timed functions follow the actual preparation traversals; erasing the
-cost component is proved equal to prepareAdjacency. The bound is NOT a
-constant attached to the function without following its loops.
+The counter includes the scans and table updates for a supplied adjacency, owner vector and
+subarena mask. Bounded vector operations, list operations and arithmetic have unit cost.
+Erasing the counter recovers `prepareAdjacency`.
 -/
 namespace BuchiSolver.Worklist.AdjacencyCost
 
@@ -153,8 +146,8 @@ theorem prepareAdjacencyTimed_value (a : Adjacency n) (active : Vector Bool n) :
   simp only [prepareAdjacencyTimed, predecessorRowsTimed_value, degreeInfo_value,
     prepareAdjacency]
 
-/-- Linear ABSTRACT preparation work for any mask, not just total subarenas.
-M is the number of ORIGINAL adjacency entries, not merely induced edges. -/
+/-- Linear abstract preparation work for any mask, not just total subarenas.
+M is the number of original adjacency entries, not merely induced edges. -/
 theorem prepareAdjacencyTimed_linear (a : Adjacency n) (active : Vector Bool n) :
     (prepareAdjacencyTimed a active).2 ≤ 2 + 10 * n + 11 * edgeCount a := by
   have hp := predecessorRowsTimed_bound a active (List.finRange n)
@@ -164,7 +157,7 @@ theorem prepareAdjacencyTimed_linear (a : Adjacency n) (active : Vector Bool n) 
   simp only [prepareAdjacencyTimed, edgeCount]
   omega
 
-/-- Erasure of instrumentation retains the SAME verified table contract. -/
+/-- Erasure of instrumentation retains the same verified table contract. -/
 theorem prepareAdjacencyTimed_realizes (a : Adjacency n) (active : Vector Bool n) :
     (prepareAdjacencyTimed a active).1.Realizes a.toArena (maskSet active) := by
   rw [prepareAdjacencyTimed_value]

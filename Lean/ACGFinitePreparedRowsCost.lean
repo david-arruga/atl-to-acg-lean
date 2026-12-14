@@ -1,16 +1,10 @@
 import ACGFiniteDirectRowCost
 
 /-!
-Generate structural rows from PREPARED LOCAL JOBS, then reindex their targets.
+# From local jobs to indexed rows
 
-The vertex list and jobs are explicit materialized inputs. The generated rows
-are NOT inputs: runJobsTimed constructs them and rowsThenIndexTimed passes the
-actual result to indexRowsTimed. No second fictitious result is postulated.
-
-This extends the previously verified prepared-ROW indexing boundary backwards
-to prepared local support/atom/move data. It still excludes jobOf/rowJobs input
-preparation, vertex enumeration, source lookup, owner/Buchi vectors, vector
-packaging, and the solver. Prices remain an abstract callback/query model.
+The input consists of the vertex list and prepared jobs. The bound covers structural row
+generation and reindexing; job preparation and vector packing are separate stages.
 -/
 namespace ACGFinitePreparedRowsCost
 
@@ -34,7 +28,7 @@ theorem runJobsTimed_bound (c : Prices) (jobs : List (RowJob C p)) :
     (runJobsTimed C p c jobs).2 ≤ jobsBudget C p c jobs := by
   exact traverseTimed_bound _ _ jobs (fun j _ => runJobTimed_bound C p c j)
 
-/-- Proof-level connection to the existing canonical source order.
+/-- Proof-level connection to the canonical source order.
 Preparing these jobs is not included in runJobsTimed's counter. -/
 def rowJobs (E : Listing C) (letter : S → P → Bool)
     (is : List (VertexIndex C p E letter)) : List (RowJob C p) :=
@@ -47,14 +41,14 @@ def rowJobs (E : Listing C) (letter : S → P → Bool)
   simp only [runJobsTimed, traverseTimed_value, rowJobs, List.map_map,
     Function.comp_def, runJobTimed_jobOf, structuralRows]
 
-/-- Both stages really execute and contribute their own counter. -/
+/-- Both generation and reindexing contribute to the counter. -/
 def rowsThenIndexTimed (k : Nat) (c : Prices) (vertices : List (Vertex C p))
     (jobs : List (RowJob C p)) : List (List Nat) × Nat :=
   let r := runJobsTimed C p c jobs
   let i := ListIndex.indexRowsTimed k vertices r.1
   (i.1, r.2 + i.2 + 1)
 
-/-- The composed function yields exactly the previous direct adjacency rows. -/
+/-- The composed function returns the direct adjacency rows in source order. -/
 theorem rowsThenIndex_value (k : Nat) (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (is : List (VertexIndex C p E letter)) :
     (rowsThenIndexTimed C p k c (vertexList C p E letter)
@@ -77,7 +71,7 @@ theorem rowsThenIndex_valid (k : Nat) (c : Prices) (E : Listing C)
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
   exact v.isLt
 
-/-- Structural generation + reindexing, with the SAME n,m as the verified
+/-- Structural generation + reindexing, with the same n,m as the verified
 solver. jobsBudget retains the pre-deduplication move/atom volumes; they are
 not replaced by the smaller number of distinct final edges. -/
 theorem rowsThenIndex_all_bound (k : Nat) (c : Prices) (E : Listing C)
@@ -100,8 +94,7 @@ theorem rowsThenIndex_all_bound (k : Nat) (c : Prices) (E : Listing C)
   rw [runJobs_rowJobs_value]
   omega
 
-/-- Combined value and cost contract; it does not yet package the natural
-indices as a solver Adjacency or add solver runtime. -/
+/-- Value and cost of the indexed rows, before adjacency packing and solving. -/
 theorem prepared_rows_certificate (k : Nat) (c : Prices) (E : Listing C)
     (letter : S → P → Bool) :
     (rowsThenIndexTimed C p k c (vertexList C p E letter)

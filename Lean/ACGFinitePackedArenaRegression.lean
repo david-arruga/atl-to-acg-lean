@@ -2,10 +2,10 @@ import ACGFinitePackedArena
 import ACGFiniteGlobalRowsRegression
 
 /-!
-Concrete kernel-checked computations through the new packaging code. The false
-letter is a structural alternate input and is not claimed to encode model's
-constant-True mathematical labelling. These finite examples are not the proof
-of the generic construction contract and do not certify the separate Python code.
+# Examples of arena packing
+
+The alternative Boolean labeling exercises the representation independently of the semantic
+label-agreement hypothesis.
 -/
 namespace ACGFinitePackedArenaRegression
 
@@ -22,10 +22,7 @@ example : (built true).1.2.buchi.toList.length = 23 := by decide
 example : (built true).1.2.arena.succ.toList.flatten.length = 40 := by decide
 example : (built false).1.2.arena.succ.toList.flatten.length = 40 := by decide
 
-/-- These execute the existing solver on the NEWLY constructed input.
-Index zero is the concrete model's initial state/polarity in this regression.
-Kernel reduction avoids duplicating this computation in the elaborator; no
-native evaluation axiom or external-checker assumption is introduced. -/
+/-- The solver reads the initial bit at index zero for this particular example. -/
 theorem packed_true_decision :
     (BuchiSolver.Indexed.solveMask (built true).1.2.arena
       (built true).1.2.buchi)[0]? = some true := by decide +kernel
