@@ -15,7 +15,7 @@ open BuchiSolver.Worklist
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def runJobsTimed (c : Prices) (jobs : List (RowJob C p)) :
     List (List (Vertex C p)) × Nat :=
@@ -70,6 +70,8 @@ theorem rowsThenIndex_valid (k : Nat) (c : Prices) (E : Listing C)
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hr
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
   exact v.isLt
+
+variable [Fintype S]
 
 /-- Structural generation + reindexing, with the same n,m as the verified
 solver. jobsBudget retains the pre-deduplication move/atom volumes; they are

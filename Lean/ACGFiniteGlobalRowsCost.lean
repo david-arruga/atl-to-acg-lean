@@ -41,6 +41,7 @@ def prepareJobTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrice
   | .top => (.top, 2)
   | .bot => (.bot, 2)
 
+omit [Fintype S] [DecidableEq S] in
 @[simp] theorem prepareJobTimed_value (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool) (v : Vertex C p) :
     (prepareJobTimed C p prep a E letter (atomCodeList C p E) v).1 = jobOf C p E letter v := by
@@ -56,6 +57,7 @@ def prepareJobTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrice
 def localJobBudget (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (r : Nat) : Nat := programSupportBudget prep r + a.moveQuery + a.flipQuery + 2
 
+omit [Fintype S] [DecidableEq S] in
 theorem prepareJobTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool)
     (atoms : List (ACGFiniteEnumeration.ExecAtom p)) (v : Vertex C p) :
@@ -68,8 +70,8 @@ theorem prepareJobTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
       omega
   | atom sa =>
       rcases sa with ⟨s, x⟩
-      cases x <;> simp [prepareJobTimed, localJobBudget] <;> omega
-  | _ => simp [prepareJobTimed, localJobBudget] <;> omega
+      cases x <;> simp [prepareJobTimed, localJobBudget]
+  | _ => simp [prepareJobTimed, localJobBudget]
 
 def prepareJobsTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (E : Listing C) (letter : S → P → Bool)
@@ -77,6 +79,7 @@ def prepareJobsTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPric
     List (RowJob C p) × Nat :=
   traverseTimed (prepareJobTimed C p prep a E letter atoms) vs
 
+omit [Fintype S] [DecidableEq S] in
 @[simp] theorem prepareJobsTimed_value (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool) (vs : List (Vertex C p)) :
     (prepareJobsTimed C p prep a E letter (atomCodeList C p E) vs).1 =
@@ -92,6 +95,7 @@ private theorem chargeSum_constant {X : Type} (k : Nat) (xs : List X) :
 def jobsPreparationBudget (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (r n : Nat) : Nat := 1 + (localJobBudget prep a r + 3) * n
 
+omit [Fintype S] [DecidableEq S] in
 theorem prepareJobsTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (E : Listing C) (letter : S → P → Bool)
     (atoms : List (ACGFiniteEnumeration.ExecAtom p)) (vs : List (Vertex C p)) :
@@ -102,6 +106,7 @@ theorem prepareJobsTimed_bound (prep : ACGFiniteProgramSupportCost.Prices)
     (fun v _ => prepareJobTimed_bound C p prep a E letter atoms v)
   simpa only [prepareJobsTimed, chargeSum_constant, jobsPreparationBudget] using h
 
+omit [Fintype S] in
 /-- Reindex the source order for the proof. The executable traversal visits the vertex list
 directly. -/
 theorem canonical_jobs_eq_native (E : Listing C) (letter : S → P → Bool) :
@@ -130,12 +135,14 @@ def prepareIndexedRowsTimed (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices
   let rs := rowsThenIndexTimed C p k row vs.1.vertices jobs.1
   (⟨vs.1.vertices, rs.1⟩, vs.2 + jobs.2 + rs.2 + 2)
 
+omit [Fintype S] in
 @[simp] theorem prepareIndexedRowsTimed_vertices (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool) :
     (prepareIndexedRowsTimed C p k prep a row E letter).1.vertices = vertexList C p E letter := by
   simp [prepareIndexedRowsTimed]
 
+omit [Fintype S] in
 /-- The source and target orders agree with the direct arena. -/
 theorem prepareIndexedRowsTimed_rows (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
@@ -162,13 +169,15 @@ theorem prepareIndexedRowsTimed_bound (k : Nat) (prep : ACGFiniteProgramSupportC
     (prepareIndexedRowsTimed C p k prep a row E letter).2 ≤
       globalRowsBudget C p k prep a row E letter := by
   have hv := prepareVerticesTimed_bound C p prep a E letter
-  have hj := prepareJobsTimed_bound C p prep a E letter (atomCodeList C p E) (vertexList C p E letter)
+  have hj := prepareJobsTimed_bound C p prep a E letter
+    (atomCodeList C p E) (vertexList C p E letter)
   have hr := rowsThenIndex_all_bound C p k row E letter
   simp only [prepareIndexedRowsTimed, prepareVerticesTimed_atoms, prepareVerticesTimed_vertices,
     prepareJobsTimed_value, ← canonical_jobs_eq_native, globalRowsBudget]
   change _ ≤ jobsPreparationBudget prep a p.store.next (ArenaSize C p E letter) at hj
   omega
 
+omit [Fintype S] in
 theorem prepareIndexedRowsTimed_valid (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices)
     (E : Listing C) (letter : S → P → Bool) (xs : List Nat)
@@ -187,7 +196,8 @@ theorem global_rows_certificate (k : Nat) (prep : ACGFiniteProgramSupportCost.Pr
     (prepareIndexedRowsTimed C p k prep a row E letter).1.rows =
       (List.finRange (ArenaSize C p E letter)).map
         (fun i => (directSuccRow C p E letter i).map Fin.val) ∧
-    (prepareIndexedRowsTimed C p k prep a row E letter).2 ≤ globalRowsBudget C p k prep a row E letter :=
+    (prepareIndexedRowsTimed C p k prep a row E letter).2 ≤
+        globalRowsBudget C p k prep a row E letter :=
   ⟨prepareIndexedRowsTimed_vertices C p k prep a row E letter,
     prepareIndexedRowsTimed_rows C p k prep a row E letter,
     prepareIndexedRowsTimed_bound C p k prep a row E letter⟩
@@ -197,7 +207,7 @@ example (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (prepareJobsTimed C p prep a E letter atoms [.top, .bot]).2 = 11 := by rfl
 
 example (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
-    (E : Listing C) (letter : S → P →Bool) (atoms : List (ACGFiniteEnumeration.ExecAtom p))
+    (E : Listing C) (letter : S → P → Bool) (atoms : List (ACGFiniteEnumeration.ExecAtom p))
     (s : S) (H : Finset (ACGFiniteEnumeration.ExecAtom p)) :
     prepareJobTimed C p prep a E letter atoms (.support (s, H)) = (.support s H atoms, 2) := by rfl
 

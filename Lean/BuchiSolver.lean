@@ -17,7 +17,7 @@ structure FiniteArena (n : Nat) where
 def FiniteArena.toArena {n : Nat} (G : FiniteArena n) : Arena (Fin n) where
   V_acc v := G.owner v = true
   V_rej v := G.owner v = false
-  partition v := by cases h : G.owner v <;> simp [h]
+  partition v := by cases h : G.owner v <;> simp
   E v w := w ∈ G.succ v
   total v := G.total v
 

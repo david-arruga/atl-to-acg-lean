@@ -236,7 +236,6 @@ theorem finite_reject_implies_semantic_history
   have hpi_cons : playConsistentRej (FinArena C p E letter) tau pi := by
     refine ⟨hpi_valid, ?_⟩
     intro n hr
-    change pi (n + 1) = tau (pi n)
     change step (pi n) (rho n) (rho (n + 1)) = tau (pi n)
     simp [step, rejStep, hr]
   have hpi_zero : pi 0 = i0 := rfl

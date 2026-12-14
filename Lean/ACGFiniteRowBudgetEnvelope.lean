@@ -45,7 +45,6 @@ theorem rowEnvelope_mono (c : ACGFiniteDirectRowCost.Prices) {n m : Nat} (h : n 
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
 theorem rawBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
     (j : RowJob C p) (d : Nat) (h : rawSize C p j ≤ d + 1) :
@@ -96,6 +95,8 @@ theorem jobBudget_le_envelope (c : ACGFiniteDirectRowCost.Prices)
 /-- The parameters are the number of stored pairs `r`, the number of coalition masks `c` and the
 joint-move volume `M`. -/
 def localWidth (r c M : Nat) : Nat := 2 + (2 * r) * (1 + 2 * c) + M
+
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 theorem canonical_rawSize_bound (E : Listing C) (letter : S → P → Bool)
     (v : Vertex C p) :

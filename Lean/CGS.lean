@@ -8,7 +8,6 @@ Legal joint actions determine successors. Coalition moves constrain a joint acti
 strategies choose a move after each nonempty history of states.
 -/
 
-open Classical
 variable (P Agt S : Type)
 /-- A legal action of agent `a` at state `s`, numbered from one. -/
 def Move (num_moves : Agt → S → Nat) (a : Agt) (s : S) :=
@@ -42,7 +41,8 @@ def CoalitionMove (A : Agt → Prop) (s : S) :=
   ∀ (a : Agt), A a → Move Agt S C.num_moves a s
 
 /-- Restrict a joint decision to the agents in `A`. -/
-def restrictJoint (s : S) (d : JointDecision Agt S C.num_moves s) (A : Agt → Prop) : CoalitionMove C A s :=
+def restrictJoint (s : S) (d : JointDecision Agt S C.num_moves s)
+    (A : Agt → Prop) : CoalitionMove C A s :=
   fun a _ => d a
 
 /-- Combine the moves of a coalition and its complement into a joint decision. -/
@@ -137,8 +137,8 @@ theorem finite_local_moves (a : Agt) (s : S) :
 /-- Finitely many agents with finite local moves have finitely many coalition moves. -/
 theorem finite_coalition_moves [Finite Agt] (A : Agt → Prop) (s : S) :
     Finite (CoalitionMove C A s) := by
-  letI (a : Agt) : Finite (Move Agt S C.num_moves a s) := finite_local_moves C a s
-  letI : Finite (JointDecision Agt S C.num_moves s) := by
+  let _ : ∀ a : Agt, Finite (Move Agt S C.num_moves a s) := fun a => finite_local_moves C a s
+  let : Finite (JointDecision Agt S C.num_moves s) := by
     unfold JointDecision
     infer_instance
   apply Finite.of_injective (fun mu : CoalitionMove C A s =>
@@ -295,7 +295,6 @@ theorem heat_lock_triggers_efficient : IsSuccessor PowerPlantCGS start efficient
     match a with
     | Reactor => ⟨1, And.intro Nat.le.refl (Nat.le.step Nat.le.refl)⟩
     | Valve   => ⟨2, And.intro (Nat.le.step Nat.le.refl) Nat.le.refl⟩
-
   exact ⟨d, rfl⟩
 
 /-- Evaluate one plant transition for reactor action `r` and valve action `v`, both in the

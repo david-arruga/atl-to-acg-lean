@@ -73,7 +73,7 @@ structure Listing [Fintype Agt] [DecidableEq Agt] where
   moves_nodup : ∀ A s, (moves A s).Nodup
   moves_complete : ∀ A s (mu : CoalitionMoveCode C A s), mu ∈ moves A s
 
-variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt]
 
 /-- Every executable atom code. Coalition masks are taken from the explicit
 listing, while program states use their canonical native enumeration. -/
@@ -192,6 +192,8 @@ def rawVertexList (E : Listing C) (letter : S → P → Bool) : List (Vertex C p
   stateVertexList C p E ++ supportVertexList C p E letter ++
     atomVertexList C p E ++ boxVertexList C p E ++ diaVertexList C p E ++
     [.top, .bot]
+
+variable [DecidableEq S]
 
 /-- The duplicate-free vertex list underlying the `Fin n` indices. -/
 def vertexList (E : Listing C) (letter : S → P → Bool) : List (Vertex C p) :=

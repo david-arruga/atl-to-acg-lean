@@ -14,8 +14,9 @@ open ATLExecutable ACGMinimalSupports ACGExecutableTransition ACGFiniteEnumerati
 variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt]
 
+omit [Fintype Agt] [DecidableEq Agt] in
 /-- The native program-state list contains the two polarities of every stored
 pair, hence exactly twice the allocator counter. -/
 theorem programStateList_length :
@@ -29,6 +30,7 @@ private theorem minimalSupportList_length_le {X : Type} [DecidableEq X]
   unfold minimalSupportList
   exact List.length_filter_le _ _
 
+omit [DecidableEq Agt] in
 /-- Each transition emitted by the occurrence compiler has at most two entries
 in the native minimal-support list. This is a list bound, not merely a bound on
 its deduplicated `Finset`. -/

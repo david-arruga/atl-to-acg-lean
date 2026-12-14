@@ -15,7 +15,7 @@ open ACGFiniteDirectIndexCost.ListIndex BuchiSolver.Worklist
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 structure SolverInput (n : Nat) where
   arena : Adjacency n
@@ -58,7 +58,7 @@ theorem canonicalRows_nonempty (E : Listing C) (letter : S → P → Bool)
 /-- The proof uses `toList`; `assemble` works directly with arrays. -/
 private theorem succ_mem_toList {n : Nat} (v : PackedVectors n) (i : Fin n) :
     v.succ[i.val] ∈ v.succ.toList := by
-  simpa using List.get_mem v.succ.toList ⟨i.val, by simp⟩
+  simp
 
 private theorem succ_nodup {n : Nat} (v : PackedVectors n) (rows : List (List Nat))
     (hval : v.succ.toList.map (List.map Fin.val) = rows)
@@ -77,7 +77,7 @@ private theorem succ_total {n : Nat} (v : PackedVectors n) (rows : List (List Na
   have hne := ht _ hm
   cases hs : v.succ[i.val] with
   | nil => exact False.elim (hne (by simp [hs]))
-  | cons j js => exact ⟨j, by simp [hs]⟩
+  | cons j js => exact ⟨j, by simp ⟩
 
 /-- Only the supplied vectors are placed in the record; graph obligations are
 proof fields and therefore do not cause a second graph construction. -/
@@ -115,6 +115,8 @@ private theorem vector_ofFn_on_list {X Y : Type} (xs : List X) (f : X → Y) :
   rw [Vector.toList_ofFn]
   simpa only [List.map_ofFn, Function.comp_def, List.get_eq_getElem] using
     congrArg (List.map f) (List.ofFn_getElem (xs := xs))
+
+variable [Fintype S]
 
 theorem canonicalRows_mass (E : Listing C) (letter : S → P → Bool) :
     rowMass (canonicalRows C p E letter) = AdjacencyCost.edgeCount (adjacency C p E letter) := by
@@ -185,6 +187,7 @@ theorem packSizedTimed_value (E : Listing C) (letter : S → P → Bool)
     rw [packVectorsTimed_buchi]
     exact (vector_ofFn_on_list (vertexList C p E letter) (buchiBit C p)).symm
 
+omit [Fintype S] in
 theorem packSizedTimed_bound (E : Listing C) (letter : S → P → Bool)
     (vs : List (Vertex C p)) (rows : List (List Nat))
     (hv : vs = vertexList C p E letter) (hr : rows = canonicalRows C p E letter)

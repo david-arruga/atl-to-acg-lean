@@ -27,6 +27,7 @@ def vertexAt (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) : Vertex C p :=
   (vertexList C p E letter).get i
 
+omit [Fintype S] in
 @[simp] theorem vertexAt_mem (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
     vertexAt C p E letter i ∈ vertexList C p E letter := by
@@ -104,7 +105,7 @@ def buchiVector (E : Listing C) (letter : S → P → Bool) :
     j ∈ (adjacency C p E letter).succ[i.val] ↔
       vertexAt C p E letter j ∈
         successors C p letter (vertexAt C p E letter i) := by
-  simpa [adjacency, successorVector] using mem_succRow C p E letter i j
+  simp [adjacency, successorVector]
 
 @[simp] theorem toArena_owner (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
@@ -119,6 +120,7 @@ def buchiVector (E : Listing C) (letter : S → P → Bool) :
         successors C p letter (vertexAt C p E letter i) := by
   simp [BuchiSolver.Worklist.Adjacency.toArena]
 
+omit [Fintype S] in
 @[simp] theorem buchiVector_get (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :
     (buchiVector C p E letter)[i.val] =
@@ -134,6 +136,7 @@ theorem indexed_owner_correct (E : Listing C) (letter : S → P → Bool)
   rw [toArena_owner]
   exact ownerAcc_correct C p (vertexAt C p E letter i)
 
+omit [Fintype S] in
 /-- The indexed Büchi bit is exactly the semantic ACG Büchi predicate. -/
 theorem indexed_buchi_correct (E : Listing C) (letter : S → P → Bool)
     (i : VertexIndex C p E letter) :

@@ -115,6 +115,7 @@ variable (C : CGS P Agt S)
 variable (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
+omit [Fintype S] in
 /-- The timed traversal returns the indices of the direct successor row. -/
 theorem reindex_row_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool)
@@ -126,6 +127,7 @@ theorem reindex_row_value
   simp only [directSuccRow, List.map_map, Function.comp_def, vertexIndexOf]
   exact List.attach_map_val.symm
 
+omit [Fintype S] in
 /-- Each computed natural index has the checked Fin bound; no fallback index
 is used for a structural successor. -/
 theorem reindex_row_indices_valid
@@ -158,6 +160,7 @@ theorem structuralRows_mass
       Vector.getElem_ofFn, directSuccRow, List.length_map, List.length_attach] using
       congrArg ((successorList C p E letter (vertexAt C p E letter i)).length + ·) ih
 
+omit [Fintype S] in
 /-- Values of all reindexed rows match the direct adjacency, in source order. -/
 theorem reindex_all_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool)
@@ -191,6 +194,7 @@ theorem reindex_all_bound
   simpa only [structuralRows, List.length_map, List.length_finRange,
     direct_edgeCount_eq] using h
 
+omit [Fintype S] in
 /-- Cost of looking up the initial configuration. -/
 theorem initial_lookup_value
     (k : Nat) (E : Listing C) (letter : S → P → Bool) :
@@ -198,6 +202,7 @@ theorem initial_lookup_value
       (initialIndex C p E letter).val := by
   exact ListIndex.idxOfTimed_value k _ _
 
+omit [Fintype S] in
 theorem initial_lookup_bound
     (k : Nat) (E : Listing C) (letter : S → P → Bool) :
     (ListIndex.idxOfTimed k (initialVertex C p) (vertexList C p E letter)).2 ≤

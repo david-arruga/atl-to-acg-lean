@@ -147,7 +147,8 @@ theorem inputDecisionBudget_le_polynomial (f : Input P (CoalitionCode Agt)) (k :
         E.coalitions.length E.states.length := by
   obtain ⟨hr, hn, hm⟩ := compiled_arena_bounds C f E letter
   have hp := (programDecisionBudget_le_polynomial C (compileInput f) k prep a row E letter).trans
-    (programPolynomial_mono k prep a row (moveVolume C E) E.coalitions.length E.states.length hr hn hm)
+    (programPolynomial_mono k prep a row (moveVolume C E) E.coalitions.length
+      E.states.length hr hn hm)
   exact Nat.add_le_add_right (Nat.add_le_add_left hp (5 * inputNodeCount f)) 1
 
 theorem decideInputTimed_polynomial_bound (f : Input P (CoalitionCode Agt)) (k : Nat)
@@ -159,7 +160,9 @@ theorem decideInputTimed_polynomial_bound (f : Input P (CoalitionCode Agt)) (k :
   (decideInputTimed_bound C f k prep a row E letter).trans
     (inputDecisionBudget_le_polynomial C f k prep a row E letter)
 
+omit [DecidableEq S] in
 theorem listing_states_card (E : Listing C) : E.states.length = Fintype.card S := by
+  classical
   have hset : E.states.toFinset = (Finset.univ : Finset S) := by
     ext s
     simp [E.states_complete]

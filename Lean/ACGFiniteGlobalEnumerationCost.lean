@@ -17,6 +17,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
 variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
+omit [DecidableEq Agt] [DecidableEq S] in
 /-- A state transition has at most two list entries, even before deduplication. -/
 theorem supportLeafTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (letter : S → P → Bool) (s : S) (q : ProgramState p) :
@@ -33,6 +34,7 @@ def supportStateBudget (B q : Nat) : Nat := 1 + (B + 20) * q
 def supportFamilyBudget (B q s : Nat) : Nat :=
   1 + (supportStateBudget B q + 3 * (2 * q) + 4) * s
 
+omit [DecidableEq Agt] [DecidableEq S] in
 theorem supportStateTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (letter : S → P → Bool) (qs : List (ProgramState p)) (s : S) :
     (supportStateTimed C p prep letter qs s).2 ≤
@@ -43,6 +45,7 @@ theorem supportStateTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (fun q _ => supportLeafTimed_bounds C p prep letter s q)
   simpa [supportStateTimed, supportStateBudget, Nat.add_assoc] using h
 
+omit [DecidableEq S] in
 theorem supportFamilyTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
     (E : Listing C) (letter : S → P → Bool) (qs : List (ProgramState p)) :
     (supportFamilyTimed C p prep E letter qs).2 ≤
@@ -121,9 +124,11 @@ theorem rawFamiliesTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
         (moveVolume C E) E.coalitions.length E.states.length ∧
     (rawFamiliesTimed C p prep a E letter qs atoms).1.length ≤
       rawSizeUpper qs.length atoms.length (moveVolume C E) E.coalitions.length E.states.length := by
-  have hs := gridTimed_bounds E.states qs (fun s q => Vertex.state (q, s) : S → ProgramState p → Vertex C p)
+  have hs := gridTimed_bounds E.states qs
+    (fun s q => Vertex.state (q, s) : S → ProgramState p → Vertex C p)
   have hu := supportFamilyTimed_bounds C p prep E letter qs
-  have ha := gridTimed_bounds E.states atoms (fun s x => Vertex.atom (s, x) : S → ACGFiniteEnumeration.ExecAtom p → Vertex C p)
+  have ha := gridTimed_bounds E.states atoms
+    (fun s x => Vertex.atom (s, x) : S → ACGFiniteEnumeration.ExecAtom p → Vertex C p)
   have hb := choiceFamilyTimed_bounds C p a E false qs
   have hd := choiceFamilyTimed_bounds C p a E true qs
   constructor
@@ -137,6 +142,7 @@ theorem rawFamiliesTimed_bounds (prep : ACGFiniteProgramSupportCost.Prices)
 def atomsFromStatesBudget (q c : Nat) : Nat :=
   1 + ((3 + 13 * c) + 3 * (1 + 2 * c) + 4) * q
 
+omit [DecidableEq S] in
 theorem atomsFromStatesTimed_bound (E : Listing C) (qs : List (ProgramState p)) :
     (atomsFromStatesTimed C p E qs).2 ≤ atomsFromStatesBudget qs.length E.coalitions.length :=
   flatMapTimed_bound (atomBlockTimed p E.coalitions)

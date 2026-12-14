@@ -13,7 +13,7 @@ open ACGFiniteDirectSuccessors ACGFiniteListCost
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 structure Prices where
   supportTest : Nat
@@ -127,6 +127,7 @@ def rawJobTimed (c : Prices) : RowJob C p → List (Vertex C p) × Nat
   | .top => ([.top], 2)
   | .bot => ([.bot], 2)
 
+omit [DecidableEq Agt] in
 @[simp] theorem rawJobTimed_value (c : Prices) (j : RowJob C p) :
     (rawJobTimed C p c j).1 = rawJobValue C p j := by
   cases j <;> simp [rawJobTimed, rawJobValue]
@@ -143,6 +144,7 @@ def rawSize : RowJob C p → Nat
   | .diaResponse _ _ _ _ ms => ms.length + 1
   | .top | .bot => 1
 
+omit [DecidableEq Agt] in
 theorem rawJobValue_length_le (j : RowJob C p) :
     (rawJobValue C p j).length ≤ rawSize C p j := by
   cases j with
@@ -169,6 +171,7 @@ def rawBudget (c : Prices) : RowJob C p → Nat
       mapDedupBudget c.stateEq c.outcome ms.length + 6 + 7 * ms.length
   | .top | .bot => 2
 
+omit [DecidableEq Agt] in
 theorem rawJobTimed_bound (c : Prices) (j : RowJob C p) :
     (rawJobTimed C p c j).2 ≤ rawBudget C p c j := by
   cases j with
@@ -241,7 +244,7 @@ def jobOf (E : Listing C) (letter : S → P → Bool) : Vertex C p → RowJob C 
   rw [runJobTimed_value, rawJobValue_jobOf]
   rfl
 
-theorem runJobTimed_mem_iff (c : Prices) (E : Listing C) (letter : S → P → Bool)
+theorem runJobTimed_mem_iff [Fintype S] (c : Prices) (E : Listing C) (letter : S → P → Bool)
     (v w : Vertex C p) :
     w ∈ (runJobTimed C p c (jobOf C p E letter v)).1 ↔ w ∈ successors C p letter v := by
   rw [runJobTimed_jobOf, mem_successorList_iff]

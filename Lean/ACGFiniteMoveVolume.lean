@@ -161,7 +161,7 @@ theorem coalitionMoveCount_le_joint (A : CoalitionCode Agt) (s : S) :
 
 /-- An explicit complete/nodup move listing has exactly the Fintype cardinality
 of its coalition move space. -/
-theorem listing_moves_length [DecidableEq S]
+theorem listing_moves_length
     (E : Listing C) (A : CoalitionCode Agt) (s : S) :
     (E.moves A s).length = coalitionMoveCount C A s := by
   have hset : (E.moves A s).toFinset =
@@ -176,7 +176,7 @@ theorem listing_moves_length [DecidableEq S]
 
 /-- For the explicit `Listing`, a coalition-choice count times its complement
 response count is exactly `d_s`. -/
-theorem listing_moves_pair_eq_joint [DecidableEq S]
+theorem listing_moves_pair_eq_joint
     (E : Listing C) (A : CoalitionCode Agt) (s : S) :
     (E.moves A s).length * (E.moves (flipCoal A) s).length =
       jointMoveCount C s := by

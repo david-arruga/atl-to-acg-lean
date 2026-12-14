@@ -13,7 +13,6 @@ open ACGFiniteListCost ACGFinitePreparationPrimitives
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def programStatesTimed : List (ProgramState p) × Nat :=
   let is := finRangeTimed p.store.next
@@ -56,6 +55,8 @@ theorem atomBlockTimed_bound (coalitions : List (CoalitionCode Agt)) (q : Progra
     (by intro _ _; omega) (by intro _ _; simp)
   simp only [atomBlockTimed]
   omega
+
+variable [Fintype Agt] [DecidableEq Agt]
 
 /-- Generate the canonical state list, then every atom block from those states. -/
 def atomCodeTimed (E : Listing C) : List (ACGFiniteEnumeration.ExecAtom p) × Nat :=

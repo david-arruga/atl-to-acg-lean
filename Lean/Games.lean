@@ -7,8 +7,6 @@ The distinction between positional and history-dependent strategies matters on g
 arenas. Finite branching supplies local bounds in the Büchi progress argument.
 -/
 
-open Classical
-
 /-- A total arena. The vertex type may be infinite or empty; a designated initial vertex
 witnesses nonemptiness. -/
 structure Arena (V : Type) where
@@ -143,8 +141,9 @@ theorem defaultGameMove_valid {V : Type} (A : Arena V) (owner : V → Prop) :
   fun v _ => Classical.choose_spec (A.total v)
 
 noncomputable def pairedMove {V : Type} (A : Arena V)
-    (sigma tau : MemorylessStrategy V) (v : V) : V :=
-  if A.V_acc v then sigma v else tau v
+    (sigma tau : MemorylessStrategy V) (v : V) : V := by
+  classical
+  exact if A.V_acc v then sigma v else tau v
 
 noncomputable def pairedPlay {V : Type} (A : Arena V)
     (sigma tau : MemorylessStrategy V) (v : V) : GamePlay V
@@ -446,8 +445,9 @@ theorem winning_after_history {V : Type} (A : Arena V) (F : V → Prop)
     exact ht
 
 noncomputable def next {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
-    (h : List V) (v : V) : V :=
-  if A.V_acc v then sigma h v else defaultGameMove A v
+    (h : List V) (v : V) : V := by
+  classical
+  exact if A.V_acc v then sigma h v else defaultGameMove A v
 
 noncomputable def buildPrefix {V : Type} (A : Arena V) (sigma : HistoryStrategy V)
     (start : V) : Nat → List V × V
@@ -703,10 +703,11 @@ structure Certificate {V : Type} (A : Arena V) (F : V → Prop) where
     region w ∧ (¬ F v → rank w < rank v)
 
 noncomputable def Certificate.strategy {V : Type} {A : Arena V} {F : V → Prop}
-    (c : Certificate A F) : MemorylessStrategy V :=
-  fun v => if h : c.region v ∧ A.V_acc v then
-    Classical.choose (c.acc_step v h.1 h.2)
-  else defaultGameMove A v
+    (c : Certificate A F) : MemorylessStrategy V := by
+  classical
+  exact fun v => if h : c.region v ∧ A.V_acc v then
+      Classical.choose (c.acc_step v h.1 h.2)
+    else defaultGameMove A v
 
 theorem Certificate.strategy_spec {V : Type} {A : Arena V} {F : V → Prop}
     (c : Certificate A F) (v : V) (hr : c.region v) (ha : A.V_acc v) :
@@ -880,7 +881,7 @@ namespace BuchiProgress
 theorem finite_nat_bound {I : Type} [Finite I] (f : I → Nat) :
     ∃ n, ∀ i, f i ≤ n := by
   classical
-  letI : Fintype I := Fintype.ofFinite I
+  let : Fintype I := Fintype.ofFinite I
   exact ⟨Finset.univ.sup f, fun i => Finset.le_sup (Finset.mem_univ i)⟩
 
 /-- If all successors enter some finite stage, finite branching provides
@@ -890,7 +891,7 @@ theorem successors_stage_bound {V : Type} (A : Arena V) (W F : V → Prop)
     (h : ∀ w, A.E v w → ∃ n, Stage A W F n w) :
     ∃ n, ∀ w, A.E v w → Stage A W F n w := by
   classical
-  letI : Finite {w : V // A.E v w} := hf v
+  let : Finite {w : V // A.E v w} := hf v
   let level (w : {w : V // A.E v w}) : Nat := Classical.choose (h w.val w.property)
   obtain ⟨n, hn⟩ := finite_nat_bound level
   refine ⟨n, ?_⟩

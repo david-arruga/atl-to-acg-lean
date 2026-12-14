@@ -14,7 +14,6 @@ open ACGFiniteDirectIndexCost.ListIndex
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def buchiBitTimed : Vertex C p → Bool × Nat
   | .state qs =>

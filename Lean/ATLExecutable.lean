@@ -496,12 +496,14 @@ theorem build_label_root {P C Agt : Type} (coal : C → Agt → Prop)
   | lit b p => exact pushNode_label_input coal s _ _
   | conj f g ihf ihg =>
       simp only [build, rebase]
-      erw [pushNode_label_input coal (build g (build f s).store).store (.conj (build f s).root (build g (build f s).store).root)]
+      erw [pushNode_label_input coal (build g (build f s).store).store
+        (.conj (build f s).root (build g (build f s).store).root)]
       simp only [meaning, syntaxMeaning]
       rw [build_label_old coal g _ _ (build f s).root_bound, ihf, ihg]
   | disj f g ihf ihg =>
       simp only [build, rebase]
-      erw [pushNode_label_input coal (build g (build f s).store).store (.disj (build f s).root (build g (build f s).store).root)]
+      erw [pushNode_label_input coal (build g (build f s).store).store
+        (.disj (build f s).root (build g (build f s).store).root)]
       simp only [meaning, syntaxMeaning]
       rw [build_label_old coal g _ _ (build f s).root_bound, ihf, ihg]
   | next b A f ihf =>
@@ -518,7 +520,8 @@ theorem build_label_root {P C Agt : Type} (coal : C → Agt → Prop)
   | «until» b A f g ihf ihg =>
       simp only [build, rebase]
       rw [addAuxiliary_label_root]
-      erw [pushNode_label_input coal (build g (build f s).store).store (.until b A (build f s).root (build g (build f s).store).root)]
+      erw [pushNode_label_input coal (build g (build f s).store).store
+        (.until b A (build f s).root (build g (build f s).store).root)]
       simp only [meaning, syntaxMeaning]
       rw [build_label_old coal g _ _ (build f s).root_bound, ihf, ihg]
 theorem build_label_neg_root {P C Agt : Type} (coal : C → Agt → Prop)
@@ -1349,7 +1352,8 @@ theorem normalizeInput_meaning {P C Agt : Type} (coal : C → Agt → Prop)
   | bot => rfl
   | prop p => rfl
   | neg f ih => exact ih (!b)
-  | or f g ihf ihg => cases b <;> simp [normalizeInput, inputMeaning, normalize, syntaxMeaning, ihf, ihg]
+  | or f g ihf ihg =>
+      cases b <;> simp [normalizeInput, inputMeaning, normalize, syntaxMeaning, ihf, ihg]
   | ax A f ih => simp only [normalizeInput, inputMeaning, normalize, syntaxMeaning, ih]
   | ag A f ih => simp only [normalizeInput, inputMeaning, normalize, syntaxMeaning, ih]
   | au A f g ihf ihg =>
@@ -1509,7 +1513,8 @@ def programTable {P C : Type} (flip : C → C) (p : Program P C) : List (Entry P
 
 theorem emitRows_length {P C : Type} (flip : C → C) (next : Nat)
     (rows : List (Node P C Ref)) : (emitRows flip next rows).length = 2 * rows.length := by
-  induction rows generalizing next <;> simp_all [emitRows] <;> omega
+  induction rows generalizing next <;> simp_all [emitRows]
+  omega
 
 theorem emitRows_contains {P C : Type} (flip : C → C)
     (rows : List (Node P C Ref)) (i : Nat) (n : Node P C Ref)
@@ -1678,7 +1683,8 @@ def buildTimed {P C : Type} : Syntax P C → (s : Store P C) → Built P C s.nex
       let x := tx.1
       let ty := buildTimed g x.store
       let y := ty.1
-      let z := pushNode y.store (.conj x.root y.root) ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
+      let z := pushNode y.store (.conj x.root y.root)
+        ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
       exact (rebase (Nat.le_trans x.grows y.grows) z,
         tx.2 + ty.2 + 2)
   | .disj f g, s => by
@@ -1686,7 +1692,8 @@ def buildTimed {P C : Type} : Syntax P C → (s : Store P C) → Built P C s.nex
       let x := tx.1
       let ty := buildTimed g x.store
       let y := ty.1
-      let z := pushNode y.store (.disj x.root y.root) ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
+      let z := pushNode y.store (.disj x.root y.root)
+        ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
       exact (rebase (Nat.le_trans x.grows y.grows) z,
         tx.2 + ty.2 + 2)
   | .next b A f, s => by
@@ -1706,7 +1713,8 @@ def buildTimed {P C : Type} : Syntax P C → (s : Store P C) → Built P C s.nex
       let x := tx.1
       let ty := buildTimed g x.store
       let y := ty.1
-      let z := pushNode y.store (.until b A x.root y.root) ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
+      let z := pushNode y.store (.until b A x.root y.root)
+        ⟨Nat.lt_of_lt_of_le x.root_bound y.grows, y.root_bound⟩
       exact (rebase (Nat.le_trans x.grows y.grows) (addAuxiliary z b A),
         tx.2 + ty.2 + 3)
 
@@ -1714,28 +1722,32 @@ theorem buildTimed_value {P C : Type} (f : Syntax P C) (s : Store P C) :
     (buildTimed f s).1 = build f s := by
   induction f generalizing s with
   | truth b =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all [buildTimed, build, pushNode]
   | lit b p =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all [buildTimed, build, pushNode]
   | conj f g ihf ihg =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
-      erw [hs] <;> simp
+      erw [hs]
+      simp
   | disj f g ihf ihg =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
-      erw [hs] <;> simp
+      erw [hs]
+      simp
   | next b A f ihf =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all [buildTimed, build, rebase, pushNode]
   | globally b A f ihf =>
       simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
   | «until» b A f g ihf ihg =>
-      simp_all [buildTimed, build, rebase, pushNode, addAuxiliary]
+      simp_all only [Built.mk.injEq, Store.mk.injEq, buildTimed, build, rebase, pushNode,
+        addAuxiliary]
       have hs : (buildTimed f s).1.store = (build f s).store :=
         congrArg (fun z : Built P C s.next => z.store) (ihf s)
-      erw [hs] <;> simp
+      erw [hs]
+      simp
 
 theorem buildTimed_cost {P C : Type} (f : Syntax P C) (s : Store P C) :
     (buildTimed f s).2 = 2 * syntaxSize f + temporalCount f := by

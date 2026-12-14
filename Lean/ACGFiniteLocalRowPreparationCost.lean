@@ -13,7 +13,7 @@ open ACGFiniteDirectRowCost ACGFiniteProgramSupportCost ACGFiniteAtomPreparation
 
 variable {P Agt S : Type}
 variable (C : CGS P Agt S) (p : Program P (CoalitionCode Agt))
-variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
+variable [Fintype Agt] [DecidableEq Agt] [DecidableEq S]
 
 def stateRowTimed (prep : ACGFiniteProgramSupportCost.Prices)
     (row : ACGFiniteDirectRowCost.Prices) (letter : S → P → Bool)

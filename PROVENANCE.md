@@ -7,8 +7,10 @@ The original distribution (v1.0.0) used the Lean sources from revision
 `Lean/Verification/` and revises the English documentation. The plant example
 uses `simulatePlantStep`; the two-loop counterexample is named
 `GamesRegression.determinacy_without_play_consistency_false`. These two auxiliary
-identifiers have changed. The definitions, theorem statements and proofs retain
-their mathematical content. The build does not fetch the original revision.
+identifiers have changed. Helper lemmas omit unused instance arguments;
+the Büchi and co-Büchi recurrence characterizations use `Finite` rather than
+a supplied `Fintype` enumeration. The compilation and model-checking results
+retain their mathematical content. The build does not fetch the original revision.
 
 `provenance/source-manifest.json` records SHA-256 hashes for the supplied Lean
 files and build configurations. The package checker verifies their integrity,

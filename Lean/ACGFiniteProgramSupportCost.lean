@@ -114,7 +114,7 @@ theorem evaluateTimed_bound (kLetter kResolve : Nat) (resolve : R → Q)
     simp_all only [evaluateTimed, schemaSize, Nat.mul_add, Nat.mul_one] <;> omega
 
 /-- The compiler's local shape, not an assumption on arbitrary PosBool input. -/
-theorem candidateBudget_emit_le [DecidableEq CC] [DecidableEq Q]
+theorem candidateBudget_emit_le
     (kUnion : Nat) (resolve : R → Q) (letter : P → Bool) (flip : CC → CC)
     (neg : R → R) (self : R) (d : Node P CC R) :
     candidateBudget kUnion (evaluate resolve letter (emit flip neg self d)) ≤ 37 + 2 * kUnion := by
@@ -137,7 +137,7 @@ theorem pruneBudget_mono (kSubset : Nat) {n m : Nat} (h : n ≤ m) :
   exact Nat.add_le_add_left
     (Nat.mul_le_mul (Nat.add_le_add_left (Nat.mul_le_mul_left (2 * kSubset + 5) h) 5) h) 1
 
-theorem supportBudget_emit_le [DecidableEq CC] [DecidableEq Q]
+theorem supportBudget_emit_le
     (kUnion kSubset : Nat) (resolve : R → Q) (letter : P → Bool) (flip : CC → CC)
     (neg : R → R) (self : R) (d : Node P CC R) :
     supportBudget kUnion kSubset (evaluate resolve letter (emit flip neg self d)) ≤

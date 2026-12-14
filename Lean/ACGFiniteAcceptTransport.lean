@@ -199,7 +199,6 @@ theorem finite_accept_implies_semantic_history
   have hpi_cons : playConsistentAcc (FinArena C p E letter) sigma pi := by
     refine ⟨hpi_valid, ?_⟩
     intro n ha
-    change pi (n + 1) = sigma (pi n)
     change step (pi n) (rho n) (rho (n + 1)) = sigma (pi n)
     simp [step, accStep, ha]
   have hpi_zero : pi 0 = i0 := rfl
