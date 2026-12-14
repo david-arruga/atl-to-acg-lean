@@ -1,22 +1,10 @@
 import ACGFiniteGlobalCostPrimitives
 
 /-!
-Global native vertex enumeration, with the previous canonical order preserved.
-The program-state and atom lists are each constructed ONCE in prepareVerticesTimed.
-The same computed lists feed all vertex families; the atom list is returned for
-reuse by subsequent row preparation. Final vertex deduplication really executes.
+# Constructing the vertex list
 
-INPUT CONTRACT: Program is already compiled; Listing supplies the state and
-coalition lists and an external function for coalition-move lists. moveQuery
-is the ASSIGNED ABSTRACT price of one call to that function; flipQuery prices
-one coalition-complement query. These numbers are not derived bounds for an
-arbitrary machine implementation of E.moves. Generating/parsing Listing itself
-is outside the contract. All list traversals of the returned moves are charged.
-No theorem assumes that an arbitrary move generator has constant runtime.
-
-Fixed-size tags share their payloads. Vertex equality uses the separate abstract
-price vertexEq. No bit complexity, backend allocation, GC or stack bound is claimed.
-This constructor is additional; original arena/solver definitions are unchanged.
+The program-state list and the atom list are shared by all vertex families. The resulting
+order agrees with the canonical enumeration.
 -/
 namespace ACGFiniteGlobalEnumeration
 
@@ -103,7 +91,7 @@ def rawFamiliesTimed (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPric
     rawVertexList, stateVertexList, supportVertexList, atomVertexList,
     boxVertexList, diaVertexList, List.append_assoc]
 
-/-- Construct atoms from the SAME already generated program-state list. -/
+/-- Use the shared program-state enumeration to generate the atoms. -/
 def atomsFromStatesTimed (E : Listing C) (qs : List (ProgramState p)) :
     List (ACGFiniteEnumeration.ExecAtom p) × Nat :=
   flatMapTimed (atomBlockTimed p E.coalitions) qs

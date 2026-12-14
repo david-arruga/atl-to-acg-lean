@@ -1,9 +1,9 @@
 import ACGFinitePreparedRowsCost
 
 /-!
-Actual list traversals used by input preparation. Counters charge an abstract
-source-operation model, not machine runtime. Callback charges are explicit.
-No previously generated list is returned as if its construction were free.
+# List traversal costs for input preparation
+
+The cost model charges each callback separately from the traversal that invokes it.
 -/
 namespace ACGFinitePreparationPrimitives
 

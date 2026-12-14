@@ -1,11 +1,10 @@
 import ACGFiniteSolverPipelineCost
 
 /-!
-Formula/input-size specialization of the concrete solver cost.
+# Solver cost in terms of coded input size
 
-The executable theorem is stated first for `Input P (CoalitionCode Agt)`.
-The abstract ATL corollary can then use `encodeInput_size`; that logical
-encoding is kept separate from the executable front-end claim.
+The signed state bound relates the size of the compiled program to the number of input
+constructors. The solver receives the prepared game.
 -/
 namespace ACGFiniteInputSolverCost
 
@@ -16,8 +15,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- The compiler emits at most four signed program states per input node under
-the existing explicit state-count theorem. -/
+/-- Each input node contributes at most four signed program states. -/
 theorem compiled_programStateCount_le_four
     (f : Input P (CoalitionCode Agt)) :
     programStateCount (compileInput f) ≤ 4 * inputNodeCount f := by

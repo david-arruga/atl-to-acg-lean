@@ -1,20 +1,10 @@
 import ACGFinitePipeline
 
 /-!
-Executable lookup of the concrete initial solver index.
+# Locating the initial configuration
 
-For a concrete executable `Program`, the initial solver position is obtained by
-`idxOf` in the already verified duplicate-free `vertexList`.  The lookup uses
-the executable program state `initialState p` directly; it does not depend on
-the noncomputable semantic transition function of `programACG`.
-
-The generic correctness theorem below is therefore executable-facing and
-contains no existential or `Classical.choose` for the initial position.
-
-The final ATL theorem is a logical specialization through `encodedProgram`.
-That specialization inherits the deliberately noncomputable abstract encoding
-of predicate-valued ATL coalitions; this is kept distinct from computability of
-the concrete finite-program index lookup itself.
+The initial index is the position of the program root paired with the CGS initial state in
+the canonical list. Its value depends on the enumeration.
 -/
 namespace ACGFiniteInitialIndex
 

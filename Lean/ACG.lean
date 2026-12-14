@@ -1,11 +1,16 @@
 import Mathlib.Data.Fintype.Option
 import Games
 
+/-!
+# Automata over concurrent game structures
+
+A run is a tree of obligations on system states. The acceptance game exposes the choices at
+each node, and the correspondence proofs relate winning strategies to accepting runs.
+-/
+
 open Classical
 
--- =====================================================================
--- 1. ÁTOMOS ESTRATÉGICOS Y AUTÓMATAS ACG (Definición 2.6 de la Tesis)
--- =====================================================================
+/-! ### Strategic atoms and runs -/
 
 inductive StrategicAtom (Q Agt : Type)
   | silent  (q' : Q)
@@ -17,12 +22,11 @@ structure ACG (Alphabet Agt Q : Type) where
   delta : Q → Alphabet → PosBool (StrategicAtom Q Agt)
   B : Q → Prop
 
-/-- Ámbito finito del autómata; el estado inicial ya garantiza Q no vacío. -/
+/-- Finiteness of the automaton. Its initial state witnesses nonemptiness. -/
 def ACG.InThesisScope {Alphabet Agt Q : Type} (_A : ACG Alphabet Agt Q) : Prop :=
   Finite Alphabet ∧ Finite Agt ∧ Nonempty Agt ∧ Finite Q
 
-/-- Cobertura de UN átomo por las etiquetas de hijos.
-Cada átomo cuantifica sus propios movimientos, sin exigir un testigo común. -/
+/-- Coverage of one atom by child labels. Distinct atoms may use different move witnesses. -/
 def acgAtomCoverage {P Agt S Q : Type} (C : CGS P Agt S)
     (L : Q × S → Prop) (s : S) : StrategicAtom Q Agt → Prop
   | .silent q => L (q, s)
@@ -64,8 +68,8 @@ theorem acg_box_coverage_iff {P Agt S Q : Type} (C : CGS P Agt S)
     apply hmu
     exact ⟨combineMoves C A s mu nu, restrict_combine_left C A s mu nu, rfl⟩
 
-/-- Diamond equivale a un contramovimiento contra la coalición complementaria.
-La respuesta puede depender del movimiento recibido. -/
+/-- A diamond corresponds to a countermove against the complementary coalition. The response
+may depend on the move received. -/
 theorem acg_diamond_coverage_iff_counterMove {P Agt S Q : Type}
     (C : CGS P Agt S) (L : Q × S → Prop) (s : S) (q : Q) (A : Agt → Prop) :
     acgAtomCoverage C L s (.diamond q A) ↔
@@ -95,7 +99,8 @@ theorem acg_diamond_coverage_iff_counterMove {P Agt S Q : Type}
     rw [heq]
     exact hgood (muc.val nu) ⟨nu, rfl⟩
 
-/-- La negación de forall-exists se refiere al orden exacto de los movimientos. -/
+/-- Negation exchanges the universal and existential quantifiers while preserving the order
+of moves. -/
 theorem acg_diamond_quantifier_duality {P Agt S Q : Type}
     (C : CGS P Agt S) (L : Q × S → Prop) (s : S) (q : Q) (A : Agt → Prop) :
     acgAtomCoverage C L s (.diamond q A) ↔
@@ -114,7 +119,7 @@ def validACGRunFrom {P Agt S Q : Type} (C : CGS P Agt S)
       evalPosBool H (A.delta (r.label node).1 (C.labeling (r.label node).2)) ∧
       ∀ atom, H atom → acgAtomCoverage C (runChildLabels r node) (r.label node).2 atom
 
-/-- Todos los estados de una rama cuentan, incluidos los de pasos silenciosos. -/
+/-- All states on a branch count towards acceptance, including those reached by silent steps. -/
 def acceptingACGRun {P Agt S Q : Type} (A : ACG (P → Prop) Agt Q)
     (r : ACGRun Q S) : Prop :=
   ∀ branch, RunBranch r branch →
@@ -154,11 +159,9 @@ theorem acg_rejects_bot_by_run {P Agt S Q : Type} (C : CGS P Agt S)
   rw [hbot] at hH
   exact hH
 
--- =====================================================================
--- 2. JUEGO DE ACEPTACIÓN ACG (2-Player Acceptance Game)
--- =====================================================================
+/-! ### The acceptance game -/
 
-/-- Vértices del juego de aceptación, incluyendo los sumideros (⊤) y (⊥) de la tesis -/
+/-- Acceptance-game vertices, including the accepting and rejecting sinks. -/
 inductive ACGGamePos {P Agt S : Type} (C : CGS P Agt S) (Q : Type)
   | statePos (q : Q) (s : S)
   | modelPos (s : S) (H : StrategicAtom Q Agt → Prop)
@@ -168,9 +171,8 @@ inductive ACGGamePos {P Agt S : Type} (C : CGS P Agt S) (Q : Type)
   | topPos
   | botPos
 
-/-- Juego total con opciones de rendición: cada arista adicional va al sumidero
-perdedor del jugador que la elige. Su relación con el juego sin rendiciones
-y con las ejecuciones se debe justificar, no asumir por definición. -/
+/-- Surrender edges make the game total. Each leads to the losing sink for the player who
+chooses it. -/
 def acgE {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) :
     ACGGamePos C Q → ACGGamePos C Q → Prop
   | ACGGamePos.statePos q s, ACGGamePos.modelPos s' H =>
@@ -242,7 +244,7 @@ def acgArena {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) :
     | ACGGamePos.topPos => ⟨ACGGamePos.topPos, trivial⟩
     | ACGGamePos.botPos => ⟨ACGGamePos.botPos, trivial⟩
 
-/-- Conjunto de aceptación Büchi: incluye los estados F y el nodo (⊤) -/
+/-- The Büchi set consists of accepting configurations and the accepting sink. -/
 def acgBuchiSet {P Agt S Q : Type} {C : CGS P Agt S} (A : ACG (P → Prop) Agt Q) : ACGGamePos C Q → Prop
   | ACGGamePos.statePos q _ => A.B q
   | ACGGamePos.topPos => True
@@ -251,14 +253,11 @@ def acgBuchiSet {P Agt S Q : Type} {C : CGS P Agt S} (A : ACG (P → Prop) Agt Q
 def acgAcceptanceGame {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) : Game (ACGGamePos C Q) :=
   buchiGame (acgArena C A) (acgBuchiSet A)
 
-/-- Nombre histórico del repositorio: aceptación POSICIONAL en el juego.
-No es todavía un teorema de equivalencia con AcceptsCGSByRun. -/
+/-- Acceptance by a positional winning strategy in the game. -/
 def AcceptsCGS {P Agt S Q : Type} (C : CGS P Agt S) (A : ACG (P → Prop) Agt Q) : Prop :=
   WinningRegionAcc (acgAcceptanceGame C A) (ACGGamePos.statePos A.q0 C.s0)
 
--- =====================================================================
--- 3. LEMAS DE INVERSIÓN ESTRUCTURAL
--- =====================================================================
+/-! ### Structural inversion -/
 
 theorem acgE_state_inv {P Agt S Q : Type} {C : CGS P Agt S} {A : ACG (P → Prop) Agt Q}
     {q : Q} {s : S} {pos : ACGGamePos C Q}
@@ -290,7 +289,6 @@ theorem acgE_box_inv {P Agt S Q : Type} {C : CGS P Agt S} {A : ACG (P → Prop) 
   | diaChoice _ _ _ _ => exact False.elim h
   | topPos => exact False.elim h
 
--- Semánticas separadas hasta demostrar sus correspondencias.
 def AcceptsCGSByHistoryFrom {P Agt S Q : Type} (C : CGS P Agt S)
     (A : ACG (P → Prop) Agt Q) (q : Q) (s : S) : Prop :=
   ∃ sigma : HistoryStrategy (ACGGamePos C Q),
@@ -353,10 +351,7 @@ theorem acgE_bot_iff {P Agt S Q : Type} (C : CGS P Agt S)
 #print axioms acg_box_response_iff
 #print axioms acg_diamond_response_iff
 
-
--- =====================================================================
--- 4. EXTRACTION AND FINITE GRAFTING OF RUNS
--- =====================================================================
+/-! ### Extracting and grafting finite families of runs -/
 
 namespace ACGRunOps
 
@@ -697,7 +692,6 @@ theorem accepts_or_iff {P Agt S Q : Type} (C : CGS P Agt S)
 #print axioms accepts_and_iff
 #print axioms accepts_or_iff
 
-
 /-- Full acceptance for a box transition, using finite local response enumeration. -/
 theorem accepts_box_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
     (A : ACG (P → Prop) Agt Q) (q p : Q) (s : S) (coal : Agt → Prop)
@@ -750,8 +744,7 @@ theorem accepts_diamond_iff {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
 
 end ACGRunOps
 
-
--- Local correspondence between run children and one acceptance-game round.
+/-! ### Run children and acceptance-game rounds -/
 namespace ACGRunGame
 
 /-- A round either reaches a permitted child label or the accepting sink. -/
@@ -768,7 +761,7 @@ def Exit {P Agt S Q : Type} {C : CGS P Agt S}
     (L : Q × S → Prop) : ¬ Exit (C := C) L .botPos := by
   simp [Exit]
 
-/-- Actual ownership and surrender edges are retained in this local game condition. -/
+/-- The round condition retains vertex ownership and surrender edges. -/
 def AtomRound {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (L : Q × S → Prop) (s : S) :
     StrategicAtom Q Agt → Prop
@@ -941,7 +934,7 @@ theorem bot_play_loses {P Agt S Q : Type}
   rw [he] at hgood
   exact hgood
 
-/-- Sampling preserves Buchi when every accepting visit occurs at a sampled time.
+/-- Sampling preserves Büchi when every accepting visit occurs at a sampled time.
 Strict growth allows arbitrarily long finite gaps; no uniform bound is assumed. -/
 theorem buchi_sampling_iff {V : Type} (F : V → Prop) (rho : Nat → V)
     (times : Nat → Nat) (ht : StrictMono times)
@@ -1000,7 +993,6 @@ theorem state_sampling_buchi_iff {P Agt S Q : Type}
 
 end ACGRunGame
 
-
 namespace ACGRunGame
 
 abbrev Node {Q S : Type} (r : ACGRun Q S) := {xs : List Nat // r.nodes xs}
@@ -1018,7 +1010,8 @@ def Safe {P Agt S Q : Type} (C : CGS P Agt S) (r : ACGRun Q S)
   | .topPos => True
   | .botPos => False
 
-/-- A state arrival must be a child of the PREVIOUS node, not merely have its label. -/
+/-- A state arrival must be a child of the preceding node. Matching its label alone does not
+suffice. -/
 def NextSafe {P Agt S Q : Type} (C : CGS P Agt S) (r : ACGRun Q S)
     (x : Node r) (w : ACGGamePos C Q) : Prop :=
   match w with
@@ -1249,7 +1242,6 @@ theorem runStrategy_avoids_bot {P Agt S Q : Type} (C : CGS P Agt S)
 
 end ACGRunGame
 
-
 namespace ACGRunGame
 
 def StateVertex {P Agt S Q : Type} {C : CGS P Agt S} : ACGGamePos C Q → Prop
@@ -1416,7 +1408,6 @@ theorem run_implies_history {P Agt S Q : Type} (C : CGS P Agt S)
 
 end ACGRunGame
 
-
 namespace ACGHistoryRun
 
 theorem bot_not_winning {P Agt S Q : Type} (C : CGS P Agt S)
@@ -1445,7 +1436,7 @@ theorem winning_state_model {P Agt S Q : Type} (C : CGS P Agt S)
   · rw [hb] at hn
     exact False.elim (bot_not_winning C M _ hn)
 
-/-- Finite pruning retains the ORIGINAL model vertex in every residual history. -/
+/-- Finite pruning retains the original model vertex in each residual history. -/
 theorem winning_state_finite_model {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (q : Q) (s : S)
     (sigma : HistoryStrategy (ACGGamePos C Q))
@@ -1543,7 +1534,6 @@ theorem history_acceptance_root_condition {P Agt S Q : Type} (C : CGS P Agt S)
 
 end ACGHistoryRun
 
-
 namespace ACGHistoryRun
 
 /-- A prospective run node keeps the full prefix of one fixed game strategy. -/
@@ -1571,7 +1561,7 @@ theorem reachable_not_bot {P Agt S Q : Type} (C : CGS P Agt S)
   exact bot_not_winning C M _ (GameHistory.winning_after_history
     (acgArena C M) (acgBuchiSet M) sigma start hw h .botPos hr)
 
-/-- An atom is resolved in one or two edges of the ORIGINAL strategy.
+/-- An atom is resolved in one or two edges of the original strategy.
 No intermediate vertex contributes a Büchi visit. -/
 theorem winning_atom_segments {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (sigma : HistoryStrategy (ACGGamePos C Q))
@@ -1659,8 +1649,8 @@ theorem round_progress {P Agt S Q : Type} (C : CGS P Agt S)
   rw [List.length_append]
   rcases hr.2.1 with h | h <;> omega
 
-/-- Every reachable state has a finite satisfying atom support covered by
-complete rounds of the same strategy. This is not yet an accepting run. -/
+/-- Each reachable state has a finite satisfying support covered by rounds of one strategy.
+Branch acceptance requires a separate argument. -/
 theorem state_round_support {P Agt S Q : Type} (C : CGS P Agt S)
     (M : ACG (P → Prop) Agt Q) (sigma : HistoryStrategy (ACGGamePos C Q))
     (start : ACGGamePos C Q)
@@ -1724,7 +1714,6 @@ theorem state_round_support {P Agt S Q : Type} (C : CGS P Agt S)
 #print axioms state_round_support
 
 end ACGHistoryRun
-
 
 namespace ACGHistoryRun
 
@@ -1852,7 +1841,6 @@ noncomputable def chosenChildFamily {P Agt S Q : Type} [Finite Agt] (C : CGS P A
 
 end ACGHistoryRun
 
-
 namespace ACGHistoryRun
 
 noncomputable def unfoldedRun {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
@@ -1894,7 +1882,6 @@ theorem unfoldedRun_valid {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
 #print axioms unfoldedRun_valid
 
 end ACGHistoryRun
-
 
 namespace ACGHistoryRun
 
@@ -1995,7 +1982,6 @@ theorem BranchHistory.prefix_extension {P Agt S Q : Type} [Finite Agt] {C : CGS 
 #print axioms BranchHistory.prefix_extension
 
 end ACGHistoryRun
-
 
 namespace ACGHistoryRun
 
@@ -2148,9 +2134,7 @@ theorem history_iff_run {P Agt S Q : Type} [Finite Agt] (C : CGS P Agt S)
 
 end ACGHistoryRun
 
-
-/-- Positional acceptance already implies accepting-run acceptance.
-The reverse requires a separate positional-strategy construction. -/
+/-- A positional winning strategy induces an accepting run. -/
 theorem acg_positional_implies_run_from {P Agt S Q : Type} [Finite Agt]
     (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q) (q : Q) (s : S)
     (h : WinningRegionAcc (acgAcceptanceGame C M) (.statePos q s)) :
@@ -2160,8 +2144,7 @@ theorem acg_positional_implies_run_from {P Agt S Q : Type} [Finite Agt]
   exact ⟨historyOfMemoryless sigma,
     positional_win_is_history_win_acc (acgAcceptanceGame C M) sigma (.statePos q s) hs⟩
 
-/-- A fully proved progress certificate is sufficient for the original
-positional acceptance predicate. Its existence is not assumed as an axiom. -/
+/-- A progress certificate suffices for positional acceptance. -/
 theorem acg_accepts_of_progress_certificate {P Agt S Q : Type}
     (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q)
     (c : BuchiProgress.Certificate (acgArena C M) (acgBuchiSet M))
@@ -2170,7 +2153,6 @@ theorem acg_accepts_of_progress_certificate {P Agt S Q : Type}
 
 #print axioms acg_positional_implies_run_from
 #print axioms acg_accepts_of_progress_certificate
-
 
 /-- Finite automaton states and agents give finitely many strategic atoms. -/
 theorem finite_strategic_atoms {Q Agt : Type} [Finite Q] [Finite Agt] :
@@ -2301,7 +2283,6 @@ theorem acg_arena_finitely_branching {P Agt S Q : Type} [Finite Agt] [Finite Q]
 #print axioms finite_strategic_atoms
 #print axioms acg_arena_finitely_branching
 
-
 /-- Historical and positional acceptance coincide for finite-state ACGs
 with finite agents, without requiring a finite CGS state space. -/
 theorem acg_history_iff_positional_from {P Agt S Q : Type}
@@ -2312,8 +2293,8 @@ theorem acg_history_iff_positional_from {P Agt S Q : Type}
   BuchiProgress.historical_iff_positional (acgArena C M) (acgBuchiSet M)
     (acg_arena_finitely_branching C M) (.statePos q s)
 
-/-- Positional acceptance is equivalent to accepting runs under these
-finiteness hypotheses; no positional-determinacy axiom is used. -/
+/-- For a finite-state automaton and finitely many agents, accepting runs characterize
+positional acceptance. -/
 theorem acg_positional_iff_run_from {P Agt S Q : Type}
     [Finite Agt] [Finite Q] (C : CGS P Agt S) (M : ACG (P → Prop) Agt Q)
     (q : Q) (s : S) :

@@ -1,14 +1,10 @@
 import ACGFiniteRejectTransport
 
 /-!
-Whole-game Reject transport from the indexed executable Büchi arena to the
-semantic ACG acceptance game.
+# Transport of Reject strategies
 
-The transported semantic Reject strategy remembers one finite solver index.
-At semantic Reject vertices it follows the finite positional Reject strategy.
-At semantic Accept vertices it updates the remembered index to an executable
-successor related to the observed semantic reply.  The only relaxed relation is
-support/model containment, already isolated in `ACGFiniteRejectTransport`.
+A winning strategy in the indexed arena induces a strategy in the semantic game. The proof
+relates the resulting plays and their Büchi objectives.
 -/
 namespace ACGFiniteRejectWinning
 

@@ -1,15 +1,10 @@
 import ACGFiniteEnumeration
 
 /-!
-A syntax-directed enumeration of the strategic atoms that actually occur in a
-compiled transition schema.
+# Strategic atoms occurring in a program
 
-This is deliberately introduced in parallel with the already verified generic
-finite arena. It does not replace `ACGFiniteEnumeration` yet. The purpose of
-this module is to establish the local completeness and size facts needed by a
-later reduced arena: every atom appearing in an executable minimal support is
-listed by the schema that generated that transition, and a compiled transition
-uses only constantly many such atoms.
+Enumerate atoms directly from transition schemas. This list may contain duplicates and is
+distinct from the full universe of coalition masks.
 -/
 namespace ACGFiniteUsedAtoms
 
@@ -86,8 +81,7 @@ variable [Fintype Agt] [DecidableEq Agt]
 
 abbrev ExecAtom := Atom (CoalitionCode Agt) (ProgramState p)
 
-/-- Atoms actually emitted anywhere in the finite program. Duplicates are
-allowed here; a reduced vertex enumeration can deduplicate later. -/
+/-- Atoms emitted by the program, including repeated occurrences. -/
 def programUsedAtomList : List (ExecAtom p) :=
   (programStateList p).flatMap fun q =>
     schemaAtomList (resolveRef p) (programSchema flipCoal p q)

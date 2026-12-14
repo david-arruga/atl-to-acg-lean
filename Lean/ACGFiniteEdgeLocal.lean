@@ -2,12 +2,10 @@ import ACGFiniteAdjacency
 import ACGFiniteMoveVolume
 
 /-!
-Local edge-count bridges for the solver-facing finite arena.
+# Local degree bounds
 
-This file does not yet sum all adjacency rows.  It connects one indexed solver
-row to the structural successor Finset and bounds the response-state Finsets by
-the corresponding encoded move spaces.  These are the local ingredients needed
-for the global edge-volume proof.
+Each indexed successor row injects into a finite set of structural successors. Distinct
+responses may reach the same state, so counting possible moves gives an upper bound.
 -/
 namespace ACGFiniteEdgeLocal
 

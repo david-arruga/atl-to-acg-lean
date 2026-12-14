@@ -1,16 +1,10 @@
 import ACGFiniteSupportPreparationCost
 
 /-!
-Prepare programSupportList from the already compiled Program and a letter
-callback. Lookup, bounded emission, evaluation, candidate construction and
-minimality scans contribute to the counter. No completed transition/support
-list is an input. The node lookup uses Store.next rather than recomputing list
-length at every step; value equality with the original lookup is proved.
+# Preparing minimal supports from a program
 
-Prices for union/subset, letter/resolve and coalition complement are ABSTRACT
-query charges. They are not bounds on a backend implementation. Fixed-size
-constructor/Boolean/Nat operations use the stated unit-cost record model.
-Compiling Program itself and supplying the CGS letter are outside this stage.
+The counter covers lookup, transition emission and evaluation, followed by candidate
+generation and pruning.
 -/
 namespace ACGFiniteProgramSupportCost
 

@@ -1,40 +1,45 @@
 import CGS
+/-!
+# Alternating-time temporal logic
+
+Satisfaction quantifies over all paths compatible with a coalition strategy. The
+continuation lemmas preserve the full state history across temporal steps.
+-/
+
 open Classical
 
 variable {P Agt S : Type}
 
--- =====================================================================
--- 1. CAMINOS INFINITOS E HISTORIALES (El out de la Estrategia)
--- =====================================================================
+/-! ### Paths, histories and strategy outcomes -/
 
-/-- Un camino infinito (λ) es una secuencia de estados -/
+/-- An infinite path is a sequence of states. -/
 abbrev Path (S : Type) := Nat → S
 
-/-- Extrae la historia del camino hasta el paso n: [λ[0], λ[1], ..., λ[n]] -/
+/-- The prefix of a path from time zero through time `n`, inclusive. -/
 def pathHistory (lambda : Path S) (n : Nat) : List S :=
   (List.range (n + 1)).map lambda
 
-/-- Lema de utilidad: la historia hasta 'n' nunca está vacía porque siempre incluye λ[0] -/
+/-- Each history contains the initial state. -/
 theorem history_not_empty (lambda : Path S) (n : Nat) : pathHistory lambda n ≠ [] := by
   simp [pathHistory]
 
-/-- La historia incluye exactamente los instantes de 0 a n. -/
+/-- The prefix through time `n` contains exactly `n + 1` states. -/
 @[simp] theorem pathHistory_length (lambda : Path S) (n : Nat) :
     (pathHistory lambda n).length = n + 1 := by
   simp [pathHistory]
 
-/-- La historia inicial es un singleton, no la historia vacía. -/
+/-- The initial history is a singleton. -/
 @[simp] theorem pathHistory_zero (lambda : Path S) :
     pathHistory lambda 0 = [lambda 0] := by
   simp [pathHistory, List.range_succ]
 
-/-- Un paso añade el nuevo estado al final de la historia. -/
+/-- Advancing one step appends the next state to the history. -/
 theorem pathHistory_succ (lambda : Path S) (n : Nat) :
     pathHistory lambda (n + 1) = pathHistory lambda n ++ [lambda (n + 1)] := by
   simp only [pathHistory, List.range_succ, List.map_append, List.map_cons, List.map_nil]
 
-/-- El estado actual usado por Strategy coincide con el del camino.
-La afirmación admite cualquier prueba de no vacuidad. -/
+/-- The last state of the history through time `n` is the state at time `n`, independently of
+the nonemptiness proof. -/
 @[simp] theorem pathHistory_getLast (lambda : Path S) (n : Nat)
     (hne : pathHistory lambda n ≠ []) :
     (pathHistory lambda n).getLast hne = lambda n := by
@@ -42,20 +47,14 @@ La afirmación admite cualquier prueba de no vacuidad. -/
   | zero => simp [pathHistory_zero]
   | succ n => simp [pathHistory_succ]
 
-/-- La posición j de la historia conserva el estado del camino en j. -/
+/-- The state at position `j` in the history agrees with the path at time `j`. -/
 theorem pathHistory_getElem (lambda : Path S) (n j : Nat)
     (hj : j < (pathHistory lambda n).length) :
     (pathHistory lambda n)[j] = lambda j := by
   simp [pathHistory]
 
-
-/--
-  Formalización exacta de λ ∈ out(s, F_A).
-  Un camino λ pertenece al resultado de la estrategia F_A si:
-  1. Empieza en s.
-  2. Cada paso λ[i+1] es un resultado válido (moveOutcome) del movimiento
-     dictado por la estrategia F_A basándose en TODA la historia hasta 'i'.
--/
+/-- A path is an outcome of the strategy if it starts at the designated state and each step
+is compatible with the move chosen from the entire history so far. -/
 def out_paths (C : CGS P Agt S) (A : Agt → Prop) (s : S) (F_A : Strategy C A) (lambda : Path S) : Prop :=
   lambda 0 = s ∧
   ∀ (i : Nat),
@@ -64,7 +63,7 @@ def out_paths (C : CGS P Agt S) (A : Agt → Prop) (s : S) (F_A : Strategy C A) 
       (F_A (pathHistory lambda i) (history_not_empty lambda i))
       (lambda (i + 1))
 
-/-- Cada paso de un resultado de estrategia es una transición legal del CGS. -/
+/-- Each step of a strategy outcome is a legal CGS transition. -/
 theorem out_paths_isSuccessor (C : CGS P Agt S) (A : Agt → Prop)
     (s : S) (F_A : Strategy C A) (lambda : Path S)
     (hout : out_paths C A s F_A lambda) (i : Nat) :
@@ -75,11 +74,11 @@ theorem out_paths_isSuccessor (C : CGS P Agt S) (A : Agt → Prop)
       (lambda (i + 1)) := ⟨d, ht⟩
   simpa only [pathHistory_getLast] using hs
 
-/-- Una estrategia legal existe también en historias que no son computaciones. -/
+/-- A strategy must prescribe a legal move even on histories that are not computations. -/
 def defaultStrategy (C : CGS P Agt S) (A : Agt → Prop) : Strategy C A :=
   fun h hne => defaultCoalitionMove C A (h.getLast hne)
 
-/-- Se elige un sucesor permitido por la estrategia en una historia no vacía. -/
+/-- Choose an allowed successor after a nonempty history. -/
 noncomputable def strategyNext (C : CGS P Agt S) (A : Agt → Prop)
     (F_A : Strategy C A) (h : List S) (hne : h ≠ []) : S :=
   Classical.choose (moveOutcome_nonempty C A (h.getLast hne) (F_A h hne))
@@ -90,7 +89,8 @@ theorem strategyNext_spec (C : CGS P Agt S) (A : Agt → Prop)
       (strategyNext C A F_A h hne) :=
   Classical.choose_spec (moveOutcome_nonempty C A (h.getLast hne) (F_A h hne))
 
-/-- Prefijos compatibles construidos recursivamente; no se exige finitud de S. -/
+/-- Compatible prefixes constructed recursively, without assuming that the state space is
+finite. -/
 noncomputable def strategyHistory (C : CGS P Agt S) (A : Agt → Prop)
     (s : S) (F_A : Strategy C A) : Nat → {h : List S // h ≠ []}
   | 0 => ⟨[s], by simp⟩
@@ -98,7 +98,7 @@ noncomputable def strategyHistory (C : CGS P Agt S) (A : Agt → Prop)
       let h := strategyHistory C A s F_A n
       ⟨h.val ++ [strategyNext C A F_A h.val h.property], by simp⟩
 
-/-- Camino obtenido tomando el último estado de cada prefijo construido. -/
+/-- The path obtained from the last state of each successive prefix. -/
 noncomputable def strategyPath (C : CGS P Agt S) (A : Agt → Prop)
     (s : S) (F_A : Strategy C A) : Path S :=
   fun n => (strategyHistory C A s F_A n).val.getLast
@@ -138,7 +138,7 @@ theorem strategyPath_is_outcome (C : CGS P Agt S) (A : Agt → Prop)
       (history_not_empty (strategyPath C A s F_A) i)
       (strategyPath_history C A s F_A i)
 
-/-- La cuantificación sobre resultados nunca es vacía para una estrategia legal. -/
+/-- Every legal strategy has an outcome. -/
 theorem out_paths_nonempty (C : CGS P Agt S) (A : Agt → Prop)
     (s : S) (F_A : Strategy C A) :
     ∃ lambda : Path S, out_paths C A s F_A lambda :=
@@ -146,16 +146,14 @@ theorem out_paths_nonempty (C : CGS P Agt S) (A : Agt → Prop)
 
 #print axioms out_paths_nonempty
 
--- =====================================================================
--- 1b. CONTINUACIONES DE ESTRATEGIAS Y EXTENSIÓN DE UN PRIMER PASO
--- =====================================================================
+/-! ### Strategy continuations -/
 
-/-- Relación de un paso tras una historia, con su estado actual explícito. -/
+/-- One step allowed after a history, with the current state given explicitly. -/
 def strategyAllows (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) (h : List S) (hne : h ≠ []) (t : S) : Prop :=
   moveOutcome C A (h.getLast hne) (F h hne) t
 
-/-- Transporte entre historias iguales, incluida la dependencia del movimiento. -/
+/-- Transport an allowed move along an equality of histories. -/
 theorem strategyAllows_congr (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) {h k : List S} (hh : h ≠ []) (hk : k ≠ [])
     (heq : h = k) (t : S) :
@@ -163,12 +161,12 @@ theorem strategyAllows_congr (C : CGS P Agt S) (A : Agt → Prop)
   subst k
   rfl
 
-/-- Se antepone un estado a un camino infinito. -/
+/-- Prepend a state to an infinite path. -/
 def prependPath (s : S) (lambda : Path S) : Path S
   | 0 => s
   | n + 1 => lambda n
 
-/-- Sufijo tras el primer paso. -/
+/-- The suffix after the first step. -/
 def tailPath (lambda : Path S) : Path S := fun n => lambda (n + 1)
 
 theorem pathHistory_prepend (s : S) (lambda : Path S) (n : Nat) :
@@ -179,8 +177,7 @@ theorem pathHistory_prepend (s : S) (lambda : Path S) (n : Nat) :
       rw [pathHistory_succ, ih, pathHistory_succ]
       rfl
 
-/-- La continuación conserva el estado anterior como parte de la memoria.
-No es un reinicio de la estrategia ni una restricción a estrategias sin memoria. -/
+/-- The continuation remembers the preceding state when choosing subsequent moves. -/
 def strategyAfter (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) (s : S) : Strategy C A :=
   fun h hne =>
@@ -194,7 +191,7 @@ theorem strategyAfter_allows (C : CGS P Agt S) (A : Agt → Prop)
   | nil => exact False.elim (hne rfl)
   | cons a hs => rfl
 
-/-- Separar el primer paso preserva exactamente la compatibilidad de un camino. -/
+/-- Path compatibility decomposes into a legal first step and a compatible continuation. -/
 theorem out_paths_prepend_iff (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) (s : S) (lambda : Path S) :
     out_paths C A s F (prependPath s lambda) ↔
@@ -236,7 +233,7 @@ theorem out_paths_first (C : CGS P Agt S) (A : Agt → Prop)
   exact (strategyAllows_congr C A F (history_not_empty _ _) (by simp)
     heq (lambda 1)).mp (hout.2 0)
 
-/-- Todo sufijo de un resultado sigue la continuación que recuerda el primer estado. -/
+/-- The tail of an outcome follows the continuation that remembers the first state. -/
 theorem out_paths_tail (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) (s : S) (lambda : Path S)
     (hout : out_paths C A s F lambda) :
@@ -251,7 +248,7 @@ theorem out_paths_tail (C : CGS P Agt S) (A : Agt → Prop)
     exact hout
   exact ((out_paths_prepend_iff C A F s (tailPath lambda)).mp hp).2
 
-/-- Cualquier primer sucesor permitido tiene una extensión infinita bajo la misma F. -/
+/-- Every allowed first step extends to an infinite outcome of the same strategy. -/
 theorem out_paths_extend_first (C : CGS P Agt S) (A : Agt → Prop)
     (F : Strategy C A) (s t : S)
     (hfirst : moveOutcome C A s (F [s] (by simp)) t) :
@@ -263,8 +260,7 @@ theorem out_paths_extend_first (C : CGS P Agt S) (A : Agt → Prop)
   · simpa only [hout.1] using hfirst
   · simpa only [hout.1] using hout
 
-/-- Una decisión inicial se extiende a una estrategia total sobre historias.
-En las demás historias se usa un movimiento legal por defecto. -/
+/-- Extend an initial move to a total strategy using a legal default on other histories. -/
 noncomputable def strategyWithInitialMove (C : CGS P Agt S) (A : Agt → Prop)
     (s : S) (mu : CoalitionMove C A s) : Strategy C A := by
   intro h hne
@@ -282,11 +278,9 @@ theorem strategyWithInitialMove_at_start (C : CGS P Agt S) (A : Agt → Prop)
 #print axioms out_paths_tail
 #print axioms out_paths_extend_first
 
--- =====================================================================
--- 2. SINTAXIS DE LA LÓGICA ATL
--- =====================================================================
+/-! ### Syntax -/
 
-/-- Gramática inductiva de ATL -/
+/-- The inductive syntax of alternating-time temporal logic. -/
 inductive ATLForm (P Agt : Type)
   | top  : ATLForm P Agt
   | bot  : ATLForm P Agt
@@ -297,11 +291,9 @@ inductive ATLForm (P Agt : Type)
   | ag   : (Agt → Prop) → ATLForm P Agt → ATLForm P Agt
   | au   : (Agt → Prop) → ATLForm P Agt → ATLForm P Agt → ATLForm P Agt
 
--- =====================================================================
--- 3. SEMÁNTICA: RELACIÓN DE SATISFACCIÓN (s ⊨ φ)
--- =====================================================================
+/-! ### Satisfaction -/
 
-/-- Mapeo recursivo directo de la Definición Semántica de la tesis -/
+/-- Satisfaction of an ATL formula at a state of a concurrent game structure. -/
 def models (C : CGS P Agt S) (s : S) : ATLForm P Agt → Prop
   | ATLForm.top    => True
   | ATLForm.bot    => False
@@ -327,7 +319,7 @@ def models (C : CGS P Agt S) (s : S) : ATLForm P Agt → Prop
           ∃ (i : Nat), models C (lambda i) g ∧
             ∀ (j : Nat), j < i → models C (lambda j) f
 
-/-- La semántica de next con movimientos coincide con la de estrategias y caminos. -/
+/-- The move and strategy formulations of strategic next are equivalent. -/
 theorem models_ax_iff_strategy (C : CGS P Agt S) (s : S)
     (A : Agt → Prop) (f : ATLForm P Agt) :
     models C s (ATLForm.ax A f) ↔
@@ -351,49 +343,39 @@ theorem models_ax_iff_strategy (C : CGS P Agt S) (s : S)
 
 #print axioms models_ax_iff_strategy
 
-/-- Notación visual sin ambigüedad gramatical: (𝓒, s) ⊨ φ -/
+/-- Satisfaction notation for a model, state and formula. -/
 notation "(" C ", " s ")" " ⊨ " f => models C s f
 
--- =====================================================================
--- 4. LÓGICA DERIVADA Y MODALIDAD DUAL ([[A]] φ)
--- =====================================================================
+/-! ### Derived operators and strategic duals -/
 
-/-- Derivación del AND lógico (φ1 ∧ φ2) usando De Morgan -/
+/-- Conjunction defined by De Morgan's law. -/
 def ATLForm.and (f g : ATLForm P Agt) : ATLForm P Agt :=
   ATLForm.neg (ATLForm.or (ATLForm.neg f) (ATLForm.neg g))
 
-/-- Operador Eventually (◇): ⟨⟨A⟩⟩ ◇ φ := ⟨⟨A⟩⟩ ⊤ U φ -/
+/-- Strategic eventuality as strong until with a true left operand. -/
 def ATLForm.af (A : Agt → Prop) (f : ATLForm P Agt) : ATLForm P Agt :=
   ATLForm.au A ATLForm.top f
 
-/-- Dual Next: [[A]] ◯ φ := ¬⟨⟨A⟩⟩ ◯ ¬φ -/
+/-- Dual next is the negation of strategic next applied to the negated operand. -/
 def dual_ax (A : Agt → Prop) (f : ATLForm P Agt) : ATLForm P Agt :=
   ATLForm.neg (ATLForm.ax A (ATLForm.neg f))
 
-/-- Dual Globally: [[A]] □ φ := ¬⟨⟨A⟩⟩ ◇ ¬φ -/
+/-- Dual globally is the negation of strategic eventuality applied to the negated operand. -/
 def dual_ag (A : Agt → Prop) (f : ATLForm P Agt) : ATLForm P Agt :=
   ATLForm.neg (ATLForm.af A (ATLForm.neg f))
 
-/-- Dual Eventually: [[A]] ◇ φ := ¬⟨⟨A⟩⟩ □ ¬φ -/
+/-- Dual eventually is the negation of strategic globally applied to the negated operand. -/
 def dual_af (A : Agt → Prop) (f : ATLForm P Agt) : ATLForm P Agt :=
   ATLForm.neg (ATLForm.ag A (ATLForm.neg f))
 
--- =====================================================================
--- 5. DESPLIEGUE RECURSIVO (Invarianzas y Eventualidades)
--- =====================================================================
+/-! ### Complementary coalitions and duality -/
 
--- Las antiguas declaraciones axiomáticas de despliegue se conservan solo en Git.
--- La compilación revisada demuestra los pasos semánticos que necesita.
-
--- =====================================================================
--- 6. COALICIÓN COMPLEMENTARIA (Ω \ A) Y PRINCIPIO DE DUALIDAD
--- =====================================================================
-
-/-- La coalición complementaria Ω \ A engloba a todos los agentes fuera de A -/
+/-- The agents outside coalition `A`. -/
 def complement (A : Agt → Prop) : Agt → Prop :=
   fun a => ¬ A a
 
-/-- Principio Semántico de la Tesis -/
+/-- If a coalition can enforce a property at the next state, its complement cannot enforce
+the negation. -/
 theorem enforce_implies_cannot_avoid (C : CGS P Agt S) (s : S)
     (A : Agt → Prop) (f : ATLForm P Agt) :
     ((C, s) ⊨ ATLForm.ax A f) → ((C, s) ⊨ dual_ax (complement A) f) := by
@@ -409,7 +391,7 @@ theorem enforce_implies_cannot_avoid (C : CGS P Agt S) (s : S)
     ⟨d, restrict_combine_right C A s muA muAc, rfl⟩
   exact hbad (C.tau s d) hright (hgood (C.tau s d) hleft)
 
-/-- El dual de next se caracteriza por respuestas dependientes del movimiento de A. -/
+/-- Dual next allows a response depending on the move of coalition `A`. -/
 theorem models_dual_ax_iff_counterMove (C : CGS P Agt S) (s : S)
     (A : Agt → Prop) (f : ATLForm P Agt) :
     models C s (dual_ax A f) ↔
@@ -424,11 +406,10 @@ theorem models_dual_ax_iff_counterMove (C : CGS P Agt S) (s : S)
 #print axioms enforce_implies_cannot_avoid
 #print axioms models_dual_ax_iff_counterMove
 
--- =====================================================================
--- 7. FORMA NORMAL DE ATL (ATL Normal Form: ∼φ)
--- =====================================================================
+/-! ### Normalized negation -/
 
-/-- Operador de negación normalizada (∼φ) de la Definición 8 -/
+/-- Negate a formula by dualizing the Boolean cases and retaining explicit strategic
+negations. -/
 def sim : ATLForm P Agt → ATLForm P Agt
   | ATLForm.top      => ATLForm.bot
   | ATLForm.bot      => ATLForm.top
@@ -439,30 +420,19 @@ def sim : ATLForm P Agt → ATLForm P Agt
   | ATLForm.ag A f   => ATLForm.neg (ATLForm.ag A f)
   | ATLForm.au A f g => ATLForm.neg (ATLForm.au A f g)
 
--- =====================================================================
--- 8. DESPLIEGUE RECURSIVO DE FÓRMULAS NEGADAS
--- =====================================================================
+/-! ### Power plant formulas and strategies -/
 
--- Los axiomas históricos de despliegue negado fueron retirados del código activo.
-
--- =====================================================================
--- 9. VERIFICACIÓN DE EJEMPLOS DE LA TESIS (Central Nuclear Real)
--- =====================================================================
-
-/-- Coalición de la Válvula -/
+/-- The singleton coalition controlling the valve. -/
 def isValve (a : PlantAgt) : Prop := a = PlantAgt.Valve
 
-/-- Coalición del Reactor -/
+/-- The singleton coalition controlling the reactor. -/
 def isReactor (a : PlantAgt) : Prop := a = PlantAgt.Reactor
 
--- ---------------------------------------------------------------------
--- EJEMPLO 1.1: ⟨⟨Valve⟩⟩ □ safe
--- ---------------------------------------------------------------------
-
+/-- The requirement that the valve can maintain safety. -/
 def formula_valve_safe : ATLForm PlantProp PlantAgt :=
   ATLForm.ag isValve (ATLForm.prop PlantProp.safe)
 
-/-- Estrategia para la Válvula: responde siempre con el movimiento 1 -/
+/-- The valve chooses action 1 at every history. -/
 noncomputable def strat_valve_move1 : Strategy PowerPlantCGS isValve :=
   fun hist h_nonempty a ha =>
     if h_eq : a = PlantAgt.Valve then
@@ -470,10 +440,7 @@ noncomputable def strat_valve_move1 : Strategy PowerPlantCGS isValve :=
     else
       False.elim (h_eq ha)
 
--- ---------------------------------------------------------------------
--- EJEMPLO 1.2: ⟨⟨Reactor⟩⟩ □ (danger → safe)
--- ---------------------------------------------------------------------
-
+/-- The requirement that the reactor can maintain the implication from danger to safety. -/
 def formula_reactor_recovery : ATLForm PlantProp PlantAgt :=
   ATLForm.ag isReactor (
     ATLForm.or
@@ -481,7 +448,7 @@ def formula_reactor_recovery : ATLForm PlantProp PlantAgt :=
       (ATLForm.prop PlantProp.safe)
   )
 
-/-- Estrategia para el Reactor: responde siempre con el movimiento 2 -/
+/-- The reactor chooses action 2 at every history. -/
 noncomputable def strat_reactor_move2 : Strategy PowerPlantCGS isReactor :=
   fun _ _ a ha =>
     if h_eq : a = PlantAgt.Reactor then
@@ -489,69 +456,49 @@ noncomputable def strat_reactor_move2 : Strategy PowerPlantCGS isReactor :=
     else
       False.elim (h_eq ha)
 
--- ---------------------------------------------------------------------
--- EJEMPLO 1.3: ¬⟨⟨Valve⟩⟩ □ ¬efficient
--- ---------------------------------------------------------------------
-
+/-- The negation of the valve's ability to prevent efficiency forever. -/
 def formula_valve_cannot_block_efficient : ATLForm PlantProp PlantAgt :=
   ATLForm.neg (ATLForm.ag isValve (ATLForm.neg (ATLForm.prop PlantProp.efficient_p)))
 
--- ---------------------------------------------------------------------
--- EJEMPLO 2: [[Reactor]] □ ¬efficient
--- ---------------------------------------------------------------------
-
+/-- A dual global requirement on the reactor and the efficiency label. -/
 def formula_dual_reactor_efficient : ATLForm PlantProp PlantAgt :=
   dual_ag isReactor (ATLForm.neg (ATLForm.prop PlantProp.efficient_p))
 
--- ---------------------------------------------------------------------
--- COMPROBACIÓN DE TIPOS EN EL INFOVIEW (NO PRUEBAS DE SATISFACCIÓN)
--- ---------------------------------------------------------------------
+-- Type checks for the example satisfaction statements; these are not proofs of the formulas.
 
 #check (PowerPlantCGS, PlantState.start) ⊨ formula_valve_safe
 #check (PowerPlantCGS, PlantState.start) ⊨ formula_reactor_recovery
 #check (PowerPlantCGS, PlantState.start) ⊨ formula_valve_cannot_block_efficient
 #check (PowerPlantCGS, PlantState.start) ⊨ formula_dual_reactor_efficient
 
+/-! ### Closure rules -/
 
--- =====================================================================
--- 10 CLAUSURA DE UNA FÓRMULA (Closure: cl(φ))
--- =====================================================================
-
-/--
-  Predicado inductivo que define si una fórmula 'psi' pertenece
-  a la clausura cl(phi) de una fórmula original 'phi'.
-  Representa el "smallest set of formulas" de la Definición de la tesis.
--/
+/-- Inductive membership in the closure generated by the rules below. -/
 inductive InClosure {P Agt : Type} : ATLForm P Agt → ATLForm P Agt → Prop
-  -- 1. La fórmula original pertenece a su propia clausura
   | self (phi : ATLForm P Agt) : InClosure phi phi
 
-  -- Subfórmulas directas (simplificado para ilustrar la idea de "subfórmulas")
+  -- Immediate operands of negation and derived conjunction.
   | sub_neg {phi psi : ATLForm P Agt} : InClosure phi (ATLForm.neg psi) → InClosure phi psi
   | sub_and_left {phi f g : ATLForm P Agt} : InClosure phi (ATLForm.and f g) → InClosure phi f
   | sub_and_right {phi f g : ATLForm P Agt} : InClosure phi (ATLForm.and f g) → InClosure phi g
 
-  -- 2. Si ⟨⟨A⟩⟩ ◯ ψ ∈ cl(φ), entonces ¬⟨⟨A⟩⟩ ◯ ψ ∈ cl(φ)
   | next_neg {phi A psi} :
       InClosure phi (ATLForm.ax A psi) →
       InClosure phi (ATLForm.neg (ATLForm.ax A psi))
 
-  -- 3. Si ¬⟨⟨A⟩⟩ □ ψ ∈ cl(φ), entonces ⟨⟨A⟩⟩ □ ψ ∈ cl(φ)
   | box_pos {phi A psi} :
       InClosure phi (ATLForm.neg (ATLForm.ag A psi)) →
       InClosure phi (ATLForm.ag A psi)
 
-  -- 4. Si ⟨⟨A⟩⟩ ψ1 U ψ2 ∈ cl(φ), entonces ¬⟨⟨A⟩⟩ ψ1 U ψ2 ∈ cl(φ)
   | until_neg {phi A f g} :
       InClosure phi (ATLForm.au A f g) →
       InClosure phi (ATLForm.neg (ATLForm.au A f g))
 
-  -- 5. Si ¬⟨⟨A⟩⟩ ψ1 U ψ2 ∈ cl(φ), entonces ⟨⟨A⟩⟩ ◯ (ψ1 U ψ2) ∈ cl(φ)
+  -- Retain the next-step continuation of the positive until formula.
   | until_next {phi A f g} :
       InClosure phi (ATLForm.neg (ATLForm.au A f g)) →
       InClosure phi (ATLForm.ax A (ATLForm.au A f g))
 
-  -- 6. Si ψ ∈ cl(φ), entonces su forma normal ~ψ ∈ cl(φ)
   | normal_form {phi psi} :
       InClosure phi psi →
       InClosure phi (sim psi)

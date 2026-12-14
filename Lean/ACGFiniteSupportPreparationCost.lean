@@ -1,15 +1,10 @@
 import ACGFinitePreparationPrimitives
 
 /-!
-Prepare the ordered support list from a positive Boolean transition, rather
-than taking that list as an input. Candidate generation and all pruning scans
-really run. The right operand of a conjunction is computed once and shared.
+# Cost of support enumeration
 
-Finset union and subset queries have explicit abstract prices. Their internal
-machine costs are NOT proved constant here. No minimality or completed-support
-oracle is used. Pruning scans the candidate LIST and preserves its order and
-multiplicity, exactly as minimalSupportList (which is not a deduplicated list).
-The new implementation is extensionally equal, not trace-equal, to that reference.
+Candidate generation and pruning are charged separately. The pruning bound uses the length
+of the generated list, including repetitions.
 -/
 namespace ACGFiniteSupportPreparationCost
 
@@ -97,7 +92,7 @@ theorem pruneOrderedTimed_bound (kSubset : Nat) (xs : List (Finset X)) :
   unfold pruneBudget
   nlinarith
 
-/-- Full candidate generation followed by pruning of the ACTUAL candidate list. -/
+/-- Full candidate generation followed by pruning of the candidate list. -/
 def minimalSupportTimed (kUnion kSubset : Nat) (f : PosBool X) : List (Finset X) × Nat :=
   let c := candidateTimed kUnion f
   let r := pruneOrderedTimed kSubset c.1
@@ -119,7 +114,7 @@ theorem minimalSupportTimed_bound (kUnion kSubset : Nat) (f : PosBool X) :
   simp only [minimalSupportTimed, supportBudget, candidateTimed_value]
   omega
 
-/-- The bridge is to the existing semantic minimal supports, not a new notion. -/
+/-- The generated supports agree with the semantic minimal supports. -/
 theorem minimalSupportTimed_mem_iff (kUnion kSubset : Nat) (f : PosBool X) (H : Finset X) :
     H ∈ (minimalSupportTimed kUnion kSubset f).1 ↔ IsMinimalSupport f H := by
   rw [minimalSupportTimed_value, mem_minimalSupportList_iff, mem_minimalSupports_iff]

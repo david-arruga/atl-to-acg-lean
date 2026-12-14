@@ -3,16 +3,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-List operations for the staged structural-successor builder.
+# List operations for successor generation
 
-The counters describe an abstract, explicitly charged source-operation model.
-A query price is NOT a theorem about the machine implementation of DecidableEq
-or a callback. The timed functions actually traverse and construct their lists;
-value theorems erase the counters. In particular dedupTimed recursively checks
-the already deduplicated tail and keeps the RIGHTMOST occurrence, as List.dedup.
-We prove a cost for this implementation, not equality of its trace with mathlib's
-backend implementation. Constant callback prices must be refined separately for
-physical runtime/bit complexity. Existing solver and index-cost code is unchanged.
+The counters charge traversals and queries at explicit prices. In particular, deduplication
+is bounded in terms of the input length, including repetitions.
 -/
 namespace ACGFiniteListCost
 
@@ -183,7 +177,7 @@ def dedupTimed (k : Nat) : List α → List α × Nat
       simp only [dedupTimed, containsTimed_value, ih, List.dedup_cons']
       simp
 
-/-- A deliberately loose polynomial bound; n counts INPUT entries, including
+/-- A deliberately loose polynomial bound; n counts input entries, including
 all duplicates, rather than the number of distinct output values. -/
 def dedupBudget (k n : Nat) : Nat := 1 + 4 * n + (k + 3) * n * n
 

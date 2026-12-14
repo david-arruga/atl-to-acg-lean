@@ -1,7 +1,12 @@
 import ACG
 
-/-! Foundations for the revised ATL compiler. This module deliberately does not
-import Centraltheorem2: its legacy axioms cannot justify the new results. -/
+/-!
+# Compilation of ATL into automata over concurrent game structures
+
+The construction normalizes the input, forms a finite closure and defines the transition and
+Büchi conditions. Soundness and completeness relate accepting runs to strategic satisfaction
+at every starting state.
+-/
 namespace ATLCompilation
 
 /-- true means an outer negation; strategic operands remain normalized positively. -/
@@ -123,8 +128,8 @@ theorem normalize_size_le {P Agt : Type} (f : ATLForm P Agt) (b : Bool) :
       have hg := ihg false
       omega
 
-/-- Explicit finite candidate list, retaining duplicates and historical continuations.
-Closure/minimality and transition-target membership are separate proof obligations. -/
+/-- Closure candidates include repeated occurrences and temporal continuations. Membership
+and minimality are proved separately. -/
 def closureCandidates {P Agt : Type} : Form P Agt → List (Form P Agt)
   | f@(.truth _) | f@(.lit _ _) => [f, negate f]
   | f@(.conj g h) | f@(.disj g h) => f :: negate f :: (closureCandidates g ++ closureCandidates h)
@@ -155,7 +160,7 @@ def candidateLabel {P Agt : Type} (f : Form P Agt) (i : CandidateIndex f) : Form
   (closureCandidates f)[i.val]
 
 open Classical in
-/-- Transition specification on normalized formulas, not yet a compiler on finite indices. -/
+/-- Symbolic transitions on normalized formulas before finite indexing. -/
 noncomputable def deltaSpec {P Agt : Type} :
     Form P Agt → (P → Prop) → PosBool (StrategicAtom (Form P Agt) Agt)
   | .truth true, _ => .top
@@ -177,7 +182,7 @@ def buchiSpec {P Agt : Type} : Form P Agt → Prop
   | .globally false _ _ | .until true _ _ _ => True
   | _ => False
 
-/-- A proposed finite compiler output. Existence is not assumed. -/
+/-- Data of a finite compilation result. -/
 structure Output (P Agt : Type) where
   stateCount : Nat
   automaton : ACG (P → Prop) Agt (Fin stateCount)
@@ -191,7 +196,7 @@ def Correct {P Agt : Type} (f : ATLForm P Agt) (out : Output P Agt) : Prop :=
 def LinearStates {P Agt : Type} (compile : ATLForm P Agt → Output P Agt) : Prop :=
   ∃ k : Nat, ∀ f, (compile f).stateCount ≤ k * inputSize f
 
-/-- Concrete regression for the old Boolean dual-without-renaming problem. -/
+/-- Structural Boolean duality alone does not rename destination states. -/
 theorem normalize_neg_or_bot {P Agt : Type} :
     normalize (ATLForm.neg (ATLForm.or (.bot : ATLForm P Agt) .bot)) false =
       .conj (.truth true) (.truth true) := rfl
@@ -529,7 +534,7 @@ theorem eval_coverage_map {P Agt S Q R : Type} (C : CGS P Agt S)
   | and f g ihf ihg => exact and_congr ihf ihg
   | or f g ihf ihg => exact or_congr ihf ihg
 
-/-- The local semantic statement also holds on the actual finite-index transition. -/
+/-- The local semantic statement also holds on the finite-index transition. -/
 theorem finite_local_step {P Agt S : Type} (C : CGS P Agt S)
     (root : Form P Agt) (i : CandidateIndex root) (s : S) :
     (∃ H : StrategicAtom (CandidateIndex root) Agt → Prop,
@@ -579,7 +584,7 @@ theorem finite_lit_acceptance {P Agt S : Type} (C : CGS P Agt S)
     exact ⟨fun h => False.elim (acg_rejects_bot_by_run C (finiteAutomaton root) i s hd h),
       fun h => False.elim (hp h)⟩
 
-/-- Full run acceptance for base states at ANY occurrence in the compiled automaton. -/
+/-- Full run acceptance for base states at any occurrence in the compiled automaton. -/
 theorem finite_base_acceptance {P Agt S : Type} (C : CGS P Agt S)
     (root : Form P Agt) (i : CandidateIndex root) (s : S)
     (hb : Base (candidateLabel root i)) :
@@ -925,7 +930,7 @@ theorem normalize_nextOnly {P Agt : Type} (f : ATLForm P Agt) (b : Bool)
   | ag A f ih => exact False.elim hf
   | au A f g ihf ihg => exact False.elim hf
 
-/-- Soundness AND completeness for arbitrary Boolean/next nesting. -/
+/-- Soundness and completeness for arbitrary Boolean/next nesting. -/
 theorem compile_nextOnly_correct {P Agt : Type} (f : ATLForm P Agt)
     (hf : NextOnly f) : Correct f (compile f) := by
   intro S C hscope s
@@ -971,7 +976,7 @@ theorem pathUntil_prepend_iff {S : Type} (p q : S → Prop)
       | zero => exact hp
       | succ j => exact hbefore j (Nat.lt_of_succ_lt_succ hj)
 
-/-- The SAME strategy, with its initial state retained in memory, wins the suffix. -/
+/-- The same strategy, with its initial state retained in memory, wins the suffix. -/
 theorem globally_strategy_after {P Agt S : Type} (C : CGS P Agt S)
     (A : Agt → Prop) (F : Strategy C A) (s t : S) (p : S → Prop)
     (hF : ∀ path, out_paths C A s F path → ∀ n, p (path n))
@@ -997,7 +1002,8 @@ theorem until_strategy_after {P Agt S : Type} (C : CGS P Agt S)
   · exact False.elim (hnot hq)
   · exact htail.2
 
-/-- Necessary semantic unfolding, derived without ag_unfold. -/
+/-- A globally winning strategy enforces the invariant at the current state and along its
+continuations. -/
 theorem globally_positive_step {P Agt S : Type} (C : CGS P Agt S)
     (s : S) (A : Agt → Prop) (f : Form P Agt)
     (h : Holds C s (.globally false A f)) :
@@ -1012,7 +1018,8 @@ theorem globally_positive_step {P Agt S : Type} (C : CGS P Agt S)
     exact ⟨strategyAfter C A F s,
       globally_strategy_after C A F s t (fun u => Holds C u f) hF ht⟩
 
-/-- Necessary strong-until unfolding, derived without au_unfold. -/
+/-- A winning until strategy either reaches the goal immediately or preserves the obligation
+at the next step. -/
 theorem until_positive_step {P Agt S : Type} (C : CGS P Agt S)
     (s : S) (A : Agt → Prop) (f g : Form P Agt)
     (h : Holds C s (.until false A f g)) :
@@ -1052,7 +1059,7 @@ theorem until_positive_to_local {P Agt S : Type} (C : CGS P Agt S)
   · exact Or.inl hg
   · exact Or.inr ⟨hf, (local_next_positive C s A (.until false A f g)).mpr hn⟩
 
-/-- A branch must leave any nonaccepting FORMULA, not merely its occurrence index.
+/-- A branch must leave any nonaccepting formula, not merely its occurrence index.
 Thus duplicate indices cannot hide indefinite postponement of an obligation. -/
 theorem accepting_branch_leaves_rejecting_formula {P Agt S : Type}
     (root f : Form P Agt) (hf : ¬ buchiSpec f)
@@ -1271,7 +1278,7 @@ theorem local_until_negative {P Agt S : Type} (C : CGS P Agt S)
   simpa only [not_or, not_and_or] using (not_congr (until_positive_unfold C s A f g)).symm
 
 /-- Every transition has the intended local semantic meaning.
-This is not the global run-acceptance theorem: cycles still need Buchi arguments. -/
+This is not the global run-acceptance theorem: cycles still need Büchi arguments. -/
 theorem local_step_correct {P Agt S : Type} (C : CGS P Agt S)
     (s : S) (f : Form P Agt) : LocalStep C s f ↔ Holds C s f := by
   cases f with
@@ -1328,7 +1335,7 @@ theorem inaccessible_has_predecessor {X : Type} (R : X → X → Prop)
   by_contra hn
   exact h ⟨y, hy, hn⟩
 
-/-- Buchi acceptance forbids an infinite descent through rejecting children.
+/-- Büchi acceptance forbids an infinite descent through rejecting children.
 No finite branching or finite state space is assumed. -/
 theorem buchi_rejecting_root_accessible {L : Type} (r : RunTree L)
     (F : L → Prop)
@@ -1362,7 +1369,7 @@ theorem buchi_rejecting_root_accessible {L : Type} (r : RunTree L)
     have hbad := (next_spec (walk n)).2
     exact hbad hgood
 
-/-- The compiled run admits induction along all consecutive non-Buchi nodes. -/
+/-- The compiled run admits induction along all consecutive non-Büchi nodes. -/
 theorem accepting_run_rejecting_accessible {P Agt S : Type}
     (root : Form P Agt) (r : ACGRun (CandidateIndex root) S)
     (hr : acceptingACGRun (finiteAutomaton root) r) :
@@ -1416,7 +1423,7 @@ theorem accepting_run_rejecting_induction {P Agt S : Type}
 #print axioms accepting_run_rejecting_induction
 
 
--- Soundness of positive until, using Buchi-founded continuation induction.
+-- Soundness of positive until, using Büchi-founded continuation induction.
 
 theorem run_nodes_prefix {L : Type} (r : RunTree L) (xs ys : List Nat)
     (h : r.nodes (xs ++ ys)) : r.nodes xs := by
@@ -1612,8 +1619,8 @@ def UntilProgress {P Agt S X : Type} (C : CGS P Agt S)
       ∀ t, moveOutcome C A (state x) mu t →
         ∃ y, R y x ∧ state y = t)
 
-/-- Completeness from accessible progress; operand completeness is explicit.
-Accessibility is a proof obligation, never an axiom or a presumed natural bound. -/
+/-- Completeness for until follows by induction on accessible continuations, assuming
+completeness of the operands. -/
 theorem finite_until_complete_of_progress {P Agt S X : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt)
     (A : Agt → Prop) (f g : Form P Agt)
@@ -1867,7 +1874,7 @@ theorem compile_until_nextOnly_correct {P Agt : Type} (A : Agt → Prop)
 
 -- Soundness of positive globally by a preserved semantic invariant.
 
-/-- A state-based choice is used inside the existing history-strategy type.
+/-- A state-based choice is used inside the history-strategy type.
 This constructs a particular strategy, without restricting the general semantics. -/
 noncomputable def preservingStrategy {P Agt S : Type} (C : CGS P Agt S)
     (A : Agt → Prop) (W : S → Prop)
@@ -2093,7 +2100,7 @@ theorem succ_child_labels {X L : Type} (p : Plan X L) (x : X)
   funext z
   simp only [runChildLabels, List.cons_append, tree, nodes, label, dif_pos k.isLt]
 
-/-- A finite-horizon induction proves Buchi for every infinite branch.
+/-- A finite-horizon induction proves Büchi for every infinite branch.
 At each spine node we either enter an accepting side run or keep a good spine label. -/
 theorem buchi {X L : Type} (p : Plan X L) (F : L → Prop)
     (hlabel : ∀ x, F (p.label x))
@@ -2525,8 +2532,8 @@ theorem compile_neg_globally_nextOnly_correct {P Agt : Type}
     (finite_initial_label _) (normalize_nextOnly f false hf)
   exact h.trans (normalize_correct C (.neg (.ag A f)) false s)
 
-/-- Actual acceptance complementation for G with verified Boolean/next operands.
-This statement is derived from both correctness results, never assumed. -/
+/-- Complementation of globally acceptance for Boolean and next operands follows from both
+correctness directions. -/
 theorem finite_globally_acceptance_complement {P Agt S : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt) (positive negative : CandidateIndex root) (s : S)
     (A : Agt → Prop) (f : Form P Agt)
@@ -3282,8 +3289,8 @@ theorem finite_correct {P Agt S : Type} [Finite Agt]
               (fun k u hk => (hf k u hk).mpr) (fun k u hk => (hg k u hk).mpr)⟩
   exact aux (nodeCount (candidateLabel root i)) i s rfl
 
-/-- The semantic compilation contract for every ATL formula in the stated CGS scope.
-Acceptance is by valid accepting runs; no runtime bound or game-equivalence is asserted here. -/
+/-- For each starting state, accepting runs of the compiled automaton characterize
+satisfaction of the input formula. -/
 theorem compile_correct {P Agt : Type} (f : ATLForm P Agt) :
     Correct f (compile f) := by
   intro S C hscope s
@@ -3313,8 +3320,7 @@ theorem compile_history_complete {P Agt S : Type} (f : ATLForm P Agt)
 #print axioms compile_history_complete
 
 
-/-- Full semantic correctness of ATL compilation for the acceptance game with
-historical strategies. This does not assert positional determinacy or runtime. -/
+/-- ATL satisfaction agrees with acceptance by a history-dependent winning strategy. -/
 theorem compile_history_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     AcceptsCGSByHistoryFrom C (compile f).automaton (compile f).automaton.q0 s ↔
@@ -3337,7 +3343,7 @@ theorem compile_positional_sound {P Agt S : Type} (f : ATLForm P Agt)
     (acg_positional_implies_run_from C (compile f).automaton
       (compile f).automaton.q0 s h)
 
-/-- Soundness for the repository's original AcceptsCGS predicate. -/
+/-- Soundness for the AcceptsCGS predicate. -/
 theorem compile_positional_sound_initial {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope)
     (h : AcceptsCGS C (compile f).automaton) : models C C.s0 f :=
@@ -3357,8 +3363,8 @@ theorem compile_positional_correct {P Agt S : Type} (f : ATLForm P Agt)
   exact (acg_history_iff_positional_from C (compile f).automaton
     (compile f).automaton.q0 s).symm.trans (compile_history_correct f C hscope s)
 
-/-- The semantic main theorem uses the repository's original AcceptsCGS
-predicate. This theorem does not assert a runtime bound. -/
+/-- The compiled automaton accepts the CGS exactly when its initial state satisfies the input
+formula. -/
 theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) :
     AcceptsCGS C (compile f).automaton ↔ models C C.s0 f :=
@@ -3369,8 +3375,7 @@ theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
 
 
 
-/- Declarative closure from MAIN_REVISADO.tex, def:atl-tree-closure.
-This definition does not refer to the candidate enumeration. -/
+/- Declarative closure independent of the enumeration of candidate states. -/
 def ChildrenIn {P Agt : Type} (K : Form P Agt → Prop) : Form P Agt → Prop
   | .truth _ | .lit _ _ => True
   | .conj f g | .disj f g | .until _ _ f g => K f ∧ K g
@@ -3536,8 +3541,7 @@ noncomputable def formulaTarget {P Agt : Type} (root q : Form P Agt) :
   if h : DeclarativeClosure root q then ⟨q, h⟩
   else ⟨root, declarativeClosure_root root⟩
 
-/-- The thesis presentation: states are formulas in the declarative closure.
-The transitions and Buchi set come directly from the formula rules. -/
+/-- The formula-labelled automaton uses the declarative closure as its state space. -/
 noncomputable def formulaAutomaton {P Agt : Type} (root : Form P Agt) :
     ACG (P → Prop) Agt (FormulaState root) where
   q0 := ⟨root, declarativeClosure_root root⟩
@@ -3767,7 +3771,7 @@ theorem formula_indexed_run_iff {P Agt S : Type} (C : CGS P Agt S)
     rw [formulaAutomaton_initial] at hf
     exact hf
 
-/-- Soundness and completeness directly on the thesis's formula-state ACG. -/
+/-- Soundness and completeness of the formula-labelled automaton. -/
 theorem formulaAutomaton_correct {P Agt S : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt) (q : FormulaState root) (s : S) :
     AcceptsCGSByRunFrom C (formulaAutomaton root) q s ↔ Holds C s q.val := by
@@ -3784,6 +3788,8 @@ theorem formulaAutomaton_correct {P Agt S : Type} [Finite Agt]
     rw [formulaProjection_embedding] at hf
     exact hf
 
+/-- For every starting state, the formula-labelled automaton has an accepting run exactly
+when the original ATL formula holds. -/
 theorem formula_compile_run_correct {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) (s : S) :
     AcceptsCGSByRunFrom C (formulaAutomaton (normalize f false))
@@ -3795,6 +3801,8 @@ theorem formula_compile_run_correct {P Agt S : Type} (f : ATLForm P Agt)
   exact h.trans (by simpa only [signedTruth, Bool.false_eq_true, ↓reduceIte] using
     normalize_correct C f false s)
 
+/-- At the initial state, acceptance in the formula-labelled game agrees with ATL
+satisfaction. -/
 theorem formula_compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
     (C : CGS P Agt S) (hscope : C.InThesisScope) :
     AcceptsCGS C (formulaAutomaton (normalize f false)) ↔ models C C.s0 f := by

@@ -1,10 +1,10 @@
 import BuchiAttractorAdjacency
 
 /-!
-Indexed input/output for the verified FIFO attractor.
-Targets and the active subarena are Boolean vectors; the result is a Boolean
-vector too. Finsets occur in the specification only, not in initialization,
-the queue loop, or result extraction. The old Finset adapters are unchanged.
+# Attractors on indexed subarenas
+
+Boolean vectors encode the active set, targets and result. Finite sets describe the
+specification of the queue algorithm.
 -/
 namespace BuchiSolver.Worklist
 

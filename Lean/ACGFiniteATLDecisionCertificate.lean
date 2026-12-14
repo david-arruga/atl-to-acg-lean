@@ -2,12 +2,10 @@ import ACGFiniteInitialIndex
 import ACGFiniteATLSolverCost
 
 /-!
-Joint logical-correctness + solver-cost certificate for the same instrumented
-indexed Büchi run.
+# Decision and solver cost
 
-Scope: the adjacency and Büchi vector are already materialized.  Arena
-construction, abstract coalition encoding, and front-end compilation runtime
-are not included in the solver counter proved here.
+The initial Boolean and cost refer to one indexed Büchi execution. The input already
+contains the adjacency rows and Büchi mask.
 -/
 namespace ACGFiniteATLDecisionCertificate
 
@@ -20,7 +18,7 @@ variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
 /-- The value component of the timed solver has the same initial decision bit
-as the already verified untimed solver. -/
+as the verified untimed solver. -/
 theorem atl_solveMaskTimed_iff_models
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)
@@ -33,8 +31,7 @@ theorem atl_solveMaskTimed_iff_models
   rw [BuchiSolver.Indexed.Cost.solveMaskTimed_value]
   exact atl_solveMask_iff_models C f E letter hletter
 
-/-- Same timed run, same input: logical decision correctness and the explicit
-solver-only cost bound are certified together. -/
+/-- Correctness of the initial decision bit and a solver-only bound for the same execution. -/
 theorem atl_timed_solver_certificate
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)

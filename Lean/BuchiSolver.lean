@@ -1,8 +1,12 @@
 import Games
 import Mathlib.Data.Finset.Card
 
-/-! Finite executable attractors. This is a reference fixed-point algorithm,
-not yet the queue implementation or the Büchi elimination solver. -/
+/-!
+# Attractors and Büchi elimination
+
+The reference solver iterates attractor computations on shrinking subarenas. A progress
+argument identifies a positional winning strategy for Accept on the retained region.
+-/
 namespace BuchiSolver
 
 structure FiniteArena (n : Nat) where
@@ -19,7 +23,7 @@ def FiniteArena.toArena {n : Nat} (G : FiniteArena n) : Arena (Fin n) where
 
 variable {n : Nat}
 
-/-- All quantifiers use the CURRENT vertex set K. -/
+/-- All quantifiers use the current vertex set K. -/
 def pre (G : FiniteArena n) (K : Finset (Fin n)) (player : Bool)
     (X : Finset (Fin n)) : Finset (Fin n) :=
   K.filter fun v => if G.owner v = player then
@@ -99,7 +103,7 @@ theorem attractor_correct (G : FiniteArena n) (K U : Finset (Fin n)) (i : Bool)
   have hu : U ∩ K = U := Finset.inter_eq_left.mpr hU
   simpa only [attractor, hu] using h
 
-/-- Closure here is exactly closure under the thesis predecessor operator. -/
+/-- Closure under the predecessor operator of the active subarena. -/
 theorem step_eq_iff (G : FiniteArena n) (K X : Finset (Fin n)) (i : Bool) :
     step G K i X = X ↔ pre G K i X ⊆ X := by
   simp only [step, Finset.union_eq_left]
@@ -382,7 +386,7 @@ theorem reaches_target (G : FiniteArena n) (K U : Finset (Fin n))
 
 /- Büchi elimination: structural invariants and the retained winning region. -/
 
-/-- Reject has no ORIGINAL edge leaving K. TotalOn alone is insufficient. -/
+/-- Reject has no original edge leaving K. TotalOn alone is insufficient. -/
 def RejectClosed (G : FiniteArena n) (K : Finset (Fin n)) : Prop :=
   ∀ v ∈ K, G.owner v = false → ∀ w ∈ G.succ v, w ∈ K
 
@@ -467,7 +471,7 @@ theorem retained_invariants (G : FiniteArena n) (B : Finset (Fin n)) :
       attractor G (retained G B) true (B ∩ retained G B) = retained G B :=
   (eliminate G B Finset.univ (totalOn_univ G) (rejectClosed_univ G)).property.2
 
-/-- A terminal region yields a progress certificate in the ORIGINAL arena.
+/-- A terminal region yields a progress certificate in the original arena.
 RejectClosed removes the assumption that an adversary voluntarily stays in K. -/
 noncomputable def terminalCertificate (G : FiniteArena n) (B K : Finset (Fin n))
     (hK : TotalOn G K) (hC : RejectClosed G K)
@@ -497,7 +501,7 @@ noncomputable def terminalCertificate (G : FiniteArena n) (B K : Finset (Fin n))
     exact (hs.2.2 v ha (fun hu => hb (Finset.mem_inter.mp hu).1)
       howner w he hw).2
 
-/-- ONE memoryless strategy wins globally from every retained vertex. -/
+/-- One memoryless strategy wins globally from every retained vertex. -/
 theorem retained_wins (G : FiniteArena n) (B : Finset (Fin n)) :
     ∃ sigma : MemorylessStrategy (Fin n), ∀ v ∈ retained G B,
       WinningStrategyAcc (buchiGame G.toArena (fun w => w ∈ B)) sigma v := by

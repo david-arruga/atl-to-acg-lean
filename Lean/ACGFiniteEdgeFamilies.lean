@@ -1,11 +1,10 @@
 import ACGFiniteEdgeSize
 
 /-!
-Constructor-family out-degree sums for the executable ACG × CGS arena.
+# Edge counts by vertex family
 
-This module is intentionally separate from the exact `edgeCount -> outMass`
-bridge.  It accumulates the already-verified local out-degree bounds over the
-actual raw vertex families.
+Sum the out-degrees of configurations, supports, atoms, move choices and sinks. The two
+strategic choice families are bounded using joint-move volume.
 -/
 namespace ACGFiniteEdgeFamilies
 
@@ -350,8 +349,7 @@ theorem raw_outMass_decompose
     outDegree_top, outDegree_bot, Nat.add_assoc]
 
 
-/-- Structural sum of all five raw vertex families.  This is still stated with
-the explicit model-state count `m` and coalition count `c`. -/
+/-- Sum of the five vertex families in terms of the state count `m` and coalition count `c`. -/
 theorem raw_outMass_structural_bound
     (E : Listing C) (letter : S → P → Bool) :
     outMass C p letter (rawVertexList C p E letter) ≤
@@ -377,8 +375,7 @@ theorem one_le_coalitionCount (E : Listing C) :
   have hpos : 0 < E.coalitions.length := List.length_pos_iff_exists_mem.mpr ⟨A0, hmem⟩
   exact Nat.succ_le_iff.mpr hpos
 
-/-- Fixed-agent-ready edge bound for the expanded solver-facing arena:
-`E <= 19*q*c*T + 2`. -/
+/-- Edge bound for the expanded arena: `E ≤ 19*q*c*T + 2`. -/
 theorem raw_outMass_le_nineteen
     (E : Listing C) (letter : S → P → Bool) :
     outMass C p letter (rawVertexList C p E letter) ≤

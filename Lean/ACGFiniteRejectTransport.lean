@@ -2,12 +2,10 @@ import ACGFiniteStrategyTransport
 import HistoricalGameDisjoint
 
 /-!
-Transport ingredients for the finite Reject winning region.
+# Lifting moves for Reject
 
-The only place where the finite memory and semantic position are not literally
-related by `decodeVertex` is the support/model phase: finite memory stores one
-minimal support `H`, while the semantic state may have chosen an arbitrary
-satisfying model `L` containing the decoding of `H`.
+At a model choice the semantic game may select a larger support. The finite strategy tracks
+a minimal support contained in it.
 -/
 namespace ACGFiniteRejectTransport
 

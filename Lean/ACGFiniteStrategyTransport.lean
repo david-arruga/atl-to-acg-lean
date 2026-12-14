@@ -1,13 +1,10 @@
 import ACGFiniteStatePruning
 
 /-!
-Infrastructure for transporting winning strategies between the solver-facing
-finite arena and the full semantic ACG acceptance game.
+# Decoding strategies and moves
 
-The transport keeps one `VertexIndex` as explicit memory while following a
-semantic play. Local edge round-trip and state-support pruning are converted
-here into solver-indexed statements. Whole-game winning preservation is proved
-in subsequent sub-blocks; it is not assumed by these bridge lemmas.
+The decoding map preserves ownership and the Büchi predicate. Lifting semantic moves uses
+the structural successor correspondence outside the model-selection step.
 -/
 namespace ACGFiniteStrategyTransport
 
@@ -60,7 +57,7 @@ theorem indexed_buchi_semantic_iff
   exact indexed_buchi_correct C p E letter i
 
 /-- Away from state/model selection, every semantic successor of the decoded
-indexed vertex has an actual finite successor index with exactly that semantic
+indexed vertex has a finite successor index with exactly that semantic
 decoding. -/
 theorem indexed_successor_complete_nonstate
     (E : Listing C) (letter : S → P → Bool)
@@ -86,7 +83,7 @@ theorem indexed_successor_complete_nonstate
     exact hdecode
 
 /-- A semantic Reject-owned decoded index cannot be a state vertex, since state
-vertices are Accept-owned in the existing ACG arena. -/
+vertices are Accept-owned in the ACG arena. -/
 theorem indexed_reject_not_state
     (E : Listing C) (letter : S → P → Bool)
     {i : VertexIndex C p E letter}
@@ -98,7 +95,7 @@ theorem indexed_reject_not_state
   simp [decodeVertex, acgArena] at hrej
 
 /-- Hence every semantic move made from a Reject-owned decoded index can be
-followed by an actual finite successor index. -/
+followed by a finite successor index. -/
 theorem indexed_reject_successor_complete
     (E : Listing C) (letter : S → P → Bool)
     {i : VertexIndex C p E letter}

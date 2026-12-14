@@ -1,10 +1,10 @@
 import ACGFiniteAtomPreparationCost
 
 /-!
-Two genuine compositions: program-support preparation -> state row, and atom
-universe preparation -> support row. Computed lists feed the previous RowJob
-runner; counters are added. E, Program, source vertex payloads and letter are
-still supplied inputs. This is not the complete vertex/job/arena constructor.
+# Preparing local successor rows
+
+Program supports feed the state rows, and the atom enumeration feeds the support rows. Each
+budget includes preparation of the lists consumed by the corresponding job.
 -/
 namespace ACGFiniteLocalRowPreparationCost
 

@@ -1,16 +1,11 @@
 import ATLExecutable
 
 /-!
-Reader entry point: the primary ATL-to-ACG contribution.
+# Inspecting the compilation theorems
 
-Run from the repository root:
-  lake build ATLExecutable
-  lake env lean Verification/Compilation.lean
-
-These commands inspect EXISTING declarations. They introduce no axioms,
-replacement proofs or changes to the compiler. Read the full source definitions
-linked in docs/READING_GUIDE.md to assess whether the statements match the prose.
-Centraltheorem2 is not imported by this verification entry point.
+The commands below display the scope, signatures and axiom dependencies of the semantic
+compiler and its executable representation. See `docs/VERIFY.md` for the reproduction
+commands.
 -/
 
 -- The scope and contract are definitions, not assumed correctness theorems.

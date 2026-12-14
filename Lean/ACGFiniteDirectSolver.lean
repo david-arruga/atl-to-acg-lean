@@ -2,13 +2,10 @@ import ACGFiniteDirectAdjacency
 import ACGFiniteATLDecisionCertificate
 
 /-!
-Correctness-preserving direct adjacency route.
+# Büchi decisions with structural adjacency
 
-The vertex numbering, owners and Buchi mask are unchanged. Successor lists
-may have a different order, so we prove equality of the represented finite
-arenas, NOT equality of the adjacency records or of timed operation counts.
-The existing solver correctness theorem then supplies the decision result.
-No previous solver or acceptance proof is replaced.
+The two adjacency representations may enumerate successors in different orders. Equality of
+the underlying arenas suffices to transport winning regions.
 -/
 namespace ACGFiniteDirectSolver
 
@@ -93,7 +90,7 @@ theorem direct_edgeCount_eq
       AdjacencyCost.edgeCount (adjacency C p E letter) :=
   direct_rowEntries_eq C p E letter _
 
-/-- ATL satisfaction for the direct route, using the SAME concrete initial index. -/
+/-- ATL satisfaction for the direct route, using the same concrete initial index. -/
 theorem direct_atl_solveMask_iff_models
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)
@@ -109,7 +106,7 @@ theorem direct_atl_solveMask_iff_models
   exact atl_solveMask_iff_models C f E letter hletter
 
 /-- Direct timed decision and solver-only cost. The proof transports graph
-cardinality, not the actual number/order of worklist operations. -/
+cardinality, not the number/order of worklist operations. -/
 theorem direct_atl_timed_certificate
     (f : ATLForm P Agt)
     (E : Listing C) (letter : S → P → Bool)

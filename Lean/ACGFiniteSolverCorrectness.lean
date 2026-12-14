@@ -3,13 +3,10 @@ import ACGFiniteAcceptTransport
 import ACGFiniteRejectWinning
 
 /-!
-End-to-end bridge between the executable indexed Büchi solver and semantic ACG
-acceptance at an arbitrary decoded arena index.
+# Correctness at a decoded arena index
 
-This module deliberately stops one step before the ATL initial-state theorem:
-it connects the solver bit to the semantic ACG winning region.  The final ATL
-pipeline can then compose this result with the existing compiler-correctness
-and initial-state lemmas.
+The indexed solver's Boolean characterizes semantic acceptance at the corresponding game
+position. Specializing to the initial index yields the model-checking criterion.
 -/
 namespace ACGFiniteSolverCorrectness
 

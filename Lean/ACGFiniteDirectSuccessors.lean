@@ -1,12 +1,10 @@
 import ACGFiniteAdjacency
 
 /-!
-Direct executable successor enumeration for the finite ACG × CGS arena.
+# Structural successors
 
-Unlike `succRow`, which scans every solver index and tests structural
-membership, these lists enumerate only structural successors.  This module is a
-correctness bridge only; cost instrumentation and indexed-row construction come
-later.
+Enumerate successors by the source vertex's constructor. Duplicate removal identifies
+replies that reach the same destination.
 -/
 namespace ACGFiniteDirectSuccessors
 

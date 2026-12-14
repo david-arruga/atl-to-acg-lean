@@ -1,27 +1,19 @@
 import ACGFiniteProgramDecision
 
 /-!
-Concrete coded ATL Input -> Program -> generated arena -> initial lookup -> YES/NO.
+# From coded ATL syntax to a Boolean decision
 
-compileInputProgramTimed reuses the verified normalizeTimed and buildTimed and
-retains their actual Program. It does NOT call the table-producing compileTimed
-and then recompile. The old symbolic-table compiler remains unchanged. The
-current arena route emits/evaluates local transitions during its own preparation;
-those costs have already been included there. No unused symbolic table is built.
-
-The entry point is executable on coded Input and the explicit finite Listing.
-The final theorem on predicate-valued ATL is only a logical specialization via
-encodeCoal; no executable test for arbitrary Prop is claimed. Listing generation,
-parsing, physical runtime and concrete callback implementations remain outside
-the cost contract. The bound is composed but not yet simplified to input sizes.
+The compiler normalizes the formula and builds a single symbolic program. The arena uses
+that program directly and instantiates transitions during construction. The input supplies
+finite listings and Boolean labels; the counter excludes parsing and listing generation.
 -/
 namespace ACGFiniteInputDecision
 
 open ATLExecutable ACGFiniteEnumeration ACGFiniteGlobalEnumeration
 open ACGFiniteProgramDecision ACGFinitePipeline
 
-/-- Normalize and allocate the actual Program once. Well-formedness is erased
-proof data supplied by the existing build correctness theorem. -/
+/-- Normalize the input and allocate the program. The build theorem supplies its
+well-formedness proof. -/
 def compileInputProgramTimed {P CC : Type} (f : Input P CC) : Program P CC × Nat :=
   let n := normalizeTimed f false
   let b := buildTimed n.1 (emptyStore P CC)
@@ -60,8 +52,8 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- One actual complete execution from coded syntax. The Program returned by
-the timed compiler is the Program consumed by the arena/decision pipeline. -/
+/-- Compile the formula, construct its acceptance game and return the initial decision bit
+and total counter. -/
 def decideInputTimed (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool) :
@@ -94,8 +86,8 @@ theorem decideInputTimed_bound (f : Input P (CoalitionCode Agt)) (k : Nat)
   simp only [decideInputTimed, compileInputProgramTimed_value, inputDecisionBudget]
   omega
 
-/-- The executable-facing semantic theorem. Input coalitions are Boolean codes;
-the meaning is the existing ATL formula obtained by decoding those codes. -/
+/-- The Boolean decision agrees with satisfaction of the formula obtained by decoding the
+coalition masks. -/
 theorem decideInputTimed_iff_models (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)
@@ -106,8 +98,7 @@ theorem decideInputTimed_iff_models (f : Input P (CoalitionCode Agt)) (k : Nat)
     runProgramTimed_iff_accepts C (compileInput f) k prep a row E letter hletter]
   exact boolean_input_accepts_iff f C
 
-/-- Correct decision and full COMPOSED counter bound for the same call.
-No already-built graph, initial position or winning region is supplied as input. -/
+/-- Correctness and the composed counter bound for one call to `decideInputTimed`. -/
 theorem input_decision_certificate (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)
@@ -119,8 +110,8 @@ theorem input_decision_certificate (f : Input P (CoalitionCode Agt)) (k : Nat)
   ⟨decideInputTimed_iff_models C f k prep a row E letter hletter,
     decideInputTimed_bound C f k prep a row E letter⟩
 
-/-- Abstract ATL specialization of the SAME executable pipeline. The encoder
-is a mathematical representability bridge, not an executable Prop parser. -/
+/-- Logical specialization to ATL formulas. Execution uses Boolean coalition codes rather
+than deciding arbitrary membership predicates. -/
 theorem atl_decision_certificate (f : ATLForm P Agt) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)

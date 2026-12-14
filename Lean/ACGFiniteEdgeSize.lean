@@ -3,11 +3,10 @@ import ACGFiniteEdgeLocal
 import BuchiAttractorAdjacencyCost
 
 /-!
-Global edge-count accounting for the actual adjacency consumed by `solveMask`.
+# From structural degrees to edge counts
 
-The first bridge in this file is representation-exact: it bounds
-`BuchiSolver.Worklist.AdjacencyCost.edgeCount (adjacency ...)`, not an abstract
-or reduced game.  Later the structural vertex families are bounded separately.
+Sum structural out-degrees over the vertex list to bound the number of entries in the
+indexed adjacency. Deduplication cannot increase the sum.
 -/
 namespace ACGFiniteEdgeSize
 

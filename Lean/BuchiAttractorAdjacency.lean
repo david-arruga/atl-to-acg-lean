@@ -1,19 +1,14 @@
 import BuchiAttractorQueueCorrectness
 
 /-!
-Adjacency-based preparation for the verified FIFO attractor.
+# Predecessors and degrees from adjacency lists
 
-The executable input consists of indexed successor lists and an indexed
-subarena mask. It does not search all pairs of vertices or ask Finset
-membership questions inside the preparation loops. The old `prepare`
-remains available as a reference adapter.
-
-No parser, conversion cost from arbitrary Finsets, or backend running-time
-guarantee is asserted by the functional theorems in this file.
+The construction scans indexed successor rows under a subarena mask to prepare predecessor
+lists and degrees for the queue algorithm.
 -/
 namespace BuchiSolver.Worklist
 
-/-- Explicit, duplicate-free, total adjacency input on the existing vertices.
+/-- Explicit, duplicate-free, total adjacency input on the vertices.
 Proof fields do not execute when preparing the tables. -/
 structure Adjacency (n : Nat) where
   owner : Vector Bool n
@@ -100,7 +95,7 @@ theorem predecessorRows_get (a : Adjacency n) (active : Vector Bool n)
       · simp [ih, hv, hw, -mem_localTargets]
     · simp [predecessorRows, hv, ih]
 
-/-- Degree is populated for ALL vertices, including sources outside K,
+/-- Degree is populated for all vertices, including sources outside K,
 matching Data.Realizes. Predecessor buckets contain only internal edges. -/
 def prepareAdjacency (a : Adjacency n) (active : Vector Bool n) : Data n where
   owner := a.owner
@@ -116,8 +111,7 @@ private theorem list_card_of_nodup (xs : List (Fin n)) (hn : xs.Nodup) :
     have hm : x ∉ xs.toFinset := by simpa using hh.1
     simp [hm, ih hh.2]
 
-/-- The adjacency builder really satisfies the contract of the verified
-queue kernel. No totality assumption on the current mask is needed here. -/
+/-- The constructed tables satisfy the queue invariant for every subarena mask. -/
 theorem prepareAdjacency_realizes (a : Adjacency n) (active : Vector Bool n) :
     (prepareAdjacency a active).Realizes a.toArena (maskSet active) := by
   constructor
@@ -164,7 +158,7 @@ def split : Adjacency 3 where
   nodup := by decide
   total := by decide
 
--- Source 2 is excluded from predecessors, but its local degree is STILL one.
+-- Source 2 is excluded from predecessors, but its local degree is still one.
 example : (prepareAdjacency split #v[true, true, false]).pred[1] = [0, 1] := by decide
 example : (prepareAdjacency split #v[true, true, false]).pred[2] = [] := by decide
 example : (prepareAdjacency split #v[true, true, false]).degree = #v[1, 1, 1] := by decide

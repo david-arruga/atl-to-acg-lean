@@ -1,14 +1,10 @@
 import ACGFiniteProgramSupportCost
 
 /-!
-Generate atomCodeList from the compiled Program and the explicit Listing.
-The program-state enumeration is constructed, not provided as a completed list.
-The coalition listing remains an INPUT under the existing Listing contract.
-This does not generate its 2^|Agt| masks or enumerate coalition moves.
+# Cost of enumerating strategic atoms
 
-All output constructors and list traversals carry abstract record charges.
-Payloads are shared, not copied bit by bit. Output order equals the previous
-full atom universe, without silently switching to the smaller used-atom arena.
+Each signed program state contributes one silent atom and two strategic atoms per listed
+coalition. The cost includes generating the state list.
 -/
 namespace ACGFiniteAtomPreparationCost
 

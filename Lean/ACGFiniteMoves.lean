@@ -1,15 +1,10 @@
 import ACGExecutableTransition
 
 /-!
-Executable finite move codes for the ACG × CGS arena.
+# Finite codes for coalition moves
 
-For a Boolean coalition mask A, a coalition move stores exactly one zero-based
-local move for each selected agent. Decoding targets the existing semantic
-`CoalitionMove`; complementary codes target exactly the lambda used by
-`combineMoves`. No alternative game semantics is introduced.
-
-This module closes move enumeration and local outcome enumeration only. It does
-not yet allocate the whole acceptance arena or call the Büchi solver.
+Each participating agent contributes a zero-based local action. Decoding relates these
+tuples to the one-based action numbers of the CGS.
 -/
 namespace ACGFiniteMoves
 

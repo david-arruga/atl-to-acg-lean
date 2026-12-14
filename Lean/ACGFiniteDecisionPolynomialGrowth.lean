@@ -1,12 +1,10 @@
 import ACGFiniteExplicitDecisionBound
 
 /-!
-Exact polynomial coefficients in the formula size and a conservative cubic
-upper envelope for the already instrumented decision procedure. Nothing here
-claims a cubic lower bound or that a faster implementation is impossible.
-With a fixed CGS/listing and fixed prices the coefficient is independent of the
-formula. With variable agents the explicit coalition argument is still 2^|Agt|.
-This is a source-operation counter theorem, not a physical-runtime theorem.
+# Dependence on formula size
+
+Collecting the nonnegative coefficients of the decision bound gives a cubic upper bound in
+the formula size for a fixed CGS, listing and operation prices.
 -/
 namespace ACGFiniteDecisionPolynomialGrowth
 
@@ -52,7 +50,7 @@ def formulaCoefficients (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     v2 + n1 * C1 + 2 * C2 + h * n1 * m1,
     n1 * C2⟩
 
-/-- Kernel-checked algebraic identity, not a sampled polynomial fit. -/
+/-- Collecting powers of the input size yields the stated coefficient expansion. -/
 theorem inputPolynomial_coefficients (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices) (N M c s : Nat) :
     inputPolynomial k prep a row N M c s =
@@ -62,8 +60,8 @@ theorem inputPolynomial_coefficients (k : Nat) (prep : ACGFiniteProgramSupportCo
     rowEnvelope_polynomial, localWidth, formulaCoefficients]
   ring
 
-/-- A uniform constant independent of N for fixed M,c,s and prices.
-The condition N>=1 follows from every actual Input; no semantic assumption. -/
+/-- The coefficient is independent of `N` for fixed `M`, `c`, `s` and prices. Every input has
+at least one node. -/
 theorem inputPolynomial_cubic_bound (k : Nat) (prep : ACGFiniteProgramSupportCost.Prices)
     (a : AccessPrices) (row : ACGFiniteDirectRowCost.Prices) (N M c s : Nat)
     (hN : 1 ≤ N) :
@@ -84,8 +82,7 @@ variable {P Agt S : Type}
 variable (C : CGS P Agt S)
 variable [Fintype Agt] [DecidableEq Agt] [Fintype S] [DecidableEq S]
 
-/-- The conservative formula-size envelope applies to the SAME full execution.
-Its coefficient displays the agent count instead of silently treating it as fixed. -/
+/-- The cubic bound on the decision counter retains the agent count in its coefficient. -/
 theorem decideInputTimed_cubic_formula_bound (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool) :
@@ -98,7 +95,7 @@ theorem decideInputTimed_cubic_formula_bound (f : Input P (CoalitionCode Agt)) (
   simpa only [listing_coalitions_length C E, listing_states_card C E] using h
 
 /-- Semantic decision and cubic-in-formula upper envelope, for a fixed finite
-CGS/listing and prices. The coefficient is NOT uniform in those parameters. -/
+CGS/listing and prices. The coefficient is not uniform in those parameters. -/
 theorem fixed_cgs_cubic_certificate (f : Input P (CoalitionCode Agt)) (k : Nat)
     (prep : ACGFiniteProgramSupportCost.Prices) (a : AccessPrices)
     (row : ACGFiniteDirectRowCost.Prices) (E : Listing C) (letter : S → P → Bool)
@@ -111,7 +108,7 @@ theorem fixed_cgs_cubic_certificate (f : Input P (CoalitionCode Agt)) (k : Nat)
   ⟨decideInputTimed_iff_models C f k prep a row E letter hletter,
     decideInputTimed_cubic_formula_bound C f k prep a row E letter⟩
 
--- Checks of pure bound expressions. These do NOT run a new solver or benchmark.
+-- Examples evaluating the bound rather than the solver.
 example : inputPolynomial 1 ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1⟩ ⟨1, 1, 1, 1⟩
     1 1 2 1 = 6515918 := by decide
 example : rowEnvelope ⟨1, 1, 1, 1⟩ 0 = 33 := by decide

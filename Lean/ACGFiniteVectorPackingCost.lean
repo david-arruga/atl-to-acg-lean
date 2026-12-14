@@ -1,15 +1,9 @@
 import ACGFiniteGlobalRowsCost
 
 /-!
-Packing primitives for the generated arena. Array construction really traverses
-its input and pushes each entry; no uncharged List.toArray is used. One push is
-assigned an abstract unit price, as are fixed-size records and Nat operations.
-This is not a machine/bit-complexity or allocator theorem. Array/list views in
-proofs are specifications, not extra traversals executed by the algorithm.
+# From lists to indexed vectors
 
-Nat-to-Fin conversion receives an already PROVED bound. It does not assume a
-bound for arbitrary input, test and discard targets, or replace invalid indices
-with zero/modulo. Callers must discharge the proof from the generated data.
+The counter includes traversal of the input and insertion of each entry into an array.
 -/
 namespace ACGFiniteVectorPackingCost
 

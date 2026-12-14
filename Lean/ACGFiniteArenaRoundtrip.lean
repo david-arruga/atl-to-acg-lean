@@ -1,18 +1,10 @@
 import ACGFiniteAdjacency
 
 /-!
-Local round-trip completeness for the executable ACG × CGS arena.
+# Lifting semantic moves to finite successors
 
-`ACGFiniteArena.successor_sound` already proves that every executable edge
-decodes to a semantic `acgE` edge. The theorem below proves the converse at
-every executable phase except `state`: once a concrete support has been chosen,
-all semantic continuations are represented by executable successors.
-
-The excluded state phase is intentional. The full semantic game permits an
-arbitrary Prop-valued satisfying model there, whereas the executable arena
-keeps only exact minimal finite supports. Showing that this restriction
-preserves winning strategies is the next global obligation; it is not assumed
-here.
+Away from model selection, semantic successors of a decoded position have finite
+representatives. Model selection requires a separate support-pruning argument.
 -/
 namespace ACGFiniteArenaRoundtrip
 

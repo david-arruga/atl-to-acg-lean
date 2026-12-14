@@ -1,13 +1,10 @@
 import ACGFiniteStrategyTransport
 
 /-!
-Transport of Accept winning strategies from the indexed executable arena to the
-full semantic ACG acceptance game.
+# Transport of Accept strategies
 
-The semantic strategy uses the current finite index as explicit memory. At
-Accept vertices it decodes the finite positional move. At Reject vertices the
-memory follows an indexed preimage of the semantic reply, whose existence is
-provided by `indexed_reject_successor_complete`.
+A finite arena index serves as memory for a strategy in the semantic acceptance game. The
+decoding invariant relates each move to its finite counterpart.
 -/
 namespace ACGFiniteAcceptTransport
 
@@ -218,7 +215,7 @@ theorem finite_accept_implies_semantic_history
   exact hsem
 
 /-- The same transported strategy yields semantic positional victory because the
-existing semantic ACG arena is finitely branching. -/
+semantic ACG arena is finitely branching. -/
 theorem finite_accept_implies_semantic
     (E : Listing C) (letter : S → P → Bool)
     (hletter : ∀ s a, letter s a = true ↔ C.labeling s a)

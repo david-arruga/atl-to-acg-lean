@@ -1,20 +1,10 @@
 import ACGFiniteListCost
 
 /-!
-Staged structural successor generation: ALL vertex constructors.
+# Cost of generating structural successor rows
 
-RowJob is the input boundary, not an oracle for a completed successor row.
-It contains the selected local support/atom/move lists. runJobTimed then really
-filters atoms, maps every move to an outcome, deduplicates response states,
-constructs tagged vertices/sinks, and deduplicates the final vertex row.
-
-jobOf describes how those inputs come from the existing arena. Its preparation
-is NOT charged here: programSupportList, atomCodeList, obtaining Listing.moves,
-and selecting the source vertex remain separate obligations. Prices give charges
-for one support-membership, outcome (combineCodes + tau), state-equality, and
-vertex-equality query. They are abstract operation prices, not derived runtime
-bounds for these callbacks. No table-lookup, equality or transition is claimed
-to have constant machine time. No original definition or semantic theorem changes.
+A `RowJob` supplies the local data for one source. The counter includes response generation
+and duplicate removal, with separate bounds for each vertex constructor.
 -/
 namespace ACGFiniteDirectRowCost
 
@@ -31,7 +21,7 @@ structure Prices where
   stateEq : Nat
   vertexEq : Nat
 
-/-- Concrete local lists supplied BEFORE the timed stage. No completed response
+/-- Concrete local lists supplied before the timed stage. No completed response
 states or final successor row are provided for either strategic-response case. -/
 inductive RowJob where
   | state (s : S) (supports : List (Finset (ACGFiniteArena.ExecAtom p)))
@@ -141,7 +131,7 @@ def rawJobTimed (c : Prices) : RowJob C p → List (Vertex C p) × Nat
     (rawJobTimed C p c j).1 = rawJobValue C p j := by
   cases j <;> simp [rawJobTimed, rawJobValue]
 
-/-- Upper bound on raw row size. Responses count input MOVES, not distinct
+/-- Upper bound on raw row size. Responses count input moves, not distinct
 states. A support row counts the entire atom list scanned. -/
 def rawSize : RowJob C p → Nat
   | .state _ hs => hs.length + 1
@@ -209,8 +199,8 @@ theorem runJobTimed_bound (c : Prices) (j : RowJob C p) :
   simp only [runJobTimed, jobBudget, rawJobTimed_value]
   omega
 
-/-- Input preparation, OUTSIDE the runJobTimed cost boundary. The expensive
-support-list and global atom-list computations are not declared free or solved. -/
+/-- Prepare local job inputs. Support and atom enumeration costs are separate from the cost
+of `runJobTimed`. -/
 def jobOf (E : Listing C) (letter : S → P → Bool) : Vertex C p → RowJob C p
   | .state qs => .state qs.2 (programSupportList p qs.1 (letter qs.2))
   | .support sh => .support sh.1 sh.2 (atomCodeList C p E)
@@ -244,7 +234,7 @@ def jobOf (E : Listing C) (letter : S → P → Bool) : Vertex C p → RowJob C 
   | top => rfl
   | bot => rfl
 
-/-- Exact LIST equality, including order, with the existing direct enumerator. -/
+/-- Exact list equality, including order, with the direct enumerator. -/
 @[simp] theorem runJobTimed_jobOf (c : Prices) (E : Listing C)
     (letter : S → P → Bool) (v : Vertex C p) :
     (runJobTimed C p c (jobOf C p E letter v)).1 = successorList C p E letter v := by

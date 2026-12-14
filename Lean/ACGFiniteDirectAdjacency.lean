@@ -3,13 +3,10 @@ import ACGFiniteEdgeLocal
 import BuchiAttractorAdjacency
 
 /-!
-Direct indexed adjacency from executable structural successor lists.
+# Adjacency from structural successors
 
-Each structural successor is looked up in the already duplicate-free
-`vertexList`; unlike `ACGFiniteAdjacency.succRow`, no scan over all possible
-destination indices is performed.  This module establishes edge-set
-correctness only.  Runtime instrumentation of `idxOf` and list construction is
-separate.
+Look up the index of each structural successor in the canonical vertex list instead of
+scanning all possible destinations.
 -/
 namespace ACGFiniteDirectAdjacency
 

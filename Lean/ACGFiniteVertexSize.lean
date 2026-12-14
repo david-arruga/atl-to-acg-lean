@@ -2,14 +2,10 @@ import ACGFiniteEnumerationSize
 import ACGFiniteMoveVolume
 
 /-!
-Vertex-count bounds for the actual solver-facing executable arena.
+# Vertex count of the expanded game
 
-The bounds in this file are intentionally stated first in structural form. They
-apply to `rawVertexList` and then to `vertexList = rawVertexList.dedup`, so the
-final quantity is exactly the `ArenaSize` used by `ACGFiniteAdjacency` and the
-indexed Buchi solver.
-
-This is a count bound, not yet a runtime bound for constructing adjacency rows.
+Bounds for the individual vertex families combine into a bound in terms of signed program
+states, coalition count and joint-move volume.
 -/
 namespace ACGFiniteVertexSize
 
@@ -200,7 +196,7 @@ theorem rawVertexList_length_le (E : Listing C) (letter : S → P → Bool) :
   omega
 
 /-- `dedup` can only decrease length, so the structural raw-list bound applies
-directly to the actual indexed solver vertex universe. -/
+directly to the indexed solver vertex universe. -/
 theorem vertexList_length_le (E : Listing C) (letter : S → P → Bool) :
     (vertexList C p E letter).length ≤
       modelStateCount C E * programStateCount p +
@@ -216,8 +212,7 @@ theorem vertexList_length_le (E : Listing C) (letter : S → P → Bool) :
       (List.dedup_sublist (rawVertexList C p E letter)).length_le
     _ ≤ _ := rawVertexList_length_le C p E letter
 
-/-- Replacing `m` by `T` using nonempty local move sets. This is the immediate
-fixed-agent-ready form; the factor `coalitionCount` is still explicit. -/
+/-- Nonempty local action sets give `m ≤ T`; the coalition count remains explicit. -/
 theorem vertexList_length_le_moveVolume (E : Listing C) (letter : S → P → Bool) :
     (vertexList C p E letter).length ≤
       moveVolume C E * programStateCount p +
@@ -256,7 +251,7 @@ theorem vertexList_length_le_agents (E : Listing C) (letter : S → P → Bool) 
 
 /-- Single-parameter form of the expanded solver-facing vertex bound.
 With `X = q*c*T`, where `c` is the explicitly listed coalition count,
-the actual indexed vertex universe satisfies `|V| <= 8*X + 2`. -/
+the indexed vertex universe satisfies `|V| <= 8*X + 2`. -/
 theorem vertexList_length_le_eight
     (E : Listing C) (letter : S → P → Bool) :
     (vertexList C p E letter).length ≤
