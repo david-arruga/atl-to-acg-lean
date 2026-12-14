@@ -4,6 +4,7 @@
 
 | Question | Guide |
 | --- | --- |
+| What changed since 1.0.0? | [Version and migration guide](../PROVENANCE.md#version-200) |
 | What does the construction mean? | [Reading guide](READING_GUIDE.md) |
 | What exactly is proved and counted? | [Results and assumptions](RESULTS.md) |
 | How are the modules connected? | [Architecture](PROJECT_MAP.md) |

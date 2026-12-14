@@ -20,7 +20,11 @@ $$
 
 **Soundness** says that an accepted system satisfies the requirement. **Completeness** says that every system satisfying it is accepted. The automaton is constructed from the formula, independently of the particular system to which it will later be applied.
 
-[**Reading guide**](docs/READING_GUIDE.md) · [**Exact results and assumptions**](docs/RESULTS.md) · [**Verification instructions**](docs/VERIFY.md) · [**Documentation index**](docs/README.md)
+[**Reading guide**](docs/READING_GUIDE.md) ·
+[**Exact results and assumptions**](docs/RESULTS.md) ·
+[**Verification instructions**](docs/VERIFY.md) ·
+[**Documentation index**](docs/README.md) ·
+[**Migrating to 2.0.0**](PROVENANCE.md#version-200)
 
 ## The model-checking problem
 
@@ -161,7 +165,7 @@ See [VERIFY.md](docs/VERIFY.md) for the commands, expected output and verificati
 
 The 75 library and inspection sources are grouped in [Lean/](Lean/README.md), including
 the inspection entries in `Lean/Verification/`. The [module index](docs/MODULE_INDEX.md)
-lists every file and its direct project imports. `docs/` supplies the mathematical
+lists those 75 files and their direct project imports. `docs/` supplies the mathematical
 reading route; `scripts/` supplies package and verification tools.
 
 The formal guarantees concern the supplied definitions and implementations.

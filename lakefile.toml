@@ -1,5 +1,5 @@
 name = "ATL_LEAN"
-version = "0.1.0"
+version = "2.0.0"
 keywords = ["math"]
 srcDir = "Lean"
 defaultTargets = [
