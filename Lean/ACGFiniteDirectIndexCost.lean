@@ -96,7 +96,7 @@ theorem indexRowsTimed_bound (k : Nat) (vertices : List Î±) (rows : List (List Î
       Nat.add_mul xs.length (rowMass xss) (4 + (k + 3) * vertices.length)]
     omega
 
--- Examples of index lookup and row construction.
+-- Lookup returns the first matching index or the list length if the target is absent.
 example : idxOfTimed 1 (7 : Nat) [] = (0, 1) := by decide
 example : idxOfTimed 1 (7 : Nat) [7, 7] = (0, 3) := by decide
 example : idxOfTimed 1 (9 : Nat) [1, 2, 3] = (3, 13) := by decide

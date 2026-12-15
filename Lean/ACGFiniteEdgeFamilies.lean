@@ -346,7 +346,7 @@ theorem raw_outMass_decompose
   simp [outMass, rawVertexList, List.map_append, List.sum_append,
     outDegree_top, outDegree_bot, Nat.add_assoc]
 
-/-- Sum of the five vertex families in terms of the state count `m` and coalition count `c`. -/
+/-- Bound the outgoing edge count across the five vertex families and the two sink loops. -/
 theorem raw_outMass_structural_bound
     (E : Listing C) (letter : S → P → Bool) :
     outMass C p letter (rawVertexList C p E letter) ≤

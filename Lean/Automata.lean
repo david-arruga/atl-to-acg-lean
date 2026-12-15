@@ -74,7 +74,7 @@ def mapPosBool {X Y : Type} (iota : X → Y) : PosBool X → PosBool Y
   | .and f g => .and (mapPosBool iota f) (mapPosBool iota g)
   | .or f g => .or (mapPosBool iota f) (mapPosBool iota g)
 
-/-- Duality with renaming also transforms the destination states. -/
+/-- Form the Boolean dual and apply `iota` to each atom. -/
 def dualWithAtoms {X : Type} (iota : X → X) (f : PosBool X) : PosBool X :=
   mapPosBool iota (dualPosBool f)
 
@@ -112,7 +112,7 @@ def buchiCondition {Q : Type} (F : Q → Prop) (pi : Nat → Q) : Prop :=
 def cobuchiCondition {Q : Type} (C : Q → Prop) (pi : Nat → Q) : Prop :=
   ∃ n, ∀ m, n ≤ m → C (pi m)
 
-/-- Recurrence of a single accepting state, equivalent to Büchi acceptance for finite `Q`. -/
+/-- Some accepting state recurs infinitely often. For finite `Q` this characterizes Büchi. -/
 def recurrentStateBuchi {Q : Type} (F : Q → Prop) (pi : Nat → Q) : Prop :=
   ∃ q, Inf pi q ∧ F q
 
