@@ -1,89 +1,143 @@
 # Complete Lean module index
 
-[Home](../README.md) · [Conceptual tour](READING_GUIDE.md) · [Results](RESULTS.md) · [Module map](PROJECT_MAP.md) · [Verify](VERIFY.md)
+[Home](../README.md) · [Proof map](PROJECT_MAP.md) · [Results](RESULTS.md) · [Verify](VERIFY.md)
 
-Lake builds the 72 library modules under `Lean/`. The three files in
-`Lean/Verification/` import the library to inspect signatures, examples and
-axiom dependencies. The table lists direct project imports; external imports
-are supplied by Lean and the pinned dependencies.
+Choose a topic, then follow a module name to its source. The second column
+links to the project modules imported by that file. Lean and Mathlib imports
+are omitted. The first nine groups cover the 72 library modules. Three further
+files inspect the compiled library.
 
-For a proof by topic, see [the conceptual map](PROJECT_MAP.md).
-For the statements and their assumptions, see [the results inventory](RESULTS.md).
+[Semantics and compilation](#semantics-and-compilation) · [Büchi games](#b%C3%BCchi-games)
 
-| Logical module | Source file | Direct project imports |
-|---|---|---|
-| `ACG` | [Lean/ACG.lean](../Lean/ACG.lean) | `Games` |
-| `ACGExecutableTransition` | [Lean/ACGExecutableTransition.lean](../Lean/ACGExecutableTransition.lean) | `ATLExecutable`, `ACGMinimalSupports` |
-| `ACGFiniteATLDecisionCertificate` | [Lean/ACGFiniteATLDecisionCertificate.lean](../Lean/ACGFiniteATLDecisionCertificate.lean) | `ACGFiniteInitialIndex`, `ACGFiniteATLSolverCost` |
-| `ACGFiniteATLSolverCost` | [Lean/ACGFiniteATLSolverCost.lean](../Lean/ACGFiniteATLSolverCost.lean) | `ACGFiniteInputSolverCost` |
-| `ACGFiniteAcceptTransport` | [Lean/ACGFiniteAcceptTransport.lean](../Lean/ACGFiniteAcceptTransport.lean) | `ACGFiniteStrategyTransport` |
-| `ACGFiniteAdjacency` | [Lean/ACGFiniteAdjacency.lean](../Lean/ACGFiniteAdjacency.lean) | `ACGFiniteEnumeration`, `BuchiAttractorAdjacency` |
-| `ACGFiniteArena` | [Lean/ACGFiniteArena.lean](../Lean/ACGFiniteArena.lean) | `ACGFiniteMoves` |
-| `ACGFiniteArenaRoundtrip` | [Lean/ACGFiniteArenaRoundtrip.lean](../Lean/ACGFiniteArenaRoundtrip.lean) | `ACGFiniteAdjacency` |
-| `ACGFiniteAtomPreparationCost` | [Lean/ACGFiniteAtomPreparationCost.lean](../Lean/ACGFiniteAtomPreparationCost.lean) | `ACGFiniteProgramSupportCost` |
-| `ACGFiniteDecisionPolynomialGrowth` | [Lean/ACGFiniteDecisionPolynomialGrowth.lean](../Lean/ACGFiniteDecisionPolynomialGrowth.lean) | `ACGFiniteExplicitDecisionBound` |
-| `ACGFiniteDirectAdjacency` | [Lean/ACGFiniteDirectAdjacency.lean](../Lean/ACGFiniteDirectAdjacency.lean) | `ACGFiniteDirectSuccessors`, `ACGFiniteEdgeLocal`, `BuchiAttractorAdjacency` |
-| `ACGFiniteDirectIndexCost` | [Lean/ACGFiniteDirectIndexCost.lean](../Lean/ACGFiniteDirectIndexCost.lean) | `ACGFiniteDirectSolver` |
-| `ACGFiniteDirectRowCost` | [Lean/ACGFiniteDirectRowCost.lean](../Lean/ACGFiniteDirectRowCost.lean) | `ACGFiniteListCost` |
-| `ACGFiniteDirectSolver` | [Lean/ACGFiniteDirectSolver.lean](../Lean/ACGFiniteDirectSolver.lean) | `ACGFiniteDirectAdjacency`, `ACGFiniteATLDecisionCertificate` |
-| `ACGFiniteDirectSuccessors` | [Lean/ACGFiniteDirectSuccessors.lean](../Lean/ACGFiniteDirectSuccessors.lean) | `ACGFiniteAdjacency` |
-| `ACGFiniteEdgeFamilies` | [Lean/ACGFiniteEdgeFamilies.lean](../Lean/ACGFiniteEdgeFamilies.lean) | `ACGFiniteEdgeSize` |
-| `ACGFiniteEdgeLocal` | [Lean/ACGFiniteEdgeLocal.lean](../Lean/ACGFiniteEdgeLocal.lean) | `ACGFiniteAdjacency`, `ACGFiniteMoveVolume` |
-| `ACGFiniteEdgeSize` | [Lean/ACGFiniteEdgeSize.lean](../Lean/ACGFiniteEdgeSize.lean) | `ACGFiniteVertexSize`, `ACGFiniteEdgeLocal`, `BuchiAttractorAdjacencyCost` |
-| `ACGFiniteEnumeration` | [Lean/ACGFiniteEnumeration.lean](../Lean/ACGFiniteEnumeration.lean) | `ACGFiniteArena` |
-| `ACGFiniteEnumerationSize` | [Lean/ACGFiniteEnumerationSize.lean](../Lean/ACGFiniteEnumerationSize.lean) | `ACGFiniteEnumeration` |
-| `ACGFiniteExplicitDecisionBound` | [Lean/ACGFiniteExplicitDecisionBound.lean](../Lean/ACGFiniteExplicitDecisionBound.lean) | `ACGFiniteRowBudgetEnvelope`, `ACGFiniteInputSolverCost` |
-| `ACGFiniteGlobalCostPrimitives` | [Lean/ACGFiniteGlobalCostPrimitives.lean](../Lean/ACGFiniteGlobalCostPrimitives.lean) | `ACGFiniteLocalRowPreparationCost` |
-| `ACGFiniteGlobalEnumeration` | [Lean/ACGFiniteGlobalEnumeration.lean](../Lean/ACGFiniteGlobalEnumeration.lean) | `ACGFiniteGlobalCostPrimitives` |
-| `ACGFiniteGlobalEnumerationCost` | [Lean/ACGFiniteGlobalEnumerationCost.lean](../Lean/ACGFiniteGlobalEnumerationCost.lean) | `ACGFiniteGlobalEnumeration` |
-| `ACGFiniteGlobalRowsCost` | [Lean/ACGFiniteGlobalRowsCost.lean](../Lean/ACGFiniteGlobalRowsCost.lean) | `ACGFiniteGlobalEnumerationCost` |
-| `ACGFiniteGlobalRowsRegression` | [Lean/ACGFiniteGlobalRowsRegression.lean](../Lean/ACGFiniteGlobalRowsRegression.lean) | `ACGFiniteGlobalRowsCost` |
-| `ACGFiniteInitialIndex` | [Lean/ACGFiniteInitialIndex.lean](../Lean/ACGFiniteInitialIndex.lean) | `ACGFinitePipeline` |
-| `ACGFiniteInputDecision` | [Lean/ACGFiniteInputDecision.lean](../Lean/ACGFiniteInputDecision.lean) | `ACGFiniteProgramDecision` |
-| `ACGFiniteInputDecisionRegression` | [Lean/ACGFiniteInputDecisionRegression.lean](../Lean/ACGFiniteInputDecisionRegression.lean) | `ACGFiniteInputDecision`, `ACGFiniteGlobalRowsRegression` |
-| `ACGFiniteInputSolverCost` | [Lean/ACGFiniteInputSolverCost.lean](../Lean/ACGFiniteInputSolverCost.lean) | `ACGFiniteSolverPipelineCost` |
-| `ACGFiniteListCost` | [Lean/ACGFiniteListCost.lean](../Lean/ACGFiniteListCost.lean) | `ACGFiniteDirectIndexCost` |
-| `ACGFiniteLocalRowPreparationCost` | [Lean/ACGFiniteLocalRowPreparationCost.lean](../Lean/ACGFiniteLocalRowPreparationCost.lean) | `ACGFiniteAtomPreparationCost` |
-| `ACGFiniteMetadataPacking` | [Lean/ACGFiniteMetadataPacking.lean](../Lean/ACGFiniteMetadataPacking.lean) | `ACGFiniteVectorPackingCost` |
-| `ACGFiniteMoveVolume` | [Lean/ACGFiniteMoveVolume.lean](../Lean/ACGFiniteMoveVolume.lean) | `ACGFiniteEnumeration` |
-| `ACGFiniteMoves` | [Lean/ACGFiniteMoves.lean](../Lean/ACGFiniteMoves.lean) | `ACGExecutableTransition` |
-| `ACGFinitePackedArena` | [Lean/ACGFinitePackedArena.lean](../Lean/ACGFinitePackedArena.lean) | `ACGFiniteMetadataPacking` |
-| `ACGFinitePackedArenaRegression` | [Lean/ACGFinitePackedArenaRegression.lean](../Lean/ACGFinitePackedArenaRegression.lean) | `ACGFinitePackedArena`, `ACGFiniteGlobalRowsRegression` |
-| `ACGFinitePipeline` | [Lean/ACGFinitePipeline.lean](../Lean/ACGFinitePipeline.lean) | `ACGFiniteSolverCorrectness` |
-| `ACGFinitePreparationPrimitives` | [Lean/ACGFinitePreparationPrimitives.lean](../Lean/ACGFinitePreparationPrimitives.lean) | `ACGFinitePreparedRowsCost` |
-| `ACGFinitePreparedRowsCost` | [Lean/ACGFinitePreparedRowsCost.lean](../Lean/ACGFinitePreparedRowsCost.lean) | `ACGFiniteDirectRowCost` |
-| `ACGFiniteProgramDecision` | [Lean/ACGFiniteProgramDecision.lean](../Lean/ACGFiniteProgramDecision.lean) | `ACGFinitePackedArena` |
-| `ACGFiniteProgramSupportCost` | [Lean/ACGFiniteProgramSupportCost.lean](../Lean/ACGFiniteProgramSupportCost.lean) | `ACGFiniteSupportPreparationCost` |
-| `ACGFiniteRejectTransport` | [Lean/ACGFiniteRejectTransport.lean](../Lean/ACGFiniteRejectTransport.lean) | `ACGFiniteStrategyTransport`, `HistoricalGameDisjoint` |
-| `ACGFiniteRejectWinning` | [Lean/ACGFiniteRejectWinning.lean](../Lean/ACGFiniteRejectWinning.lean) | `ACGFiniteRejectTransport` |
-| `ACGFiniteRowBudgetEnvelope` | [Lean/ACGFiniteRowBudgetEnvelope.lean](../Lean/ACGFiniteRowBudgetEnvelope.lean) | `ACGFiniteInputDecision` |
-| `ACGFiniteSolverCorrectness` | [Lean/ACGFiniteSolverCorrectness.lean](../Lean/ACGFiniteSolverCorrectness.lean) | `BuchiSolverIndexed`, `ACGFiniteAcceptTransport`, `ACGFiniteRejectWinning` |
-| `ACGFiniteSolverPipelineCost` | [Lean/ACGFiniteSolverPipelineCost.lean](../Lean/ACGFiniteSolverPipelineCost.lean) | `ACGFiniteEdgeFamilies`, `BuchiSolverIndexedCost` |
-| `ACGFiniteStatePruning` | [Lean/ACGFiniteStatePruning.lean](../Lean/ACGFiniteStatePruning.lean) | `ACGFiniteArenaRoundtrip` |
-| `ACGFiniteStrategyTransport` | [Lean/ACGFiniteStrategyTransport.lean](../Lean/ACGFiniteStrategyTransport.lean) | `ACGFiniteStatePruning` |
-| `ACGFiniteSupportPreparationCost` | [Lean/ACGFiniteSupportPreparationCost.lean](../Lean/ACGFiniteSupportPreparationCost.lean) | `ACGFinitePreparationPrimitives` |
-| `ACGFiniteUsedAtoms` | [Lean/ACGFiniteUsedAtoms.lean](../Lean/ACGFiniteUsedAtoms.lean) | `ACGFiniteEnumeration` |
-| `ACGFiniteVectorPackingCost` | [Lean/ACGFiniteVectorPackingCost.lean](../Lean/ACGFiniteVectorPackingCost.lean) | `ACGFiniteGlobalRowsCost` |
-| `ACGFiniteVertexSize` | [Lean/ACGFiniteVertexSize.lean](../Lean/ACGFiniteVertexSize.lean) | `ACGFiniteEnumerationSize`, `ACGFiniteMoveVolume` |
-| `ACGMinimalSupports` | [Lean/ACGMinimalSupports.lean](../Lean/ACGMinimalSupports.lean) | `Automata` |
-| `ATL` | [Lean/ATL.lean](../Lean/ATL.lean) | `CGS` |
-| `ATLCompilation` | [Lean/ATLCompilation.lean](../Lean/ATLCompilation.lean) | `ACG` |
-| `ATLExecutable` | [Lean/ATLExecutable.lean](../Lean/ATLExecutable.lean) | `ATLCompilation` |
-| `Automata` | [Lean/Automata.lean](../Lean/Automata.lean) | `ATL` |
-| `BuchiAttractorAdjacency` | [Lean/BuchiAttractorAdjacency.lean](../Lean/BuchiAttractorAdjacency.lean) | `BuchiAttractorQueueCorrectness` |
-| `BuchiAttractorAdjacencyCost` | [Lean/BuchiAttractorAdjacencyCost.lean](../Lean/BuchiAttractorAdjacencyCost.lean) | `BuchiAttractorAdjacency` |
-| `BuchiAttractorCost` | [Lean/BuchiAttractorCost.lean](../Lean/BuchiAttractorCost.lean) | `BuchiAttractorQueueCost` |
-| `BuchiAttractorIndexed` | [Lean/BuchiAttractorIndexed.lean](../Lean/BuchiAttractorIndexed.lean) | `BuchiAttractorAdjacency` |
-| `BuchiAttractorQueue` | [Lean/BuchiAttractorQueue.lean](../Lean/BuchiAttractorQueue.lean) | `BuchiSolver` |
-| `BuchiAttractorQueueCorrectness` | [Lean/BuchiAttractorQueueCorrectness.lean](../Lean/BuchiAttractorQueueCorrectness.lean) | `BuchiAttractorQueue` |
-| `BuchiAttractorQueueCost` | [Lean/BuchiAttractorQueueCost.lean](../Lean/BuchiAttractorQueueCost.lean) | `BuchiAttractorIndexed`, `BuchiAttractorAdjacencyCost` |
-| `BuchiSolver` | [Lean/BuchiSolver.lean](../Lean/BuchiSolver.lean) | `Games` |
-| `BuchiSolverCorrectness` | [Lean/BuchiSolverCorrectness.lean](../Lean/BuchiSolverCorrectness.lean) | `BuchiSolver` |
-| `BuchiSolverIndexed` | [Lean/BuchiSolverIndexed.lean](../Lean/BuchiSolverIndexed.lean) | `BuchiSolverCorrectness`, `BuchiAttractorIndexed` |
-| `BuchiSolverIndexedCost` | [Lean/BuchiSolverIndexedCost.lean](../Lean/BuchiSolverIndexedCost.lean) | `BuchiSolverIndexed`, `BuchiAttractorCost` |
-| `CGS` | [Lean/CGS.lean](../Lean/CGS.lean) | — |
-| `Games` | [Lean/Games.lean](../Lean/Games.lean) | `Automata` |
-| `HistoricalGameDisjoint` | [Lean/HistoricalGameDisjoint.lean](../Lean/HistoricalGameDisjoint.lean) | `Games` |
-| `Verification.Compilation` | [Lean/Verification/Compilation.lean](../Lean/Verification/Compilation.lean) | `ATLExecutable` |
-| `Verification.FiniteDecision` | [Lean/Verification/FiniteDecision.lean](../Lean/Verification/FiniteDecision.lean) | `ACGFiniteDecisionPolynomialGrowth` |
-| `Verification.Library` | [Lean/Verification/Library.lean](../Lean/Verification/Library.lean) | `ACGFiniteDecisionPolynomialGrowth`, `ACGFiniteInputDecisionRegression`, `ACGFinitePackedArenaRegression`, `ACGFiniteUsedAtoms` |
+[Transitions and finite arenas](#transitions-and-finite-arenas) · [Strategies and acceptance](#strategies-and-acceptance)
+
+[Game size and solver cost](#game-size-and-solver-cost) · [Successors and row costs](#successors-and-row-costs)
+
+[Enumeration and packing](#enumeration-and-packing) · [Decision and bounds](#decision-and-bounds)
+
+[Examples](#examples) · [Inspection](#inspection)
+
+## Semantics and compilation
+
+| Module | Direct project imports |
+| --- | --- |
+| [`CGS`](../Lean/CGS.lean) | — |
+| [`ATL`](../Lean/ATL.lean) | [`CGS`](../Lean/CGS.lean) |
+| [`Automata`](../Lean/Automata.lean) | [`ATL`](../Lean/ATL.lean) |
+| [`Games`](../Lean/Games.lean) | [`Automata`](../Lean/Automata.lean) |
+| [`ACG`](../Lean/ACG.lean) | [`Games`](../Lean/Games.lean) |
+| [`ATLCompilation`](../Lean/ATLCompilation.lean) | [`ACG`](../Lean/ACG.lean) |
+| [`ATLExecutable`](../Lean/ATLExecutable.lean) | [`ATLCompilation`](../Lean/ATLCompilation.lean) |
+
+## Büchi games
+
+| Module | Direct project imports |
+| --- | --- |
+| [`BuchiSolver`](../Lean/BuchiSolver.lean) | [`Games`](../Lean/Games.lean) |
+| [`BuchiSolverCorrectness`](../Lean/BuchiSolverCorrectness.lean) | [`BuchiSolver`](../Lean/BuchiSolver.lean) |
+| [`BuchiAttractorQueue`](../Lean/BuchiAttractorQueue.lean) | [`BuchiSolver`](../Lean/BuchiSolver.lean) |
+| [`BuchiAttractorQueueCorrectness`](../Lean/BuchiAttractorQueueCorrectness.lean) | [`BuchiAttractorQueue`](../Lean/BuchiAttractorQueue.lean) |
+| [`BuchiAttractorQueueCost`](../Lean/BuchiAttractorQueueCost.lean) | [`BuchiAttractorIndexed`](../Lean/BuchiAttractorIndexed.lean), [`BuchiAttractorAdjacencyCost`](../Lean/BuchiAttractorAdjacencyCost.lean) |
+| [`BuchiAttractorAdjacency`](../Lean/BuchiAttractorAdjacency.lean) | [`BuchiAttractorQueueCorrectness`](../Lean/BuchiAttractorQueueCorrectness.lean) |
+| [`BuchiAttractorAdjacencyCost`](../Lean/BuchiAttractorAdjacencyCost.lean) | [`BuchiAttractorAdjacency`](../Lean/BuchiAttractorAdjacency.lean) |
+| [`BuchiAttractorIndexed`](../Lean/BuchiAttractorIndexed.lean) | [`BuchiAttractorAdjacency`](../Lean/BuchiAttractorAdjacency.lean) |
+| [`BuchiAttractorCost`](../Lean/BuchiAttractorCost.lean) | [`BuchiAttractorQueueCost`](../Lean/BuchiAttractorQueueCost.lean) |
+| [`BuchiSolverIndexed`](../Lean/BuchiSolverIndexed.lean) | [`BuchiSolverCorrectness`](../Lean/BuchiSolverCorrectness.lean), [`BuchiAttractorIndexed`](../Lean/BuchiAttractorIndexed.lean) |
+| [`BuchiSolverIndexedCost`](../Lean/BuchiSolverIndexedCost.lean) | [`BuchiSolverIndexed`](../Lean/BuchiSolverIndexed.lean), [`BuchiAttractorCost`](../Lean/BuchiAttractorCost.lean) |
+
+## Transitions and finite arenas
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGMinimalSupports`](../Lean/ACGMinimalSupports.lean) | [`Automata`](../Lean/Automata.lean) |
+| [`ACGExecutableTransition`](../Lean/ACGExecutableTransition.lean) | [`ATLExecutable`](../Lean/ATLExecutable.lean), [`ACGMinimalSupports`](../Lean/ACGMinimalSupports.lean) |
+| [`ACGFiniteMoves`](../Lean/ACGFiniteMoves.lean) | [`ACGExecutableTransition`](../Lean/ACGExecutableTransition.lean) |
+| [`ACGFiniteArena`](../Lean/ACGFiniteArena.lean) | [`ACGFiniteMoves`](../Lean/ACGFiniteMoves.lean) |
+| [`ACGFiniteEnumeration`](../Lean/ACGFiniteEnumeration.lean) | [`ACGFiniteArena`](../Lean/ACGFiniteArena.lean) |
+| [`ACGFiniteUsedAtoms`](../Lean/ACGFiniteUsedAtoms.lean) | [`ACGFiniteEnumeration`](../Lean/ACGFiniteEnumeration.lean) |
+| [`ACGFiniteAdjacency`](../Lean/ACGFiniteAdjacency.lean) | [`ACGFiniteEnumeration`](../Lean/ACGFiniteEnumeration.lean), [`BuchiAttractorAdjacency`](../Lean/BuchiAttractorAdjacency.lean) |
+| [`ACGFiniteArenaRoundtrip`](../Lean/ACGFiniteArenaRoundtrip.lean) | [`ACGFiniteAdjacency`](../Lean/ACGFiniteAdjacency.lean) |
+| [`ACGFiniteStatePruning`](../Lean/ACGFiniteStatePruning.lean) | [`ACGFiniteArenaRoundtrip`](../Lean/ACGFiniteArenaRoundtrip.lean) |
+
+## Strategies and acceptance
+
+| Module | Direct project imports |
+| --- | --- |
+| [`HistoricalGameDisjoint`](../Lean/HistoricalGameDisjoint.lean) | [`Games`](../Lean/Games.lean) |
+| [`ACGFiniteStrategyTransport`](../Lean/ACGFiniteStrategyTransport.lean) | [`ACGFiniteStatePruning`](../Lean/ACGFiniteStatePruning.lean) |
+| [`ACGFiniteAcceptTransport`](../Lean/ACGFiniteAcceptTransport.lean) | [`ACGFiniteStrategyTransport`](../Lean/ACGFiniteStrategyTransport.lean) |
+| [`ACGFiniteRejectTransport`](../Lean/ACGFiniteRejectTransport.lean) | [`ACGFiniteStrategyTransport`](../Lean/ACGFiniteStrategyTransport.lean), [`HistoricalGameDisjoint`](../Lean/HistoricalGameDisjoint.lean) |
+| [`ACGFiniteRejectWinning`](../Lean/ACGFiniteRejectWinning.lean) | [`ACGFiniteRejectTransport`](../Lean/ACGFiniteRejectTransport.lean) |
+| [`ACGFiniteSolverCorrectness`](../Lean/ACGFiniteSolverCorrectness.lean) | [`BuchiSolverIndexed`](../Lean/BuchiSolverIndexed.lean), [`ACGFiniteAcceptTransport`](../Lean/ACGFiniteAcceptTransport.lean), [`ACGFiniteRejectWinning`](../Lean/ACGFiniteRejectWinning.lean) |
+| [`ACGFinitePipeline`](../Lean/ACGFinitePipeline.lean) | [`ACGFiniteSolverCorrectness`](../Lean/ACGFiniteSolverCorrectness.lean) |
+| [`ACGFiniteInitialIndex`](../Lean/ACGFiniteInitialIndex.lean) | [`ACGFinitePipeline`](../Lean/ACGFinitePipeline.lean) |
+
+## Game size and solver cost
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGFiniteMoveVolume`](../Lean/ACGFiniteMoveVolume.lean) | [`ACGFiniteEnumeration`](../Lean/ACGFiniteEnumeration.lean) |
+| [`ACGFiniteEnumerationSize`](../Lean/ACGFiniteEnumerationSize.lean) | [`ACGFiniteEnumeration`](../Lean/ACGFiniteEnumeration.lean) |
+| [`ACGFiniteVertexSize`](../Lean/ACGFiniteVertexSize.lean) | [`ACGFiniteEnumerationSize`](../Lean/ACGFiniteEnumerationSize.lean), [`ACGFiniteMoveVolume`](../Lean/ACGFiniteMoveVolume.lean) |
+| [`ACGFiniteEdgeLocal`](../Lean/ACGFiniteEdgeLocal.lean) | [`ACGFiniteAdjacency`](../Lean/ACGFiniteAdjacency.lean), [`ACGFiniteMoveVolume`](../Lean/ACGFiniteMoveVolume.lean) |
+| [`ACGFiniteEdgeSize`](../Lean/ACGFiniteEdgeSize.lean) | [`ACGFiniteVertexSize`](../Lean/ACGFiniteVertexSize.lean), [`ACGFiniteEdgeLocal`](../Lean/ACGFiniteEdgeLocal.lean), [`BuchiAttractorAdjacencyCost`](../Lean/BuchiAttractorAdjacencyCost.lean) |
+| [`ACGFiniteEdgeFamilies`](../Lean/ACGFiniteEdgeFamilies.lean) | [`ACGFiniteEdgeSize`](../Lean/ACGFiniteEdgeSize.lean) |
+| [`ACGFiniteSolverPipelineCost`](../Lean/ACGFiniteSolverPipelineCost.lean) | [`ACGFiniteEdgeFamilies`](../Lean/ACGFiniteEdgeFamilies.lean), [`BuchiSolverIndexedCost`](../Lean/BuchiSolverIndexedCost.lean) |
+| [`ACGFiniteInputSolverCost`](../Lean/ACGFiniteInputSolverCost.lean) | [`ACGFiniteSolverPipelineCost`](../Lean/ACGFiniteSolverPipelineCost.lean) |
+| [`ACGFiniteATLSolverCost`](../Lean/ACGFiniteATLSolverCost.lean) | [`ACGFiniteInputSolverCost`](../Lean/ACGFiniteInputSolverCost.lean) |
+| [`ACGFiniteATLDecisionCertificate`](../Lean/ACGFiniteATLDecisionCertificate.lean) | [`ACGFiniteInitialIndex`](../Lean/ACGFiniteInitialIndex.lean), [`ACGFiniteATLSolverCost`](../Lean/ACGFiniteATLSolverCost.lean) |
+
+## Successors and row costs
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGFiniteDirectSuccessors`](../Lean/ACGFiniteDirectSuccessors.lean) | [`ACGFiniteAdjacency`](../Lean/ACGFiniteAdjacency.lean) |
+| [`ACGFiniteDirectAdjacency`](../Lean/ACGFiniteDirectAdjacency.lean) | [`ACGFiniteDirectSuccessors`](../Lean/ACGFiniteDirectSuccessors.lean), [`ACGFiniteEdgeLocal`](../Lean/ACGFiniteEdgeLocal.lean), [`BuchiAttractorAdjacency`](../Lean/BuchiAttractorAdjacency.lean) |
+| [`ACGFiniteDirectSolver`](../Lean/ACGFiniteDirectSolver.lean) | [`ACGFiniteDirectAdjacency`](../Lean/ACGFiniteDirectAdjacency.lean), [`ACGFiniteATLDecisionCertificate`](../Lean/ACGFiniteATLDecisionCertificate.lean) |
+| [`ACGFiniteDirectIndexCost`](../Lean/ACGFiniteDirectIndexCost.lean) | [`ACGFiniteDirectSolver`](../Lean/ACGFiniteDirectSolver.lean) |
+| [`ACGFiniteListCost`](../Lean/ACGFiniteListCost.lean) | [`ACGFiniteDirectIndexCost`](../Lean/ACGFiniteDirectIndexCost.lean) |
+| [`ACGFiniteDirectRowCost`](../Lean/ACGFiniteDirectRowCost.lean) | [`ACGFiniteListCost`](../Lean/ACGFiniteListCost.lean) |
+| [`ACGFinitePreparedRowsCost`](../Lean/ACGFinitePreparedRowsCost.lean) | [`ACGFiniteDirectRowCost`](../Lean/ACGFiniteDirectRowCost.lean) |
+| [`ACGFinitePreparationPrimitives`](../Lean/ACGFinitePreparationPrimitives.lean) | [`ACGFinitePreparedRowsCost`](../Lean/ACGFinitePreparedRowsCost.lean) |
+| [`ACGFiniteSupportPreparationCost`](../Lean/ACGFiniteSupportPreparationCost.lean) | [`ACGFinitePreparationPrimitives`](../Lean/ACGFinitePreparationPrimitives.lean) |
+| [`ACGFiniteProgramSupportCost`](../Lean/ACGFiniteProgramSupportCost.lean) | [`ACGFiniteSupportPreparationCost`](../Lean/ACGFiniteSupportPreparationCost.lean) |
+| [`ACGFiniteAtomPreparationCost`](../Lean/ACGFiniteAtomPreparationCost.lean) | [`ACGFiniteProgramSupportCost`](../Lean/ACGFiniteProgramSupportCost.lean) |
+| [`ACGFiniteLocalRowPreparationCost`](../Lean/ACGFiniteLocalRowPreparationCost.lean) | [`ACGFiniteAtomPreparationCost`](../Lean/ACGFiniteAtomPreparationCost.lean) |
+
+## Enumeration and packing
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGFiniteGlobalCostPrimitives`](../Lean/ACGFiniteGlobalCostPrimitives.lean) | [`ACGFiniteLocalRowPreparationCost`](../Lean/ACGFiniteLocalRowPreparationCost.lean) |
+| [`ACGFiniteGlobalEnumeration`](../Lean/ACGFiniteGlobalEnumeration.lean) | [`ACGFiniteGlobalCostPrimitives`](../Lean/ACGFiniteGlobalCostPrimitives.lean) |
+| [`ACGFiniteGlobalEnumerationCost`](../Lean/ACGFiniteGlobalEnumerationCost.lean) | [`ACGFiniteGlobalEnumeration`](../Lean/ACGFiniteGlobalEnumeration.lean) |
+| [`ACGFiniteGlobalRowsCost`](../Lean/ACGFiniteGlobalRowsCost.lean) | [`ACGFiniteGlobalEnumerationCost`](../Lean/ACGFiniteGlobalEnumerationCost.lean) |
+| [`ACGFiniteVectorPackingCost`](../Lean/ACGFiniteVectorPackingCost.lean) | [`ACGFiniteGlobalRowsCost`](../Lean/ACGFiniteGlobalRowsCost.lean) |
+| [`ACGFiniteMetadataPacking`](../Lean/ACGFiniteMetadataPacking.lean) | [`ACGFiniteVectorPackingCost`](../Lean/ACGFiniteVectorPackingCost.lean) |
+| [`ACGFinitePackedArena`](../Lean/ACGFinitePackedArena.lean) | [`ACGFiniteMetadataPacking`](../Lean/ACGFiniteMetadataPacking.lean) |
+
+## Decision and bounds
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGFiniteProgramDecision`](../Lean/ACGFiniteProgramDecision.lean) | [`ACGFinitePackedArena`](../Lean/ACGFinitePackedArena.lean) |
+| [`ACGFiniteInputDecision`](../Lean/ACGFiniteInputDecision.lean) | [`ACGFiniteProgramDecision`](../Lean/ACGFiniteProgramDecision.lean) |
+| [`ACGFiniteRowBudgetEnvelope`](../Lean/ACGFiniteRowBudgetEnvelope.lean) | [`ACGFiniteInputDecision`](../Lean/ACGFiniteInputDecision.lean) |
+| [`ACGFiniteExplicitDecisionBound`](../Lean/ACGFiniteExplicitDecisionBound.lean) | [`ACGFiniteRowBudgetEnvelope`](../Lean/ACGFiniteRowBudgetEnvelope.lean), [`ACGFiniteInputSolverCost`](../Lean/ACGFiniteInputSolverCost.lean) |
+| [`ACGFiniteDecisionPolynomialGrowth`](../Lean/ACGFiniteDecisionPolynomialGrowth.lean) | [`ACGFiniteExplicitDecisionBound`](../Lean/ACGFiniteExplicitDecisionBound.lean) |
+
+## Examples
+
+| Module | Direct project imports |
+| --- | --- |
+| [`ACGFiniteGlobalRowsRegression`](../Lean/ACGFiniteGlobalRowsRegression.lean) | [`ACGFiniteGlobalRowsCost`](../Lean/ACGFiniteGlobalRowsCost.lean) |
+| [`ACGFinitePackedArenaRegression`](../Lean/ACGFinitePackedArenaRegression.lean) | [`ACGFinitePackedArena`](../Lean/ACGFinitePackedArena.lean), [`ACGFiniteGlobalRowsRegression`](../Lean/ACGFiniteGlobalRowsRegression.lean) |
+| [`ACGFiniteInputDecisionRegression`](../Lean/ACGFiniteInputDecisionRegression.lean) | [`ACGFiniteInputDecision`](../Lean/ACGFiniteInputDecision.lean), [`ACGFiniteGlobalRowsRegression`](../Lean/ACGFiniteGlobalRowsRegression.lean) |
+
+## Inspection
+
+| Module | Direct project imports |
+| --- | --- |
+| [`Verification.Compilation`](../Lean/Verification/Compilation.lean) | [`ATLExecutable`](../Lean/ATLExecutable.lean) |
+| [`Verification.FiniteDecision`](../Lean/Verification/FiniteDecision.lean) | [`ACGFiniteDecisionPolynomialGrowth`](../Lean/ACGFiniteDecisionPolynomialGrowth.lean) |
+| [`Verification.Library`](../Lean/Verification/Library.lean) | [`ACGFiniteDecisionPolynomialGrowth`](../Lean/ACGFiniteDecisionPolynomialGrowth.lean), [`ACGFiniteInputDecisionRegression`](../Lean/ACGFiniteInputDecisionRegression.lean), [`ACGFinitePackedArenaRegression`](../Lean/ACGFinitePackedArenaRegression.lean), [`ACGFiniteUsedAtoms`](../Lean/ACGFiniteUsedAtoms.lean) |

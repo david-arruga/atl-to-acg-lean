@@ -8,6 +8,11 @@ Run the commands in [the verification guide](../docs/VERIFY.md) from the reposit
 
 ## Start with the central contribution
 
+[Initial-state theorem](ATLCompilation.lean#L3208) · [Run-based theorem](ATLCompilation.lean#L3153) · [Inspect with Lake](../docs/VERIFY.md#inspect-the-compiler-with-lake)
+
+To browse by topic, use the [module index](../docs/MODULE_INDEX.md).
+It groups the source tree by mathematical role and links each direct project import.
+
 | Source | Read it for |
 |---|---|
 | [CGS.lean](CGS.lean) and [ATL.lean](ATL.lean) | System states, legal actions, history-dependent strategies and ATL truth. |
@@ -23,9 +28,9 @@ the [complete index](../docs/MODULE_INDEX.md) lists every file and its imports.
 
 ## Additional finite-model application
 
-[ACGFiniteInputDecision.lean](ACGFiniteInputDecision.lean) contains the complete
-coded decision procedure and its certificate. [ACGFiniteExplicitDecisionBound.lean](ACGFiniteExplicitDecisionBound.lean)
-and [ACGFiniteDecisionPolynomialGrowth.lean](ACGFiniteDecisionPolynomialGrowth.lean)
+[ACGFiniteInputDecision.lean](ACGFiniteInputDecision.lean#L57) contains the complete
+coded decision procedure and its certificate. [ACGFiniteExplicitDecisionBound.lean](ACGFiniteExplicitDecisionBound.lean#L175)
+and [ACGFiniteDecisionPolynomialGrowth.lean](ACGFiniteDecisionPolynomialGrowth.lean#L99)
 contain the input-only counter bound and fixed-model growth corollary.
 [Verification/FiniteDecision.lean](Verification/FiniteDecision.lean) inspects the
 five additional advertised declarations. These extend rather than replace the

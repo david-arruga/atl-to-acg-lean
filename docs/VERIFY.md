@@ -11,6 +11,32 @@ dependencies. Preserve these files when reproducing this version.
 
 Lake downloads the public dependencies. No separate project checkout is required.
 
+## Inspect the compiler with Lake
+
+For just the semantic compiler and its executable representation, run the
+following commands from the root of the source tree.
+
+```bash
+lake exe cache get
+lake build ATLExecutable
+lake env lean Lean/Verification/Compilation.lean
+```
+
+The inspection file prints the scope, the run-based contract, theorem signatures
+and 12 axiom reports. In particular, look for `ATLCompilation.compile_accepts_iff`.
+To inspect the same theorem in your editor, open a Lean file in the project
+with the following contents.
+
+```lean
+import ATLCompilation
+
+#check @ATLCompilation.compile_accepts_iff
+#print axioms ATLCompilation.compile_accepts_iff
+```
+
+This route uses Lean's own reports. The full check below also traverses the
+compiled declarations independently.
+
 ## Inspect the package
 
 ```bash
@@ -29,7 +55,10 @@ lake exe cache get
 python3 -B scripts/verify_claims.py --scope all
 ```
 
-The full build checks all 72 library modules. Inspection runs separately:
+The full script runs `lake build` for all 72 library modules, then inspects
+three entry points. On success, the process exits with code zero and writes
+a `report.json` with status `passed` under `.lake/verification/` by default.
+Use `--output-dir` to select a new evidence directory.
 
 | Entry point | Axiom reports |
 |---|---:|
