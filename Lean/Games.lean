@@ -251,8 +251,8 @@ def illegalJump : GamePlay Bool
 theorem illegalJump_buchi : buchiCondition target illegalJump :=
   fun n => ⟨n + 1, Nat.le_succ n, rfl⟩
 
-/-- Without the legality and consistency conditions on plays, even two isolated self-loops
-refute the proposed determinacy property. -/
+/-- Quantifying over all sequences from `false` includes the illegal jump to `true`.
+Reject wins on the two-loop arena from `false` but cannot defeat that sequence. -/
 theorem determinacy_without_play_consistency_false :
     ¬ (WinningRegionAcc (buchiGame loopArena target) false ∨
       ∃ tau : MemorylessStrategy Bool,

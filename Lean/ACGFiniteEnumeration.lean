@@ -105,7 +105,7 @@ def atomCodeList (E : Listing C) : List (ExecAtom p) :=
       refine ⟨A, E.coalitions_complete A, ?_⟩
       simp
 
-/-- State vertices. -/
+/-- For each listed CGS state, enumerate program states in `programStateList` order. -/
 def stateVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (programStateList p).map fun q => .state (q, s)
@@ -137,7 +137,7 @@ def supportVertexList (E : Listing C) (letter : S → P → Bool) :
   refine ⟨q, mem_programStateList p q, ?_⟩
   exact List.mem_map.mpr ⟨H, hHL, rfl⟩
 
-/-- Atom vertices. -/
+/-- Enumerate the full atom universe at each CGS state in `atomCodeList` order. -/
 def atomVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (atomCodeList C p E).map fun a => .atom (s, a)
@@ -149,7 +149,7 @@ def atomVertexList (E : Listing C) : List (Vertex C p) :=
   refine ⟨s, E.states_complete s, ?_⟩
   exact List.mem_map.mpr ⟨a, mem_atomCodeList C p E a, rfl⟩
 
-/-- First-player choices for box atoms. -/
+/-- A box-choice vertex records the coalition move chosen by Accept. -/
 def boxVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (programStateList p).flatMap fun q =>
@@ -168,7 +168,7 @@ def boxVertexList (E : Listing C) : List (Vertex C p) :=
   refine ⟨A, E.coalitions_complete A, ?_⟩
   exact List.mem_map.mpr ⟨mu, E.moves_complete A s mu, rfl⟩
 
-/-- First-player choices for diamond atoms use a move of the Boolean complement. -/
+/-- A diamond-choice vertex records the move chosen by Reject for the complement coalition. -/
 def diaVertexList (E : Listing C) : List (Vertex C p) :=
   E.states.flatMap fun s =>
     (programStateList p).flatMap fun q =>

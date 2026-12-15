@@ -339,7 +339,7 @@ The executable construction enumerates an expanded arena. The proofs relate
 the winning condition to acceptance; they do not establish that a different
 encoding uses the same number of vertices or has the same construction cost.
 
-`ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified reference solver. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or a separate implementation.
+`ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified indexed Büchi solver `BuchiSolver.Indexed.Cost.solveMaskTimed`. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or a separate implementation.
 
 The general Büchi solver is one verified way of solving the game, not part of the definition of the main ATL-to-ACG equivalence. Its cost bound applies to the solver on a prepared arena.
 

@@ -9,8 +9,8 @@ at every starting state.
 -/
 namespace ATLCompilation
 
-/-- A `true` polarity represents outer negation. Strategic operands retain their positive
-normalization. -/
+/-- On literals and strategic operators, `true` denotes outer negation. In `truth b`, `b`
+is the constant value. Strategic operands retain their positive normalization. -/
 inductive Form (P Agt : Type)
   | truth : Bool → Form P Agt
   | lit : Bool → P → Form P Agt
@@ -198,7 +198,7 @@ def Correct {P Agt : Type} (f : ATLForm P Agt) (out : Output P Agt) : Prop :=
 def LinearStates {P Agt : Type} (compile : ATLForm P Agt → Output P Agt) : Prop :=
   ∃ k : Nat, ∀ f, (compile f).stateCount ≤ k * inputSize f
 
-/-- Structural Boolean duality alone does not rename destination states. -/
+/-- Normalizing `¬(⊥ ∨ ⊥)` yields `⊤ ∧ ⊤` by De Morgan's law. -/
 theorem normalize_neg_or_bot {P Agt : Type} :
     normalize (ATLForm.neg (ATLForm.or (.bot : ATLForm P Agt) .bot)) false =
       .conj (.truth true) (.truth true) := rfl
@@ -722,7 +722,7 @@ theorem allTargets_map {Q R Agt : Type} (K : R → Prop) (m : Q → R)
 theorem base_negate {P Agt : Type} (f : Form P Agt) (h : Base f) : Base (negate f) := by
   cases f <;> simp_all [Base, negate]
 
-/-- Unconditional next correctness when its operand is a constant or literal. -/
+/-- For finite agent types, next is correct on constants and literals. -/
 theorem finite_next_base_correct {P Agt S : Type} [Finite Agt] (C : CGS P Agt S)
     (root : Form P Agt) (i : CandidateIndex root) (s : S)
     (b : Bool) (A : Agt → Prop) (f : Form P Agt)
@@ -1455,7 +1455,7 @@ theorem finite_until_sound {P Agt S : Type} (C : CGS P Agt S)
   have h := hroot hl
   simpa only [hv.1] using h
 
-/-- Unconditional soundness for until whose operands are in the verified next fragment. -/
+/-- For finite agent types, positive until is sound on operands in `NextFragment`. -/
 theorem finite_until_nextFragment_sound {P Agt S : Type} [Finite Agt]
     (C : CGS P Agt S) (root : Form P Agt) (i : CandidateIndex root) (s : S)
     (A : Agt → Prop) (f g : Form P Agt)

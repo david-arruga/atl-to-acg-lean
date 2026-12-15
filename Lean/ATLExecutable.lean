@@ -19,7 +19,7 @@ inductive Schema (P C R : Type)
   | conj : Schema P C R → Schema P C R → Schema P C R
   | disj : Schema P C R → Schema P C R → Schema P C R
 
-/-- One parsed constructor; children and self are stored by reference. -/
+/-- A node stores child references. `emit` receives the node's own reference separately. -/
 inductive Node (P C R : Type)
   | truth : Bool → Node P C R
   | lit : Bool → P → Node P C R
@@ -119,8 +119,8 @@ theorem acceptingBit_correct {P C R Agt : Type}
   | globally b A f => cases b <;> simp [acceptingBit, meaning, buchiSpec]
   | «until» b A f g => cases b <;> simp [acceptingBit, meaning, buchiSpec]
 
--- A concrete executable instance: signed references and Boolean coalition codes.
--- These reductions cover the two negative continuation polarities.
+-- These examples use Boolean coalition codes and `r + 1` for a negated child reference.
+-- For negated globally and until, the diamond retains the current reference `8`.
 example :
     emit Bool.not (fun r : Nat => r + 1) 8
       (Node.globally true true 2 : Node Nat Bool Nat) =
@@ -221,7 +221,7 @@ def addAuxiliary {P C : Type} {lower : Nat}
   exact ⟨a.store, r.root, Nat.lt_of_lt_of_le r.root_bound a.grows,
     Nat.le_trans r.grows a.grows⟩
 
-/-- Concrete parsed signed syntax, with finite coalition codes supplied by C. -/
+/-- Signed input syntax with propositions of type `P` and coalition codes of type `C`. -/
 inductive Syntax (P C : Type)
   | truth : Bool → Syntax P C
   | lit : Bool → P → Syntax P C
@@ -432,7 +432,7 @@ theorem addAuxiliary_label_root {P C Agt : Type} (coal : C → Agt → Prop)
       storeLabel coal a.store a.root :=
   addAuxiliary_label_old coal a b A a.root a.root_bound
 
-/-- A fresh root can equivalently be interpreted in the input store. -/
+/-- The new root denotes the node evaluated with its child labels from the input store. -/
 theorem pushNode_label_input {P C Agt : Type} (coal : C → Agt → Prop)
     (s : Store P C) (n : Node P C Ref) (hn : refsBelow s.next n) :
     storeLabel coal (pushNode s n hn).store (pushNode s n hn).root =
