@@ -1,6 +1,6 @@
 # A conceptual tour of the ATL-to-ACG construction
 
-[Home](../README.md) · [Exact results](RESULTS.md) · [Verify](VERIFY.md) · [Module map](PROJECT_MAP.md)
+[Home](../README.md) · [Exact results](RESULTS.md) · [Verify](VERIFY.md) · [Module map](PROJECT_MAP.md) · [References](REFERENCES.md)
 
 This guide explains **why the construction has its shape**. It is intended for a mathematical reader who is comfortable with sets, quantifiers and induction but need not know temporal logic or Lean. The source links below identify the formal objects and proofs.
 
@@ -31,7 +31,7 @@ $$
 
 Read it as: **coalition A has one strategy such that every compatible outcome reaches `done`, and `safe` holds at every earlier state**. The time of reaching `done` may depend on the outcome; the formula does not supply a common deadline. `safe` need not hold at the state where `done` first discharges the until obligation.
 
-The proposed representation of this requirement is an ACG, written A_h. A run of the automaton records the obligations needed to justify h. Correctness requires
+Write 𝒜ₕ for the automaton compiled from h. A run of the automaton records the obligations needed to justify h. Correctness requires
 
 $$
 \mathcal C\in\mathcal L(\mathcal A_h)
@@ -41,9 +41,11 @@ $$
 
 The compiler depends on h, not on a particular model for which we already know the answer. The same automaton may be interpreted on different compatible CGSs. Acceptance of one model does not assert that every model satisfies h; rejection of that model does not establish unsatisfiability.
 
-**Formal objects:** `ATLForm` and `models` in [ATL.lean](../Lean/ATL.lean), `Correct` in [ATLCompilation.lean](../Lean/ATLCompilation.lean).
+**Formal objects:** [`ATLForm`](../Lean/ATL.lean#L277) and [`models`](../Lean/ATL.lean#L290) in [ATL.lean](../Lean/ATL.lean), [`Correct`](../Lean/ATLCompilation.lean#L193) in [ATLCompilation.lean](../Lean/ATLCompilation.lean).
 
 ## 2. The model, strategies and the order of choices
+
+[ATL semantics in the literature](REFERENCES.md#atl-and-concurrent-games) · [Move duality](REFERENCES.md#moves-and-countermoves)
 
 A **concurrent game structure (CGS)** consists of system states, an initial state, proposition labels, legal actions for each agent at each state, and a successor function. At one step the agents choose simultaneously. The combined legal actions determine the next state.
 
@@ -64,7 +66,7 @@ A strategy for A selects legal A-moves from a finite, nonempty **history of syst
 For one next-step obligation, the characteristic pattern is
 
 $$
-\exists\mu_A\;\forall\mu_{\overline A}:
+\exists\mu_A\quad \forall\mu_{\overline A}:
 \text{the resulting state satisfies the required obligation}.
 $$
 
@@ -75,7 +77,7 @@ A *move* is one local choice; a *strategy* specifies choices over histories. Sho
 Negating the next-step claim produces the pattern
 
 $$
-\forall\mu_A\;\exists\mu_{\overline A}:
+\forall\mu_A\quad \exists\mu_{\overline A}:
 \text{the resulting state violates the original obligation}.
 $$
 
@@ -83,7 +85,7 @@ Here the responding move may depend on the A-move being answered. This is not th
 
 Empty and full coalitions are included: the empty coalition has one empty move. Nonempty local action sets and total transitions avoid deadlocks being interpreted through accidental vacuous quantification.
 
-**Formal objects:** `Strategy`, `CounterStrategy`, `moveOutcome` in [CGS.lean](../Lean/CGS.lean); `out_paths` and `models` in [ATL.lean](../Lean/ATL.lean). A positional strategy in the later acceptance game depends on the full game vertex; it does not redefine the original CGS semantics to ignore histories.
+**Formal objects:** [`Strategy`](../Lean/CGS.lean#L181), [`CounterStrategy`](../Lean/CGS.lean#L189), [`moveOutcome`](../Lean/CGS.lean#L58) in [CGS.lean](../Lean/CGS.lean); [`out_paths`](../Lean/ATL.lean#L56) and [`models`](../Lean/ATL.lean#L290) in [ATL.lean](../Lean/ATL.lean). A positional strategy in the later acceptance game depends on the full game vertex; it does not redefine the original CGS semantics to ignore histories.
 
 ## 3. Normalization and closure
 
@@ -91,7 +93,7 @@ Empty and full coalitions are included: the empty coalition has one empty move. 
 
 The construction uses a controlled set of syntactic cases. Derived notation is expanded as specified by the input interface, Boolean negations are handled by polarity, and both positive and negative strategic obligations remain available. Eventually Fψ is read as `true U ψ`; X means next, G means globally/always, and U is strong until.
 
-Writing φ for the normal form of the input θ, the required first fact is that φ and θ have the same truth. This is a semantic statement, not just a syntax-cleaning convention. `normalize_correct` proves the signed correspondence. Negation is not an instruction to swap the acting coalition indiscriminately.
+Writing φ for the normal form of the input θ, the required first fact is that φ and θ have the same truth. This is a semantic statement, not just a syntax-cleaning convention. [`normalize_correct`](../Lean/ATLCompilation.lean#L51) proves the signed correspondence. Negation is not an instruction to swap the acting coalition indiscriminately.
 
 ### Why the initial formula is not enough
 
@@ -105,15 +107,15 @@ The closure is **not a set of system states or a set of winning states**. It org
 
 ### The finite-state justification
 
-Only a bounded number of labels is added per syntactic occurrence. `closureCandidates` builds a finite list, retaining duplicates; `input_candidates_bound` bounds its length by four times the input syntax size. Candidate indices and their formula labels are distinguished. Equal labels need not be equal indices.
+Only a bounded number of labels is added per syntactic occurrence. [`closureCandidates`](../Lean/ATLCompilation.lean#L134) builds a finite list, retaining duplicates; [`input_candidates_bound`](../Lean/ATLCompilation.lean#L154) bounds its length by four times the input syntax size. Candidate indices and their formula labels are distinguished. Equal labels need not be equal indices.
 
 Closure under normalized negation and closure under transition targets are separate proof obligations. They ensure that negative branches and continuation references do not leave the declared state space. Counting the list alone would not prove that.
 
-**Formal construction:** `normalize`, `negate`, `closureCandidates`, `candidateLabel` and the closure lemmas in [ATLCompilation.lean](../Lean/ATLCompilation.lean). The formula-labelled closure and the indexed presentations are connected by proofs rather than identified by definition.
+**Formal construction:** [`normalize`](../Lean/ATLCompilation.lean#L40), [`negate`](../Lean/ATLCompilation.lean#L65), [`closureCandidates`](../Lean/ATLCompilation.lean#L134), [`candidateLabel`](../Lean/ATLCompilation.lean#L161) and the closure lemmas in [ATLCompilation.lean](../Lean/ATLCompilation.lean). The formula-labelled closure and the indexed presentations are connected by proofs rather than identified by definition.
 
 ## 4. What is inside the ACG?
 
-The automaton has the familiar shape
+The [ACG framework](REFERENCES.md#automata-over-concurrent-game-structures) specializes here to an automaton with Büchi acceptance
 
 $$
 \mathcal A_\varphi=(\Sigma,Q,q_0,\delta,B).
@@ -147,7 +149,7 @@ At a run node labelled (q,x), choose a set of atoms satisfying δ(q,label(x)) an
 
 A model is accepted when **there exists a valid run tree whose every infinite branch satisfies Büchi**. This combines existence of a suitable run with universal requirements inside that run. A favourable single branch is insufficient. Finite leaves must also satisfy the local run rules; the absence of an infinite branch does not excuse an invalid leaf.
 
-**Formal objects:** strategic atoms and run/acceptance definitions in [ACG.lean](../Lean/ACG.lean); `deltaSpec` and `buchiSpec` in [ATLCompilation.lean](../Lean/ATLCompilation.lean).
+**Formal objects:** strategic atoms and run/acceptance definitions in [ACG.lean](../Lean/ACG.lean); [`deltaSpec`](../Lean/ATLCompilation.lean#L166) and [`buchiSpec`](../Lean/ATLCompilation.lean#L183) in [ATLCompilation.lean](../Lean/ATLCompilation.lean).
 
 ## 5. The local transition rules
 
@@ -184,7 +186,7 @@ Consider an illustrative one-agent model. At a state `waiting`, `safe` is true a
 
 The example illustrates the local transition rule. What prevents a run from postponing the right operand of until forever?
 
-**Formal rules:** `deltaSpec` in [ATLCompilation.lean](../Lean/ATLCompilation.lean); executable local schemas in [ATLExecutable.lean](../Lean/ATLExecutable.lean). For the negated strategic cases, retain the order of choices explained in [section 2](#2-the-model-strategies-and-the-order-of-choices).
+**Formal rules:** [`deltaSpec`](../Lean/ATLCompilation.lean#L166) in [ATLCompilation.lean](../Lean/ATLCompilation.lean); executable local schemas in [ATLExecutable.lean](../Lean/ATLExecutable.lean). For the negated strategic cases, retain the order of choices explained in [section 2](#2-the-model-strategies-and-the-order-of-choices).
 
 ## 6. Why Büchi is needed
 
@@ -199,17 +201,19 @@ Until must eventually discharge its right operand on each relevant outcome. Glob
 For an infinite sequence of automaton states q₀,q₁,…, Büchi requires infinitely many visits to B:
 
 $$
-\forall n\in\mathbb N\;\exists m\geq n:\ q_m\in B.
+\forall n\in\mathbb N\quad \exists m\geq n:\ q_m\in B.
 $$
 
 For an alternating run this is required on **every infinite branch** of the chosen valid run tree. An accepting state need not be terminal. Visiting B once is not enough; rejecting one possible run does not mean that no accepting run exists.
 
-In this construction, B contains positive globally states and negative until states:
+In the formula-labelled automaton, a state q belongs to B exactly when it has one of the following forms for some coalition A and operands.
 
 $$
-B=\{q\in Q:q=\langle\langle A\rangle\rangle G\psi
-\text{ or }q=\neg\langle\langle A\rangle\rangle(\psi_1 U\psi_2)\}.
+q=\langle\langle A\rangle\rangle G\psi
+\text{ or }q=\neg\langle\langle A\rangle\rangle(\psi_1 U\psi_2).
 $$
+
+In the indexed automaton the same test applies to the formula labelling the index.
 
 ### The four temporal cases
 
@@ -235,7 +239,7 @@ not itself a proof of either direction of the equivalence.
 
 This is a property of these transition rules, not of arbitrary ACGs. The formal correctness development establishes the required temporal cases through the lemmas indexed in Section 8.
 
-**Formal acceptance:** `buchiSpec` and the temporal correctness lemmas in [ATLCompilation.lean](../Lean/ATLCompilation.lean); [case index](#8-why-the-translation-is-correct).
+**Formal acceptance:** [`buchiSpec`](../Lean/ATLCompilation.lean#L183) and the temporal correctness lemmas in [ATLCompilation.lean](../Lean/ATLCompilation.lean); [case index](#8-why-the-translation-is-correct).
 
 ## 7. What the construction has achieved so far
 
@@ -249,7 +253,7 @@ We now have a finite automaton with well-defined references, local strategic obl
 | Acceptance handles continuation | Infinite postponement is not accepted where progress is required. | The two global semantic implications without their strategy arguments. |
 | Index/label correspondences preserve runs | The executable records represent the mathematical automaton. | Runtime merely from the number of records. |
 
-This is why the repository contains distinct families of lemmas rather than one assertion that a transition table “looks right.”
+The next section connects these intermediate results to the two directions of the main theorem.
 
 ## 8. Why the translation is correct
 
@@ -271,22 +275,22 @@ The case proofs and assembly are in [ATLCompilation.lean](../Lean/ATLCompilation
 
 | Proof stage | Declarations to look for |
 |---|---|
-| Meaning of normalization and normalized negation | `normalize_correct`, `negate_correct` |
-| Boolean and next cases | `finite_truth_acceptance`, `finite_lit_acceptance`, `finite_conj_acceptance`, `finite_disj_acceptance`, `finite_next_correct_step` |
+| Meaning of normalization and normalized negation | [`normalize_correct`](../Lean/ATLCompilation.lean#L51), [`negate_correct`](../Lean/ATLCompilation.lean#L78) |
+| Boolean and next cases | [`finite_truth_acceptance`](../Lean/ATLCompilation.lean#L546), [`finite_lit_acceptance`](../Lean/ATLCompilation.lean#L564), [`finite_conj_acceptance`](../Lean/ATLCompilation.lean#L622), [`finite_disj_acceptance`](../Lean/ATLCompilation.lean#L631), [`finite_next_correct_step`](../Lean/ATLCompilation.lean#L689) |
 | Positive globally | [`finite_globally_sound`](../Lean/ATLCompilation.lean#L1857), [`finite_globally_complete`](../Lean/ATLCompilation.lean#L2093) |
 | Positive until | [`finite_until_sound`](../Lean/ATLCompilation.lean#L1395), [`finite_until_complete`](../Lean/ATLCompilation.lean#L1737) |
 | Negative globally | [`finite_neg_globally_sound`](../Lean/ATLCompilation.lean#L2207), [`finite_neg_globally_complete`](../Lean/ATLCompilation.lean#L2347) |
 | Negative until | [`finite_neg_until_sound`](../Lean/ATLCompilation.lean#L2452), [`finite_neg_until_complete`](../Lean/ATLCompilation.lean#L2854) |
 | Assemble the normalized-form cases | [`finite_correct`](../Lean/ATLCompilation.lean#L3089) |
 | Return to arbitrary ATL input | [`compile_correct`](../Lean/ATLCompilation.lean#L3153), using normalization correctness |
-| Relate runs to the acceptance-game formulation | `compile_history_correct`, `compile_positional_correct`, `compile_accepts_iff` |
+| Relate runs to the acceptance-game formulation | [`compile_history_correct`](../Lean/ATLCompilation.lean#L3172), [`compile_positional_correct`](../Lean/ATLCompilation.lean#L3198), [`compile_accepts_iff`](../Lean/ATLCompilation.lean#L3208) |
 
 Follow a selected case rather than reading thousands of lines in file order. An exact [results inventory](RESULTS.md) and [module map](PROJECT_MAP.md) provide the technical continuation of this conceptual route.
 
 
 ## 9. The formal statement and its scope
 
-One existing statement, in namespace `ATLCompilation`, is:
+The initial-state theorem in the `ATLCompilation` namespace relates winning the acceptance game to truth at the initial state.
 
 ```lean
 theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
@@ -296,7 +300,7 @@ theorem compile_accepts_iff {P Agt S : Type} (f : ATLForm P Agt)
 
 `P`, `Agt` and `S` are the types of proposition names, agents and system states. The quantifiers range over formulas and compatible CGSs, not over an example chosen in advance. `(compile f).automaton` is the constructed automaton; `↔` states both implications. See [the declaration](../Lean/ATLCompilation.lean#L3208).
 
-`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract `Correct`, proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3153), additionally makes the quantification over arbitrary starting states explicit.
+`CGS.InThesisScope` is `Finite P ∧ Finite Agt ∧ Nonempty Agt`. [CGS.lean](../Lean/CGS.lean) also supplies an initial state, positive finite local move counts and a total deterministic transition on legal joint profiles. The theorem **does not require S to be finite**. The run-based contract [`Correct`](../Lean/ATLCompilation.lean#L193), proved by [`compile_correct`](../Lean/ATLCompilation.lean#L3153), additionally makes the quantification over arbitrary starting states explicit.
 
 The automaton is finite, but its input CGS may be infinite. Each local move set is finite; its size can vary from state to state. Strategies observe the full history of states.
 
@@ -306,13 +310,13 @@ Readable mathematical labels are not automatically an efficient data representat
 
 | Presentation | Role and connection |
 |---|---|
-| `finiteAutomaton` over candidate indices | The main run-based proof uses finite indices with associated formula labels. |
-| `formulaAutomaton` over closure labels | `formula_indexed_run_iff` and `formula_compile_run_correct` connect this presentation to the indexed one. |
-| Occurrence-based executable `Program` | `compiled_closure_run_iff` and `compiled_run_correct` in `ATLExecutable` provide the run correspondences for allocated references. |
+| [`finiteAutomaton`](../Lean/ATLCompilation.lean#L412) over candidate indices | The main run-based proof uses finite indices with associated formula labels. |
+| [`formulaAutomaton`](../Lean/ATLCompilation.lean#L3372) over closure labels | [`formula_indexed_run_iff`](../Lean/ATLCompilation.lean#L3574) and [`formula_compile_run_correct`](../Lean/ATLCompilation.lean#L3607) connect this presentation to the indexed one. |
+| Occurrence-based executable `Program` | [`compiled_closure_run_iff`](../Lean/ATLExecutable.lean#L1287) and [`compiled_run_correct`](../Lean/ATLExecutable.lean#L1298) in `ATLExecutable` provide the run correspondences for allocated references. |
 
 Repeated occurrences need not share one identifier. Lifting and projecting runs requires a proof; equality of state counts would not suffice.
 
-The genuinely executable input supplies coalition codes of type `Agt → Bool`. `boolean_input_run_correct` proves the correspondence with the decoded ATL formula. A logical specialization also uses `encodeCoal` for mathematical coalitions of type `Agt → Prop`; that bridge is noncomputable and is not an algorithm for deciding arbitrary propositions.
+The executable input supplies coalition codes of type `Agt → Bool`. [`boolean_input_run_correct`](../Lean/ATLExecutable.lean#L1449) proves the correspondence with the decoded ATL formula. A logical specialization also uses [`encodeCoal`](../Lean/ATLExecutable.lean#L1440) for mathematical coalitions of type `Agt → Prop`; that bridge is noncomputable and is not an algorithm for deciding arbitrary propositions.
 
 The symbolic-table interface proves output-size and abstract construction-cost bounds. The whole finite decision function uses a related `Program` interface and charges local transition preparation later. The two complete compiler budgets must not be added to the same execution. [RESULTS.md](RESULTS.md) identifies these interfaces separately.
 
@@ -339,9 +343,9 @@ The executable construction enumerates an expanded arena. The proofs relate
 the winning condition to acceptance; they do not establish that a different
 encoding uses the same number of vertices or has the same construction cost.
 
-`ACGFiniteInputDecision.decideInputTimed` builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified indexed Büchi solver `BuchiSolver.Indexed.Cost.solveMaskTimed`. It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or a separate implementation.
+[`ACGFiniteInputDecision.decideInputTimed`](../Lean/ACGFiniteInputDecision.lean#L57) builds the finite arena, packages owners and the Büchi mask, finds the actual initial index and runs the verified indexed Büchi solver [`BuchiSolver.Indexed.Cost.solveMaskTimed`](../Lean/BuchiSolverIndexedCost.lean#L161). It returns `Bool × Nat`: answer and operation counter. Correctness requires complete duplicate-free finite listings and compatible Boolean labels. The counter uses explicit abstract prices and does not certify physical runtime or a separate implementation.
 
-The general Büchi solver is one verified way of solving the game, not part of the definition of the main ATL-to-ACG equivalence. Its cost bound applies to the solver on a prepared arena.
+The [Büchi algorithm](REFERENCES.md#finite-b%C3%BCchi-games) solves an already prepared arena. The semantic compilation theorem holds independently of this choice of solver.
 
 The proof obligations therefore connect the same answer across three changes
 of representation: ATL truth to ACG acceptance, acceptance to the winning region
@@ -350,12 +354,12 @@ Counting the vertices is a separate statement from bounding their construction.
 The [size and cost evidence](RESULTS.md#size-and-cost-evidence) distinguishes
 those claims and identifies the bound for the complete execution.
 
-**Formal entry:** [ACGFiniteInputDecision.lean](../Lean/ACGFiniteInputDecision.lean); [results and cost limits](RESULTS.md).
+**Formal entry** · [Decision procedure](../Lean/ACGFiniteInputDecision.lean#L57) · [Correctness and cost](../Lean/ACGFiniteInputDecision.lean#L102) · [Worked checks](../Lean/ACGFiniteInputDecisionRegression.lean#L17)
 
 ## 12. Inspecting the formal statements
 
 Start with [the compiler declarations](../Lean/Verification/Compilation.lean).
-Compare the definitions of `models` and run acceptance with the two directions
+Compare the definitions of [`models`](../Lean/ATL.lean#L290) and run acceptance with the two directions
 of the equivalence. The [finite decision declarations](../Lean/Verification/FiniteDecision.lean)
 then identify the representation and cost assumptions for the executable procedure.
 

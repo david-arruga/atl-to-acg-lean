@@ -2,8 +2,11 @@
 
 [Home](../README.md) · [Reading guide](READING_GUIDE.md) · [Results](RESULTS.md) · [Verification](VERIFY.md)
 
-The library contains 72 proof modules and three inspection entry points.
-[MODULE_INDEX.md](MODULE_INDEX.md) lists these 75 files and their direct project imports.
+For the main result, open [the equivalence](../Lean/ATLCompilation.lean#L3208-L3211)
+and follow the first route below. For an executable answer, start at
+[the decision certificate](../Lean/ACGFiniteInputDecision.lean#L102) and follow
+the second. The [thematic index](MODULE_INDEX.md) links all 72 library modules,
+three inspection files and their direct project imports.
 
 ## Mathematical route: the central ATL-to-ACG theorem
 
@@ -15,14 +18,32 @@ The library contains 72 proof modules and three inspection entry points.
 | 4 | **[ATLCompilation.lean](../Lean/ATLCompilation.lean)** | **Normalization, explicit compilation, soundness, completeness and the semantic main theorems.** |
 | 5 | **[ATLExecutable.lean](../Lean/ATLExecutable.lean)** | **Executable occurrence representation, two-way run correspondence, output size and symbolic-compilation counter.** |
 
-The central stopping point is `ATLCompilation.compile_correct` / `compile_accepts_iff`, followed by `formula_compile_run_correct` and the executable bridges. The later finite solver is not needed to define the semantic contribution.
+### Following the central proof
 
-The semantic compiler connects CGS/ATL semantics with ACG acceptance. The
-executable representation is then related to that compiler; finite arena and
-solver modules extend the result to a decision procedure. The tables here give
-a reading order; the [module index](MODULE_INDEX.md) gives actual direct imports.
+1. Read [the strategy semantics](../Lean/ATL.lean#L290) alongside the
+   [strategic atoms](../Lean/ACG.lean#L28) and [transition rules](../Lean/ATLCompilation.lean#L166).
+2. Pick a [temporal case](READING_GUIDE.md#8-why-the-translation-is-correct).
+   [`finite_correct`](../Lean/ATLCompilation.lean#L3089) assembles the cases.
+   [`compile_correct`](../Lean/ATLCompilation.lean#L3153) uses normalization
+   to return to the original input.
+3. Follow [history-dependent acceptance](../Lean/ATLCompilation.lean#L3172)
+   to [positional acceptance](../Lean/ATLCompilation.lean#L3198) and the
+   [initial-state theorem](../Lean/ATLCompilation.lean#L3208).
+4. Compare [formula labels](../Lean/ATLCompilation.lean#L3607) and
+   [executable references](../Lean/ATLExecutable.lean#L1449).
+
+The first three steps establish the semantic result independently of a finite solver.
 
 ## Additional route: decision on an explicitly finite model
+
+To trace one call, begin at [`decideInputTimed`](../Lean/ACGFiniteInputDecision.lean#L57).
+It [compiles the program](../Lean/ACGFiniteInputDecision.lean#L17) and calls
+[`runProgramTimed`](../Lean/ACGFiniteProgramDecision.lean#L136), which
+[prepares the arena and initial index](../Lean/ACGFiniteProgramDecision.lean#L92)
+and [reads the initial bit](../Lean/ACGFiniteProgramDecision.lean#L36) from the
+[indexed solver](../Lean/BuchiSolverIndexedCost.lean#L161).
+The [nonzero initial index example](../Lean/ACGFiniteInputDecisionRegression.lean#L29)
+shows why the lookup matters.
 
 | Group | Representative modules | What to look for |
 |---|---|---|
