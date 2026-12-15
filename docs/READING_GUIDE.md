@@ -66,7 +66,7 @@ A strategy for A selects legal A-moves from a finite, nonempty **history of syst
 For one next-step obligation, the characteristic pattern is
 
 $$
-\exists\mu_A\;\forall\mu_{\overline A}:
+\exists\mu_A\quad \forall\mu_{\overline A}:
 \text{the resulting state satisfies the required obligation}.
 $$
 
@@ -77,7 +77,7 @@ A *move* is one local choice; a *strategy* specifies choices over histories. Sho
 Negating the next-step claim produces the pattern
 
 $$
-\forall\mu_A\;\exists\mu_{\overline A}:
+\forall\mu_A\quad \exists\mu_{\overline A}:
 \text{the resulting state violates the original obligation}.
 $$
 
@@ -201,17 +201,19 @@ Until must eventually discharge its right operand on each relevant outcome. Glob
 For an infinite sequence of automaton states q₀,q₁,…, Büchi requires infinitely many visits to B:
 
 $$
-\forall n\in\mathbb N\;\exists m\geq n:\ q_m\in B.
+\forall n\in\mathbb N\quad \exists m\geq n:\ q_m\in B.
 $$
 
 For an alternating run this is required on **every infinite branch** of the chosen valid run tree. An accepting state need not be terminal. Visiting B once is not enough; rejecting one possible run does not mean that no accepting run exists.
 
-In this construction, B contains positive globally states and negative until states:
+In the formula-labelled automaton, a state q belongs to B exactly when it has one of the following forms for some coalition A and operands.
 
 $$
-B=\{q\in Q:q=\langle\langle A\rangle\rangle G\psi
-\text{ or }q=\neg\langle\langle A\rangle\rangle(\psi_1 U\psi_2)\}.
+q=\langle\langle A\rangle\rangle G\psi
+\text{ or }q=\neg\langle\langle A\rangle\rangle(\psi_1 U\psi_2).
 $$
+
+In the indexed automaton the same test applies to the formula labelling the index.
 
 ### The four temporal cases
 
