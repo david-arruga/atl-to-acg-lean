@@ -2,6 +2,22 @@
 
 Author: David Arruga.
 
+## Version 2.0.1
+
+This documentation release preserves the imports, declarations, proofs and
+dependency revisions of [2.0.0](https://github.com/david-arruga/atl-to-acg-lean/releases/tag/v2.0.0).
+Existing Lean users can keep their imports unchanged.
+
+- The [main theorem](Lean/ATLCompilation.lean#L3208-L3211) and its hypotheses
+  now appear at the start of the [README](README.md).
+- The [proof map](docs/PROJECT_MAP.md) and [thematic index](docs/MODULE_INDEX.md)
+  link the mathematical argument, the executable decision procedure and their modules.
+- The [reading guide](docs/READING_GUIDE.md) and source comments clarify
+  assumptions, transition choices and the use of the indexed Büchi solver.
+- The [literature guide](docs/REFERENCES.md) relates four publications to the
+  formalization. The [verification guide](docs/VERIFY.md) includes a short
+  inspection route using Lake.
+
 ## Version 2.0.0
 
 The [first distribution](https://github.com/david-arruga/atl-to-acg-lean/releases/tag/v1.0.0)
