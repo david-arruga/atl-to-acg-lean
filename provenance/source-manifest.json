@@ -120,7 +120,7 @@
     "Lean/Verification/FiniteDecision.lean": "54fc40f72049b98b396f7fb61297b8e3184dd3dd78a6e7268a5ebbc0dded2294",
     "Lean/Verification/Library.lean": "7bc1313e15f39f63726f6abb7c4c3651b0ef9a1f4f522e12d364c4f44df4488a",
     "lake-manifest.json": "e281192c6bce085b668e2728eb055f85dd798de1f96968deea1345da7726e73d",
-    "lakefile.toml": "83aa2935d00744dafb95848ebad376b732b527461a5496b9618617b86f4381ff",
+    "lakefile.toml": "f4a00043690bf703353b7f0c128d0297778f66f2a24789a773c579c78c39de3c",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "scripts/CheckDependencies.lean": "cdc1259e4476d640130f5b73f576c199229146d2de3f5e13d137c4c3006b0087"
   }
